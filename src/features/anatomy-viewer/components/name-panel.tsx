@@ -73,14 +73,40 @@ export function NamePanel({
     }
   };
 
-  const moveFocus = (direction: 1 | -1) => {
+  const moveFocus = (direction: 1 | -1, fromStructureId?: StructureId) => {
     if (flatRows.length === 0) {
       return;
     }
 
-    const index = focusId ? flatRows.findIndex((row) => row.structureId === focusId) : -1;
-    const next = Math.min(flatRows.length - 1, Math.max(0, index + direction));
-    onFocusChange(flatRows[next]?.structureId ?? null);
+    const anchor = fromStructureId ?? focusId;
+    const index = anchor ? flatRows.findIndex((row) => row.structureId === anchor) : -1;
+    const base = index >= 0 ? index : 0;
+    const next = Math.min(flatRows.length - 1, Math.max(0, base + direction));
+    const targetId = flatRows[next]?.structureId ?? null;
+
+    onFocusChange(targetId);
+
+    if (targetId) {
+      rowRefs.current.get(targetId)?.focus();
+    }
+  };
+
+  const handleRowArrowKeys = (event: KeyboardEvent<HTMLButtonElement>, structureId: StructureId) => {
+    if (
+      event.key !== 'ArrowDown'
+      && event.key !== 'ArrowUp'
+      && event.key !== 'ArrowLeft'
+      && event.key !== 'ArrowRight'
+    ) {
+      return;
+    }
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      moveFocus(event.key === 'ArrowDown' ? 1 : -1, structureId);
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   return (
@@ -141,6 +167,7 @@ export function NamePanel({
                   onMouseEnter={() => onHover(entry.structureId)}
                   onMouseLeave={() => onHover(null)}
                   onFocus={() => onFocusChange(entry.structureId)}
+                  onKeyDown={(event) => handleRowArrowKeys(event, entry.structureId)}
                   onClick={() => onSelect(entry.structureId)}
                 >
                   <span className="atlas-name-primary">{formatMusclePrimaryLabel(entry)}</span>

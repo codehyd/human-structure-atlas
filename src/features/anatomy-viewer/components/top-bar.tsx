@@ -10,10 +10,15 @@ export function TopBar({ onReset }: TopBarProps) {
         <button type="button" className="atlas-btn" onClick={onReset}>
           重置视角
         </button>
-        <button type="button" className="atlas-btn atlas-btn-muted" disabled title="本轮模型未提供">
-          骨骼
+        <button
+          type="button"
+          className="atlas-btn atlas-btn-muted"
+          disabled
+          title="骨骼网格已加载并始终显示，本轮不可切换"
+        >
+          骨骼（常显）
         </button>
-        <button type="button" className="atlas-btn atlas-btn-muted" disabled title="本轮模型未提供">
+        <button type="button" className="atlas-btn atlas-btn-muted" disabled title="本轮模型未分层，暂不可切换">
           浅深层
         </button>
       </div>
