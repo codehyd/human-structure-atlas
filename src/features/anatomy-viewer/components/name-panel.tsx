@@ -1,0 +1,156 @@
+import { useMemo, useRef, useEffect, type KeyboardEvent } from 'react';
+import type { StructureId } from '../../../anatomy';
+import {
+  formatMusclePrimaryLabel,
+  groupMuscleCatalog,
+  type MuscleCatalogEntry,
+} from '../../../anatomy/terminology';
+
+interface NamePanelProps {
+  entries: readonly MuscleCatalogEntry[];
+  query: string;
+  hoveredId: StructureId | null;
+  selectedId: StructureId | null;
+  focusId: StructureId | null;
+  onQueryChange: (value: string) => void;
+  onHover: (structureId: StructureId | null) => void;
+  onSelect: (structureId: StructureId | null) => void;
+  onFocusChange: (structureId: StructureId | null) => void;
+}
+
+export function NamePanel({
+  entries,
+  query,
+  hoveredId,
+  selectedId,
+  focusId,
+  onQueryChange,
+  onHover,
+  onSelect,
+  onFocusChange,
+}: NamePanelProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+
+    if (!needle) {
+      return entries;
+    }
+
+    return entries.filter((entry) => {
+      const haystack = `${entry.nameZh} ${entry.alias} ${entry.structureId}`.toLowerCase();
+      return haystack.includes(needle);
+    });
+  }, [entries, query]);
+
+  const groups = useMemo(() => groupMuscleCatalog(filtered), [filtered]);
+
+  const flatRows = useMemo(() => groups.flatMap((group) => group.entries), [groups]);
+
+  useEffect(() => {
+    const activeId = hoveredId ?? selectedId ?? focusId;
+
+    if (!activeId) {
+      return;
+    }
+
+    rowRefs.current.get(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [focusId, hoveredId, selectedId]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' || flatRows.length === 0) {
+      return;
+    }
+
+    const index = focusId ? flatRows.findIndex((row) => row.structureId === focusId) : -1;
+    const target = index >= 0 ? flatRows[index] : flatRows[0];
+
+    if (target) {
+      onSelect(target.structureId);
+      event.preventDefault();
+    }
+  };
+
+  const moveFocus = (direction: 1 | -1) => {
+    if (flatRows.length === 0) {
+      return;
+    }
+
+    const index = focusId ? flatRows.findIndex((row) => row.structureId === focusId) : -1;
+    const next = Math.min(flatRows.length - 1, Math.max(0, index + direction));
+    onFocusChange(flatRows[next]?.structureId ?? null);
+  };
+
+  return (
+    <aside className="atlas-name-panel" onKeyDown={handleKeyDown}>
+      <div className="atlas-name-panel-search">
+        <input
+          type="search"
+          value={query}
+          placeholder="搜索肌肉名称或结构 ID"
+          aria-label="搜索肌肉"
+          onChange={(event) => onQueryChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown') {
+              moveFocus(1);
+              event.preventDefault();
+            }
+
+            if (event.key === 'ArrowUp') {
+              moveFocus(-1);
+              event.preventDefault();
+            }
+          }}
+        />
+      </div>
+      <div className="atlas-name-panel-list" ref={listRef} role="listbox" aria-label="肌肉名称列表">
+        {groups.map((group) => (
+          <section key={group.region} className="atlas-name-group">
+            <h2 className="atlas-name-group-title">
+              {group.region}
+              <span className="atlas-name-group-count">{group.entries.length}</span>
+            </h2>
+            {group.entries.map((entry) => {
+              const hovered = entry.structureId === hoveredId;
+              const selected = entry.structureId === selectedId;
+              const focused = entry.structureId === focusId;
+
+              return (
+                <button
+                  key={entry.structureId}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={[
+                    'atlas-name-row',
+                    hovered ? 'is-hovered' : '',
+                    selected ? 'is-selected' : '',
+                    focused ? 'is-focused' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  ref={(element) => {
+                    if (element) {
+                      rowRefs.current.set(entry.structureId, element);
+                    } else {
+                      rowRefs.current.delete(entry.structureId);
+                    }
+                  }}
+                  onMouseEnter={() => onHover(entry.structureId)}
+                  onMouseLeave={() => onHover(null)}
+                  onFocus={() => onFocusChange(entry.structureId)}
+                  onClick={() => onSelect(entry.structureId)}
+                >
+                  <span className="atlas-name-primary">{formatMusclePrimaryLabel(entry)}</span>
+                  <span className="atlas-name-secondary">{entry.structureId}</span>
+                </button>
+              );
+            })}
+          </section>
+        ))}
+      </div>
+    </aside>
+  );
+}

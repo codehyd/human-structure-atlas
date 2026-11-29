@@ -52,6 +52,12 @@ export interface AnatomyViewerOptions {
   onError?: (error: Error) => void;
 }
 
+export interface StructureScreenPoint {
+  x: number;
+  y: number;
+  flip: boolean;
+}
+
 export interface AnatomyViewerHandle {
   /** 回到当前视口下的正面站立机位。不改选中。 */
   resetCamera: () => void;
@@ -59,6 +65,8 @@ export interface AnatomyViewerHandle {
   setHoveredStructure: (structureId: StructureId | null) => void;
   /** 按结构 ID 选中。未知 ID 忽略，`null` 清除选中。 */
   setSelectedStructure: (structureId: StructureId | null) => void;
+  /** 当前结构在视口中的屏幕锚点，供名称标注摆放。 */
+  getStructureScreenPoint: (structureId: StructureId) => StructureScreenPoint | null;
   /** 停掉帧循环，并释放视口、几何体和共享材质。 */
   dispose: () => void;
 }
@@ -85,6 +93,7 @@ export function mountAnatomyScene(container: HTMLElement, options: AnatomyViewer
       resetCamera: () => undefined,
       setHoveredStructure: () => undefined,
       setSelectedStructure: () => undefined,
+      getStructureScreenPoint: () => null,
       dispose: () => undefined,
     };
   }
@@ -160,6 +169,34 @@ class AnatomyScene implements AnatomyViewerHandle {
 
   setSelectedStructure(structureId: StructureId | null): void {
     this.applySelection(structureId);
+  }
+
+  getStructureScreenPoint(structureId: StructureId): StructureScreenPoint | null {
+    const mesh = this.meshById.get(structureId);
+
+    if (!mesh) {
+      return null;
+    }
+
+    const box = new Box3().setFromObject(mesh);
+    const center = box.getCenter(new Vector3());
+    const projected = center.project(this.camera);
+    const element = this.viewport.renderer.domElement;
+    const width = element.clientWidth;
+    const height = element.clientHeight;
+
+    if (!Number.isFinite(projected.x) || projected.z > 1) {
+      return null;
+    }
+
+    const x = ((projected.x + 1) / 2) * width;
+    const y = ((-projected.y + 1) / 2) * height;
+
+    return {
+      x,
+      y,
+      flip: x > width * 0.72,
+    };
   }
 
   dispose(): void {

@@ -1,0 +1,688 @@
+structureId,catalog,side,kind,region,nameEn,nameZh,alias,meshClass,inMuscleCatalog,review,notes
+bp3d:BP7862,primary,left,muscle,胸,abdominal part of left pectoralis major,左胸大肌腹部,左下胸,独立网格,true,下胸是训练俗称，和胸肋部的分界需专业审校,无整块胸大肌网格
+bp3d:BP5615,primary,right,muscle,胸,abdominal part of right pectoralis major,右胸大肌腹部,右下胸,独立网格,true,下胸是训练俗称，和胸肋部的分界需专业审校,无整块胸大肌网格
+bp3d:BP9182,primary,left,muscle,足,abductor digiti minimi of left foot,左足小趾展肌,,独立网格,true,,
+bp3d:BP8737,primary,left,muscle,手,abductor digiti minimi of left hand,左手小指展肌,,独立网格,true,,
+bp3d:BP5056,primary,right,muscle,足,abductor digiti minimi of right foot,右足小趾展肌,,独立网格,true,,
+bp3d:BP7569,primary,right,muscle,手,abductor digiti minimi of right hand,右手小指展肌,,独立网格,true,,
+bp3d:BP9075,primary,left,muscle,肩,acromial part of left deltoid,左三角肌肩峰部,左中束,独立网格,true,中束是训练俗称,无整块三角肌网格
+bp3d:BP7571,primary,right,muscle,肩,acromial part of right deltoid,右三角肌肩峰部,右中束,独立网格,true,中束是训练俗称,无整块三角肌网格
+bp3d:BP8225,primary,left,muscle,背,ascending part of left trapezius,左斜方肌升部,左下束,独立网格,true,下束是训练俗称，与升部的对应需专业审校,无整块斜方肌网格
+bp3d:BP5638,primary,right,muscle,背,ascending part of right trapezius,右斜方肌升部,右下束,独立网格,true,下束是训练俗称，与升部的对应需专业审校,无整块斜方肌网格
+bp3d:BP8259,primary,left,muscle,肩,clavicular part of left deltoid,左三角肌锁骨部,左前束,独立网格,true,前束是训练俗称,无整块三角肌网格
+bp3d:BP9095,primary,left,muscle,胸,clavicular part of left pectoralis major,左胸大肌锁骨部,左上胸,独立网格,true,上胸是训练俗称，需专业审校,无整块胸大肌网格
+bp3d:BP7573,primary,right,muscle,肩,clavicular part of right deltoid,右三角肌锁骨部,右前束,独立网格,true,前束是训练俗称,无整块三角肌网格
+bp3d:BP5582,primary,right,muscle,胸,clavicular part of right pectoralis major,右胸大肌锁骨部,右上胸,独立网格,true,上胸是训练俗称，需专业审校,无整块胸大肌网格
+bp3d:BP8267,primary,left,muscle,背,descending part of left trapezius,左斜方肌降部,左上束,独立网格,true,上束是训练俗称，与降部的对应需专业审校,无整块斜方肌网格
+bp3d:BP5636,primary,right,muscle,背,descending part of right trapezius,右斜方肌降部,右上束,独立网格,true,上束是训练俗称，与降部的对应需专业审校,无整块斜方肌网格
+bp3d:BP8798,primary,midline,muscle,胸,diaphragm,膈,膈肌,独立网格,true,,
+bp3d:BP8934:external-anal-sphincter,primary,midline,muscle,盆底,external anal sphincter,肛门外括约肌（分片1）,,独立网格,true,三片不命名为皮下部、浅部或深部；分片序号只区分网格，不是解剖分部名,
+bp3d:BP8934:external-anal-sphincter-2,primary,midline,muscle,盆底,external anal sphincter (2),肛门外括约肌（分片2）,,独立网格,true,三片不命名为皮下部、浅部或深部；分片序号只区分网格，不是解剖分部名,
+bp3d:BP8934:external-anal-sphincter-3,primary,midline,muscle,盆底,external anal sphincter (3),肛门外括约肌（分片3）,,独立网格,true,三片不命名为皮下部、浅部或深部；分片序号只区分网格，不是解剖分部名,
+bp3d:BP8306,primary,midline,muscle,胸,external intercostal muscle,肋间外肌（左右及各肋间隙合一）,,合并项,true,,
+bp3d:BP9161,primary,left,muscle,足,first lumbrical of left foot,左足第一蚓状肌,,独立网格,true,,
+bp3d:BP5044,primary,right,muscle,足,first lumbrical of right foot,右足第一蚓状肌,,独立网格,true,,
+bp3d:BP9251,primary,left,muscle,足,first plantar interosseous of left foot,左足第一骨间足底肌,,独立网格,true,,
+bp3d:BP5035,primary,right,muscle,足,first plantar interosseous of right foot,右足第一骨间足底肌,,独立网格,true,,
+bp3d:BP8065,primary,left,muscle,足,flexor digiti minimi brevis of left foot,左足小趾短屈肌,,独立网格,true,,
+bp3d:BP8516,primary,left,muscle,手,flexor digiti minimi brevis of left hand,左手小指短屈肌,,独立网格,true,,
+bp3d:BP5050,primary,right,muscle,足,flexor digiti minimi brevis of right foot,右足小趾短屈肌,,独立网格,true,,
+bp3d:BP4858,primary,right,muscle,手,flexor digiti minimi brevis of right hand,右手小指短屈肌,,独立网格,true,,
+bp3d:BP8058,connective,left,ligament,手,flexor retinaculum of left wrist,左腕屈肌支持带,左屈肌支持带,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP6527,connective,right,ligament,手,flexor retinaculum of right wrist,右腕屈肌支持带,右屈肌支持带,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP8943,primary,left,muscle,足,fourth lumbrical of left foot,左足第四蚓状肌,,独立网格,true,,
+bp3d:BP5042,primary,right,muscle,足,fourth lumbrical of right foot,右足第四蚓状肌,,独立网格,true,,
+bp3d:BP8144,primary,left,muscle,前臂,humeral head of left flexor carpi ulnaris,左尺侧腕屈肌肱头,,独立网格,true,,无整块尺侧腕屈肌网格
+bp3d:BP8015,primary,left,muscle,前臂,humeral head of left pronator teres,左旋前圆肌肱头,,独立网格,true,,无整块旋前圆肌网格
+bp3d:BP5570,primary,right,muscle,前臂,humeral head of right flexor carpi ulnaris,右尺侧腕屈肌肱头,,独立网格,true,,无整块尺侧腕屈肌网格
+bp3d:BP5568,primary,right,muscle,前臂,humeral head of right pronator teres,右旋前圆肌肱头,,独立网格,true,,无整块旋前圆肌网格
+bp3d:BP7685,primary,left,muscle,头颈,inferior oblique part of left longus colli,左颈长肌下斜部,,独立网格,true,,仅左侧；无整块颈长肌网格
+bp3d:BP9146,primary,midline,muscle,胸,innermost intercostal muscle,肋间最内肌（左右及各肋间隙合一）,最内肋间肌,合并项,true,,
+bp3d:BP8018,primary,midline,muscle,胸,internal intercostal muscle,肋间内肌（左右及各肋间隙合一）,,合并项,true,,
+bp3d:BP8263,connective,left,fascia,前臂,interosseous membrane of left forearm,左前臂骨间膜,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP8481,connective,left,fascia,小腿,interosseous membrane of left leg,左小腿骨间膜,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP4651,connective,right,fascia,前臂,interosseous membrane of right forearm,右前臂骨间膜,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP4649,connective,right,fascia,小腿,interosseous membrane of right leg,右小腿骨间膜,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP8361,primary,left,muscle,足,lateral head of left flexor hallucis brevis,左踇短屈肌外侧头,左大趾短屈肌外侧头,独立网格,true,,无整块踇短屈肌网格
+bp3d:BP7939,primary,left,muscle,小腿,lateral head of left gastrocnemius,左腓肠肌外侧头,,独立网格,true,,无整块腓肠肌网格
+bp3d:BP8525,primary,left,muscle,上臂,lateral head of left triceps brachii,左肱三头肌外侧头,,独立网格,true,,无整块肱三头肌网格
+bp3d:BP5548,primary,right,muscle,足,lateral head of right flexor hallucis brevis,右踇短屈肌外侧头,右大趾短屈肌外侧头,独立网格,true,,无整块踇短屈肌网格
+bp3d:BP5541,primary,right,muscle,小腿,lateral head of right gastrocnemius,右腓肠肌外侧头,,独立网格,true,,无整块腓肠肌网格
+bp3d:BP5550,primary,right,muscle,上臂,lateral head of right triceps brachii,右肱三头肌外侧头,,独立网格,true,,无整块肱三头肌网格
+bp3d:BP8895,primary,midline,muscle,背,lateral lumbar intertransversarius,腰外侧横突间肌（侧别未分）,,合并项,true,表内标成中线，左右是否在同一网格里需目视,
+bp3d:BP9193,primary,left,muscle,足,left abductor hallucis,左踇展肌,左大趾展肌,独立网格,true,,
+bp3d:BP8706,primary,left,muscle,手,left abductor pollicis brevis,左拇短展肌,,独立网格,true,,
+bp3d:BP9144,primary,left,muscle,前臂,left abductor pollicis longus,左拇长展肌,,独立网格,true,,
+bp3d:BP9099,primary,left,muscle,大腿,left adductor brevis,左短收肌,,独立网格,true,,
+bp3d:BP8604,primary,left,muscle,大腿,left adductor longus,左长收肌,,独立网格,true,,
+bp3d:BP8972,primary,left,muscle,大腿,left adductor magnus,左大收肌,,独立网格,true,,
+bp3d:BP8832,primary,left,muscle,大腿,left adductor minimus,左小收肌,,独立网格,true,小收肌常作为大收肌的一部分，分界需专业审校,
+bp3d:BP8962,primary,left,muscle,上臂,left anconeus,左肘肌,,独立网格,true,,
+bp3d:BP8314,primary,left,muscle,头颈,left arytenoid cartilage,左杓状软骨,,待核验,false,软骨进入了肌肉表，默认肌肉名录先排除,
+bp3d:BP8684,primary,left,muscle,上臂,left brachialis,左肱肌,,独立网格,true,,
+bp3d:BP8244,primary,left,muscle,前臂,left brachioradialis,左肱桡肌,,独立网格,true,,
+bp3d:BP8739,connective,left,tendon,小腿,left calcaneal tendon,左跟腱,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP9157:left-coccygeus,primary,left,muscle,盆底,left coccygeus,左尾骨肌（分片1）,,独立网格,true,左侧两片、右侧一片，多出的分片不另起肌肉名；分片序号只区分网格，不是解剖分部名,
+bp3d:BP9157:left-coccygeus-2,primary,left,muscle,盆底,left coccygeus (2),左尾骨肌（分片2）,,独立网格,true,左侧两片、右侧一片，多出的分片不另起肌肉名；分片序号只区分网格，不是解剖分部名,
+bp3d:BP9055,primary,left,muscle,上臂,left coracobrachialis,左喙肱肌,,独立网格,true,,
+bp3d:BP7579:left-digastric,primary,left,muscle,头颈,left digastric,左二腹肌（分片1）,,独立网格,true,前腹、后腹和中间腱无法从网格名区分；分片序号只区分网格，不是解剖分部名,
+bp3d:BP7579:left-digastric-2,primary,left,muscle,头颈,left digastric (2),左二腹肌（分片2）,,独立网格,true,前腹、后腹和中间腱无法从网格名区分；分片序号只区分网格，不是解剖分部名,
+bp3d:BP7579:left-digastric-3,primary,left,muscle,头颈,left digastric (3),左二腹肌（分片3）,,独立网格,true,前腹、后腹和中间腱无法从网格名区分；分片序号只区分网格，不是解剖分部名,
+bp3d:BP9287,primary,left,muscle,前臂,left extensor carpi radialis brevis,左桡侧腕短伸肌,,独立网格,true,,
+bp3d:BP9280,primary,left,muscle,前臂,left extensor carpi radialis longus,左桡侧腕长伸肌,,独立网格,true,,
+bp3d:BP7970:left-extensor-carpi-ulnaris,primary,left,muscle,前臂,left extensor carpi ulnaris,左尺侧腕伸肌（分片1）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP7970:left-extensor-carpi-ulnaris-2,primary,left,muscle,前臂,left extensor carpi ulnaris (2),左尺侧腕伸肌（分片2）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP8489,primary,left,muscle,前臂,left extensor digiti minimi,左小指伸肌,,独立网格,true,,
+bp3d:BP8560,primary,left,muscle,前臂,left extensor digitorum,左指伸肌,,独立网格,true,,
+bp3d:BP8162,primary,left,muscle,小腿,left extensor digitorum longus,左趾长伸肌,,独立网格,true,,
+bp3d:BP8118,primary,left,muscle,足,left extensor hallucis brevis,左踇短伸肌,左大趾短伸肌,独立网格,true,,
+bp3d:BP7858,primary,left,muscle,小腿,left extensor hallucis longus,左踇长伸肌,左大趾长伸肌,独立网格,true,,
+bp3d:BP8779,primary,left,muscle,前臂,left extensor indicis,左示指伸肌,,独立网格,true,,
+bp3d:BP9253,primary,left,muscle,前臂,left extensor pollicis brevis,左拇短伸肌,,独立网格,true,,
+bp3d:BP8191,primary,left,muscle,前臂,left extensor pollicis longus,左拇长伸肌,,独立网格,true,,
+bp3d:BP8154,primary,left,muscle,腹,left external oblique,左腹外斜肌,,独立网格,true,,
+bp3d:BP8977,primary,left,muscle,小腿,left fibularis brevis,左腓骨短肌,,独立网格,true,,
+bp3d:BP8846,primary,left,muscle,小腿,left fibularis longus,左腓骨长肌,,独立网格,true,,
+bp3d:BP9228,primary,left,muscle,小腿,left fibularis tertius,左第三腓骨肌,,独立网格,true,,
+bp3d:BP8992,primary,left,muscle,足,left flexor accessorius,左足底方肌,,独立网格,true,,
+bp3d:BP8940,primary,left,muscle,前臂,left flexor carpi radialis,左桡侧腕屈肌,,独立网格,true,,
+bp3d:BP9215,primary,left,muscle,足,left flexor digitorum brevis,左趾短屈肌,,独立网格,true,,
+bp3d:BP8888,primary,left,muscle,小腿,left flexor digitorum longus,左趾长屈肌,,独立网格,true,,
+bp3d:BP7826,primary,left,muscle,前臂,left flexor digitorum profundus,左指深屈肌,,独立网格,true,,
+bp3d:BP8284:left-flexor-digitorum-superficialis,primary,left,muscle,前臂,left flexor digitorum superficialis,左指浅屈肌（分片1）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP8284:left-flexor-digitorum-superficialis-2,primary,left,muscle,前臂,left flexor digitorum superficialis (2),左指浅屈肌（分片2）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP7949,primary,left,muscle,小腿,left flexor hallucis longus,左踇长屈肌,左大趾长屈肌,独立网格,true,,
+bp3d:BP7575,primary,left,muscle,手,left flexor pollicis brevis,左拇短屈肌,,独立网格,true,另有浅头网格，两片是否重叠需目视,
+bp3d:BP9106,primary,left,muscle,前臂,left flexor pollicis longus,左拇长屈肌,,独立网格,true,,
+bp3d:BP8454,primary,left,muscle,髋臀,left gemellus inferior,左下孖肌,,独立网格,true,,
+bp3d:BP8028,primary,left,muscle,髋臀,left gemellus superior,左上孖肌,,独立网格,true,,
+bp3d:BP7578,primary,left,muscle,头颈,left geniohyoid,左颏舌骨肌,,独立网格,true,,
+bp3d:BP8401,primary,left,muscle,髋臀,left gluteus maximus,左臀大肌,,独立网格,true,,
+bp3d:BP9213,primary,left,muscle,髋臀,left gluteus medius,左臀中肌,,独立网格,true,,
+bp3d:BP8623,primary,left,muscle,髋臀,left gluteus minimus,左臀小肌,,独立网格,true,,
+bp3d:BP8926,primary,left,muscle,大腿,left gracilis,左股薄肌,,独立网格,true,,
+bp3d:BP8312,primary,left,muscle,髋臀,left iliacus,左髂肌,,独立网格,true,,无髂腰肌融合网格
+bp3d:BP8007:left-iliococcygeus,primary,left,muscle,盆底,left iliococcygeus,左髂尾肌（分片1）,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格；分片序号只区分网格，不是解剖分部名,肛提肌的一部分
+bp3d:BP8007:left-iliococcygeus-2,primary,left,muscle,盆底,left iliococcygeus (2),左髂尾肌（分片2）,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格；分片序号只区分网格，不是解剖分部名,肛提肌的一部分
+bp3d:BP8048,primary,left,muscle,背,left iliocostalis cervicis,左颈髂肋肌,,独立网格,true,,
+bp3d:BP8937,primary,left,muscle,背,left iliocostalis lumborum,左腰髂肋肌,,独立网格,true,,
+bp3d:BP8748,primary,left,muscle,背,left iliocostalis thoracis,左胸髂肋肌,,独立网格,true,,
+bp3d:BP4948,primary,left,muscle,头颈,left inferior oblique,左下斜肌,,独立网格,true,,眼外肌
+bp3d:BP4945,primary,left,muscle,头颈,left inferior rectus,左下直肌,,独立网格,true,,眼外肌
+bp3d:BP8965,primary,left,muscle,肩,left infraspinatus muscle,左冈下肌,,独立网格,true,,肩袖
+bp3d:BP9137,primary,left,muscle,背,left interspinalis thoracis,左胸棘间肌,,独立网格,true,英文是单数，网格是否含多个棘间隙需目视,
+bp3d:BP8828,primary,left,muscle,头颈,left lateral crico-arytenoid,左环杓外侧肌,,独立网格,true,,
+bp3d:BP4942,primary,left,muscle,头颈,left lateral rectus,左外直肌,,独立网格,true,,眼外肌
+bp3d:BP4939,primary,left,muscle,头颈,left levator palpebrae superioris,左上睑提肌,,独立网格,true,,
+bp3d:BP8746,primary,left,muscle,背,left levator scapulae,左肩胛提肌,,独立网格,true,,
+bp3d:BP8365,primary,left,muscle,头颈,left levator veli palatini,左腭帆提肌,,独立网格,true,,
+bp3d:BP9273,connective,left,ligament,足,left long plantar ligament,左足底长韧带,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP9081,primary,left,muscle,背,left longissimus capitis,左头最长肌,,独立网格,true,,
+bp3d:BP9126,primary,left,muscle,背,left longissimus cervicis,左颈最长肌,,独立网格,true,,
+bp3d:BP8985,primary,left,muscle,背,left longissimus thoracis,左胸最长肌,,独立网格,true,,
+bp3d:BP7581,primary,left,muscle,头颈,left longus capitis,左头长肌,,独立网格,true,,
+bp3d:BP4935,primary,left,muscle,头颈,left medial rectus,左内直肌,,独立网格,true,,眼外肌
+bp3d:BP7582,primary,left,muscle,头颈,left mylohyoid,左下颌舌骨肌,,独立网格,true,,
+bp3d:BP8893,primary,left,muscle,头颈,left oblique arytenoid,左杓斜肌,,独立网格,true,,
+bp3d:BP8506,primary,left,muscle,髋臀,left obturator externus,左闭孔外肌,,独立网格,true,,
+bp3d:BP7986,primary,left,muscle,髋臀,left obturator internus,左闭孔内肌,,独立网格,true,,
+bp3d:BP7585,primary,left,muscle,头颈,left omohyoid,左肩胛舌骨肌,,独立网格,true,,上下腹未分
+bp3d:BP8596,primary,left,muscle,手,left opponens pollicis,左拇对掌肌,,独立网格,true,,
+bp3d:BP7781,primary,left,muscle,前臂,left palmaris longus,左掌长肌,,独立网格,true,,
+bp3d:BP8998,primary,left,muscle,大腿,left pectineus,左耻骨肌,,独立网格,true,,
+bp3d:BP9038,primary,left,muscle,胸,left pectoralis minor,左胸小肌,,独立网格,true,,
+bp3d:BP8131,primary,left,muscle,髋臀,left piriformis,左梨状肌,,独立网格,true,,
+bp3d:BP8852,primary,left,muscle,小腿,left plantaris,左跖肌,,独立网格,true,,
+bp3d:BP7577,primary,left,muscle,头颈,left platysma,左颈阔肌,,独立网格,true,,
+bp3d:BP9241,primary,left,muscle,小腿,left popliteus,左腘肌,,独立网格,true,,
+bp3d:BP7822,primary,left,muscle,头颈,left posterior crico-arytenoid,左环杓后肌,,独立网格,true,,
+bp3d:BP7957,primary,left,muscle,前臂,left pronator quadratus,左旋前方肌,,独立网格,true,,
+bp3d:BP8373,primary,left,muscle,髋臀,left psoas major,左腰大肌,,独立网格,true,,无髂腰肌融合网格；肌腹在腹后壁
+bp3d:BP7791:left-pubococcygeus,primary,left,muscle,盆底,left pubococcygeus,左耻尾肌（分片1）,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格；分片序号只区分网格，不是解剖分部名,肛提肌的一部分
+bp3d:BP7791:left-pubococcygeus-2,primary,left,muscle,盆底,left pubococcygeus (2),左耻尾肌（分片2）,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格；分片序号只区分网格，不是解剖分部名,肛提肌的一部分
+bp3d:BP8228:left-puborectalis,primary,left,muscle,盆底,left puborectalis,左耻骨直肠肌（分片1）,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格；分片序号只区分网格，不是解剖分部名,肛提肌的一部分
+bp3d:BP8228:left-puborectalis-2,primary,left,muscle,盆底,left puborectalis (2),左耻骨直肠肌（分片2）,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格；分片序号只区分网格，不是解剖分部名,肛提肌的一部分
+bp3d:BP8661,primary,left,muscle,髋臀,left quadratus femoris,左股方肌,,独立网格,true,,
+bp3d:BP7586,primary,left,muscle,头颈,left rectus capitis anterior,左头前直肌,,独立网格,true,,
+bp3d:BP7589,primary,left,muscle,头颈,left rectus capitis lateralis,左头外侧直肌,,独立网格,true,,
+bp3d:BP7587,primary,left,muscle,头颈,left rectus capitis posterior major,左头后大直肌,,独立网格,true,,
+bp3d:BP7588,primary,left,muscle,头颈,left rectus capitis posterior minor,左头后小直肌,,独立网格,true,,
+bp3d:BP8094,primary,left,muscle,大腿,left rectus femoris,左股直肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP9245,primary,left,muscle,背,left rhomboid major,左大菱形肌,,独立网格,true,,
+bp3d:BP8585,primary,left,muscle,背,left rhomboid minor,左小菱形肌,,独立网格,true,,
+bp3d:BP8876,primary,left,muscle,大腿,left sartorius,左缝匠肌,,独立网格,true,,
+bp3d:BP7590,primary,left,muscle,头颈,left scalenus anterior,左前斜角肌,,独立网格,true,,
+bp3d:BP7591,primary,left,muscle,头颈,left scalenus medius,左中斜角肌,,独立网格,true,,
+bp3d:BP4876,primary,left,muscle,头颈,left scalenus posterior,左后斜角肌,,独立网格,true,,
+bp3d:BP7829,primary,left,muscle,大腿,left semimembranosus,左半膜肌,,独立网格,true,,
+bp3d:BP8700,primary,left,muscle,背,left semispinalis capitis,左头半棘肌,,独立网格,true,,
+bp3d:BP8930,primary,left,muscle,背,left semispinalis cervicis,左颈半棘肌,,独立网格,true,,
+bp3d:BP8316,primary,left,muscle,背,left semispinalis thoracis,左胸半棘肌,,独立网格,true,,
+bp3d:BP9066,primary,left,muscle,大腿,left semitendinosus,左半腱肌,,独立网格,true,,
+bp3d:BP8760,primary,left,muscle,胸,left serratus anterior,左前锯肌,,独立网格,true,,肌齿未拆，不单列肌齿
+bp3d:BP9048,primary,left,muscle,背,left serratus posterior inferior,左下后锯肌,,独立网格,true,,
+bp3d:BP8298,primary,left,muscle,背,left serratus posterior superior,左上后锯肌,,独立网格,true,,
+bp3d:BP8819,primary,left,muscle,小腿,left soleus,左比目鱼肌,,独立网格,true,,
+bp3d:BP8979,primary,left,muscle,背,left spinalis thoracis,左胸棘肌,,独立网格,true,,
+bp3d:BP8022,primary,left,muscle,头颈,left splenius capitis,左头夹肌,,独立网格,true,,
+bp3d:BP8241,primary,left,muscle,头颈,left splenius cervicis,左颈夹肌,,独立网格,true,,
+bp3d:BP4910,primary,left,muscle,头颈,left sternocleidomastoid,左胸锁乳突肌,,独立网格,true,,
+bp3d:BP4918,primary,left,muscle,头颈,left sternohyoid,左胸骨舌骨肌,,独立网格,true,,
+bp3d:BP4924,primary,left,muscle,头颈,left sternothyroid,左胸骨甲状肌,,独立网格,true,,
+bp3d:BP4902,primary,left,muscle,头颈,left stylohyoid,左茎突舌骨肌,,独立网格,true,,
+bp3d:BP8460,primary,left,muscle,胸,left subclavius,左锁骨下肌,,独立网格,true,,
+bp3d:BP8214,primary,left,muscle,肩,left subscapularis,左肩胛下肌,,独立网格,true,,肩袖
+bp3d:BP4933,primary,left,muscle,头颈,left superior oblique,左上斜肌,,独立网格,true,,眼外肌
+bp3d:BP4930,primary,left,muscle,头颈,left superior rectus,左上直肌,,独立网格,true,,眼外肌
+bp3d:BP8499,primary,left,muscle,前臂,left supinator,左旋后肌,,独立网格,true,,
+bp3d:BP8376,primary,left,muscle,肩,left supraspinatus,左冈上肌,,独立网格,true,,肩袖
+bp3d:BP9184,primary,left,muscle,髋臀,left tensor fasciae latae,左阔筋膜张肌,,独立网格,true,,源表曾标成腱，按肌肉收录
+bp3d:BP9103,primary,left,muscle,头颈,left tensor veli palatini,左腭帆张肌,,独立网格,true,,
+bp3d:BP8287,primary,left,muscle,肩,left teres major,左大圆肌,,独立网格,true,,不属于肩袖
+bp3d:BP9197,primary,left,muscle,肩,left teres minor,左小圆肌,,独立网格,true,,肩袖
+bp3d:BP7801:left-thyro-arytenoid,primary,left,muscle,头颈,left thyro-arytenoid,左甲杓肌（分片1）,,独立网格,true,分片是否含声带肌，需目视后专业审校；分片序号只区分网格，不是解剖分部名,
+bp3d:BP7801:left-thyro-arytenoid-2,primary,left,muscle,头颈,left thyro-arytenoid (2),左甲杓肌（分片2）,,独立网格,true,分片是否含声带肌，需目视后专业审校；分片序号只区分网格，不是解剖分部名,
+bp3d:BP4921,primary,left,muscle,头颈,left thyrohyoid,左甲状舌骨肌,,独立网格,true,,
+bp3d:BP8720,primary,left,muscle,小腿,left tibialis anterior,左胫骨前肌,,独立网格,true,,
+bp3d:BP9159,primary,left,muscle,小腿,left tibialis posterior,左胫骨后肌,,独立网格,true,,
+bp3d:BP9030,primary,left,muscle,胸,left transversus thoracis,左胸横肌,,独立网格,true,,
+bp3d:BP9207,primary,left,muscle,大腿,left vastus intermedius,左股中间肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP8754,primary,left,muscle,大腿,left vastus lateralis,左股外侧肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP9128,primary,left,muscle,大腿,left vastus medialis,左股内侧肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP8816,primary,left,muscle,上臂,long head of left biceps brachii,左肱二头肌长头,,独立网格,true,,无整块肱二头肌网格
+bp3d:BP8331,primary,left,muscle,大腿,long head of left biceps femoris,左股二头肌长头,,独立网格,true,,无整块股二头肌网格
+bp3d:BP8344,primary,left,muscle,上臂,long head of left triceps brachii,左肱三头肌长头,,独立网格,true,,无整块肱三头肌网格
+bp3d:BP5566,primary,right,muscle,上臂,long head of right biceps brachii,右肱二头肌长头,,独立网格,true,,无整块肱二头肌网格
+bp3d:BP5575,primary,right,muscle,大腿,long head of right biceps femoris,右股二头肌长头,,独立网格,true,,无整块股二头肌网格
+bp3d:BP5564,primary,right,muscle,上臂,long head of right triceps brachii,右肱三头肌长头,,独立网格,true,,无整块肱三头肌网格
+bp3d:BP8945,primary,left,muscle,足,medial head of left flexor hallucis brevis,左踇短屈肌内侧头,左大趾短屈肌内侧头,独立网格,true,,无整块踇短屈肌网格
+bp3d:BP9217,primary,left,muscle,小腿,medial head of left gastrocnemius,左腓肠肌内侧头,,独立网格,true,,无整块腓肠肌网格
+bp3d:BP8257,primary,left,muscle,上臂,medial head of left triceps brachii,左肱三头肌内侧头,,独立网格,true,,无整块肱三头肌网格
+bp3d:BP5546,primary,right,muscle,足,medial head of right flexor hallucis brevis,右踇短屈肌内侧头,右大趾短屈肌内侧头,独立网格,true,,无整块踇短屈肌网格
+bp3d:BP5539,primary,right,muscle,小腿,medial head of right gastrocnemius,右腓肠肌内侧头,,独立网格,true,,无整块腓肠肌网格
+bp3d:BP5562,primary,right,muscle,上臂,medial head of right triceps brachii,右肱三头肌内侧头,,独立网格,true,,无整块肱三头肌网格
+bp3d:BP8809,primary,midline,muscle,背,medial lumbar intertransversarius,腰内侧横突间肌（侧别未分）,,合并项,true,表内标成中线，左右是否在同一网格里需目视,
+bp3d:BP8581,connective,midline,ligament,头颈,median cricothyroid ligament,环甲正中韧带,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP8542,primary,left,muscle,足,oblique head of left adductor hallucis,左踇收肌斜头,左大趾收肌斜头,独立网格,true,,无整块踇收肌网格
+bp3d:BP8248,primary,left,muscle,手,oblique head of left adductor pollicis,左拇收肌斜头,,独立网格,true,,无整块拇收肌网格
+bp3d:BP5578,primary,right,muscle,足,oblique head of right adductor hallucis,右踇收肌斜头,右大趾收肌斜头,独立网格,true,,无整块踇收肌网格
+bp3d:BP5560,primary,right,muscle,手,oblique head of right adductor pollicis,右拇收肌斜头,,独立网格,true,,无整块拇收肌网格
+bp3d:BP8175,primary,left,muscle,头颈,oblique part of left cricothyroid,左环甲肌斜部,,独立网格,true,,无整块环甲肌网格
+bp3d:BP9077,primary,right,muscle,头颈,oblique part of right cricothyroid,右环甲肌斜部,,独立网格,true,,无整块环甲肌网格
+bp3d:BP9018,primary,left,muscle,足,opponens digiti minimi of left foot,左足小趾对跖肌,,独立网格,true,小趾对跖肌不恒定，需专业审校,
+bp3d:BP8204,primary,left,muscle,手,opponens digiti minimi of left hand,左手小指对掌肌,,独立网格,true,,
+bp3d:BP5046,primary,right,muscle,足,opponens digiti minimi of right foot,右足小趾对跖肌,,独立网格,true,小趾对跖肌不恒定，需专业审校,
+bp3d:BP4860,primary,right,muscle,手,opponens digiti minimi of right hand,右手小指对掌肌,,独立网格,true,,
+bp3d:BP5054,primary,right,muscle,足,right abductor hallucis,右踇展肌,右大趾展肌,独立网格,true,,
+bp3d:BP4855,primary,right,muscle,手,right abductor pollicis brevis,右拇短展肌,,独立网格,true,,
+bp3d:BP4820,primary,right,muscle,前臂,right abductor pollicis longus,右拇长展肌,,独立网格,true,,
+bp3d:BP4986,primary,right,muscle,大腿,right adductor brevis,右短收肌,,独立网格,true,,
+bp3d:BP4984,primary,right,muscle,大腿,right adductor longus,右长收肌,,独立网格,true,,
+bp3d:BP4982,primary,right,muscle,大腿,right adductor magnus,右大收肌,,独立网格,true,,
+bp3d:BP4980,primary,right,muscle,大腿,right adductor minimus,右小收肌,,独立网格,true,小收肌常作为大收肌的一部分，分界需专业审校,
+bp3d:BP4802,primary,right,muscle,上臂,right anconeus,右肘肌,,独立网格,true,,
+bp3d:BP9249,primary,right,muscle,头颈,right arytenoid cartilage,右杓状软骨,,待核验,false,软骨进入了肌肉表，默认肌肉名录先排除,
+bp3d:BP4807,primary,right,muscle,上臂,right brachialis,右肱肌,,独立网格,true,,
+bp3d:BP4833,primary,right,muscle,前臂,right brachioradialis,右肱桡肌,,独立网格,true,,
+bp3d:BP5098,connective,right,tendon,小腿,right calcaneal tendon,右跟腱,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP8115,primary,right,muscle,盆底,right coccygeus,右尾骨肌,,独立网格,true,左侧两片、右侧一片，多出的分片不另起肌肉名,
+bp3d:BP4805,primary,right,muscle,上臂,right coracobrachialis,右喙肱肌,,独立网格,true,,
+bp3d:BP7592:right-digastric,primary,right,muscle,头颈,right digastric,右二腹肌（分片1）,,独立网格,true,前腹、后腹和中间腱无法从网格名区分；分片序号只区分网格，不是解剖分部名,
+bp3d:BP7592:right-digastric-2,primary,right,muscle,头颈,right digastric (2),右二腹肌（分片2）,,独立网格,true,前腹、后腹和中间腱无法从网格名区分；分片序号只区分网格，不是解剖分部名,
+bp3d:BP4823,primary,right,muscle,前臂,right extensor carpi radialis brevis,右桡侧腕短伸肌,,独立网格,true,,
+bp3d:BP4831,primary,right,muscle,前臂,right extensor carpi radialis longus,右桡侧腕长伸肌,,独立网格,true,,
+bp3d:BP4829:right-extensor-carpi-ulnaris,primary,right,muscle,前臂,right extensor carpi ulnaris,右尺侧腕伸肌（分片1）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP4829:right-extensor-carpi-ulnaris-2,primary,right,muscle,前臂,right extensor carpi ulnaris (2),右尺侧腕伸肌（分片2）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP4825,primary,right,muscle,前臂,right extensor digiti minimi,右小指伸肌,,独立网格,true,,
+bp3d:BP4827,primary,right,muscle,前臂,right extensor digitorum,右指伸肌,,独立网格,true,,
+bp3d:BP5024,primary,right,muscle,小腿,right extensor digitorum longus,右趾长伸肌,,独立网格,true,,
+bp3d:BP5059,primary,right,muscle,足,right extensor hallucis brevis,右踇短伸肌,右大趾短伸肌,独立网格,true,,
+bp3d:BP5022,primary,right,muscle,小腿,right extensor hallucis longus,右踇长伸肌,右大趾长伸肌,独立网格,true,,
+bp3d:BP4812,primary,right,muscle,前臂,right extensor indicis,右示指伸肌,,独立网格,true,,
+bp3d:BP4818,primary,right,muscle,前臂,right extensor pollicis brevis,右拇短伸肌,,独立网格,true,,
+bp3d:BP4816,primary,right,muscle,前臂,right extensor pollicis longus,右拇长伸肌,,独立网格,true,,
+bp3d:BP4967,primary,right,muscle,腹,right external oblique,右腹外斜肌,,独立网格,true,,
+bp3d:BP5015,primary,right,muscle,小腿,right fibularis brevis,右腓骨短肌,,独立网格,true,,
+bp3d:BP5013,primary,right,muscle,小腿,right fibularis longus,右腓骨长肌,,独立网格,true,,
+bp3d:BP5020,primary,right,muscle,小腿,right fibularis tertius,右第三腓骨肌,,独立网格,true,,
+bp3d:BP5052,primary,right,muscle,足,right flexor accessorius,右足底方肌,,独立网格,true,,
+bp3d:BP4841,primary,right,muscle,前臂,right flexor carpi radialis,右桡侧腕屈肌,,独立网格,true,,
+bp3d:BP5048,primary,right,muscle,足,right flexor digitorum brevis,右趾短屈肌,,独立网格,true,,
+bp3d:BP5010,primary,right,muscle,小腿,right flexor digitorum longus,右趾长屈肌,,独立网格,true,,
+bp3d:BP4848,primary,right,muscle,前臂,right flexor digitorum profundus,右指深屈肌,,独立网格,true,,
+bp3d:BP4837:right-flexor-digitorum-superficialis,primary,right,muscle,前臂,right flexor digitorum superficialis,右指浅屈肌（分片1）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP4837:right-flexor-digitorum-superficialis-2,primary,right,muscle,前臂,right flexor digitorum superficialis (2),右指浅屈肌（分片2）,,独立网格,true,分片序号只区分网格，不是解剖分部名,
+bp3d:BP5008,primary,right,muscle,小腿,right flexor hallucis longus,右踇长屈肌,右大趾长屈肌,独立网格,true,,
+bp3d:BP8958,primary,right,muscle,手,right flexor pollicis brevis,右拇短屈肌,,独立网格,true,另有浅头网格，两片是否重叠需目视,
+bp3d:BP4844,primary,right,muscle,前臂,right flexor pollicis longus,右拇长屈肌,,独立网格,true,,
+bp3d:BP5070,primary,right,muscle,髋臀,right gemellus inferior,右下孖肌,,独立网格,true,,
+bp3d:BP5068,primary,right,muscle,髋臀,right gemellus superior,右上孖肌,,独立网格,true,,
+bp3d:BP4906,primary,right,muscle,头颈,right geniohyoid,右颏舌骨肌,,独立网格,true,,
+bp3d:BP5065,primary,right,muscle,髋臀,right gluteus maximus,右臀大肌,,独立网格,true,,
+bp3d:BP5063,primary,right,muscle,髋臀,right gluteus medius,右臀中肌,,独立网格,true,,
+bp3d:BP5083,primary,right,muscle,髋臀,right gluteus minimus,右臀小肌,,独立网格,true,,
+bp3d:BP4976,primary,right,muscle,大腿,right gracilis,右股薄肌,,独立网格,true,,
+bp3d:BP5085,primary,right,muscle,髋臀,right iliacus,右髂肌,,独立网格,true,,无髂腰肌融合网格
+bp3d:BP8874,primary,right,muscle,盆底,right iliococcygeus,右髂尾肌,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格,肛提肌的一部分
+bp3d:BP4755,primary,right,muscle,背,right iliocostalis cervicis,右颈髂肋肌,,独立网格,true,,
+bp3d:BP4753,primary,right,muscle,背,right iliocostalis lumborum,右腰髂肋肌,,独立网格,true,,
+bp3d:BP4751,primary,right,muscle,背,right iliocostalis thoracis,右胸髂肋肌,,独立网格,true,,
+bp3d:BP4947,primary,right,muscle,头颈,right inferior oblique,右下斜肌,,独立网格,true,,眼外肌
+bp3d:BP4944,primary,right,muscle,头颈,right inferior rectus,右下直肌,,独立网格,true,,眼外肌
+bp3d:BP4797,primary,right,muscle,肩,right infraspinatus muscle,右冈下肌,,独立网格,true,,肩袖
+bp3d:BP6514,connective,right,tendon,头颈,right intermediate tendon,右中间腱,,本轮范围外,false,英文未写属于二腹肌还是肩胛舌骨肌；只有右侧,可拾取，不进默认肌肉名录
+bp3d:BP4725,primary,right,muscle,背,right interspinalis thoracis,右胸棘间肌,,独立网格,true,英文是单数，网格是否含多个棘间隙需目视,
+bp3d:BP8618,primary,right,muscle,头颈,right lateral crico-arytenoid,右环杓外侧肌,,独立网格,true,,
+bp3d:BP4941,primary,right,muscle,头颈,right lateral rectus,右外直肌,,独立网格,true,,眼外肌
+bp3d:BP4938,primary,right,muscle,头颈,right levator palpebrae superioris,右上睑提肌,,独立网格,true,,
+bp3d:BP4786,primary,right,muscle,背,right levator scapulae,右肩胛提肌,,独立网格,true,,
+bp3d:BP9032,primary,right,muscle,头颈,right levator veli palatini,右腭帆提肌,,独立网格,true,,
+bp3d:BP5093,connective,right,ligament,足,right long plantar ligament,右足底长韧带,,本轮范围外,false,,可拾取，不进默认肌肉名录
+bp3d:BP4748,primary,right,muscle,背,right longissimus capitis,右头最长肌,,独立网格,true,,
+bp3d:BP4746,primary,right,muscle,背,right longissimus cervicis,右颈最长肌,,独立网格,true,,
+bp3d:BP4744,primary,right,muscle,背,right longissimus thoracis,右胸最长肌,,独立网格,true,,
+bp3d:BP4703,primary,right,muscle,头颈,right longus capitis,右头长肌,,独立网格,true,,
+bp3d:BP4936,primary,right,muscle,头颈,right medial rectus,右内直肌,,独立网格,true,,眼外肌
+bp3d:BP4904,primary,right,muscle,头颈,right mylohyoid,右下颌舌骨肌,,独立网格,true,,
+bp3d:BP9152,primary,right,muscle,头颈,right oblique arytenoid,右杓斜肌,,独立网格,true,,
+bp3d:BP5081,primary,right,muscle,髋臀,right obturator externus,右闭孔外肌,,独立网格,true,,
+bp3d:BP5079,primary,right,muscle,髋臀,right obturator internus,右闭孔内肌,,独立网格,true,,
+bp3d:BP4915,primary,right,muscle,头颈,right omohyoid,右肩胛舌骨肌,,独立网格,true,,上下腹未分
+bp3d:BP4853,primary,right,muscle,手,right opponens pollicis,右拇对掌肌,,独立网格,true,,
+bp3d:BP4839,primary,right,muscle,前臂,right palmaris longus,右掌长肌,,独立网格,true,,
+bp3d:BP4978,primary,right,muscle,大腿,right pectineus,右耻骨肌,,独立网格,true,,
+bp3d:BP4775,primary,right,muscle,胸,right pectoralis minor,右胸小肌,,独立网格,true,,
+bp3d:BP5076,primary,right,muscle,髋臀,right piriformis,右梨状肌,,独立网格,true,,
+bp3d:BP5001,primary,right,muscle,小腿,right plantaris,右跖肌,,独立网格,true,,
+bp3d:BP4912,primary,right,muscle,头颈,right platysma,右颈阔肌,,独立网格,true,,
+bp3d:BP5006,primary,right,muscle,小腿,right popliteus,右腘肌,,独立网格,true,,
+bp3d:BP8360,primary,right,muscle,头颈,right posterior crico-arytenoid,右环杓后肌,,独立网格,true,,
+bp3d:BP4846,primary,right,muscle,前臂,right pronator quadratus,右旋前方肌,,独立网格,true,,
+bp3d:BP4701,primary,right,muscle,髋臀,right psoas major,右腰大肌,,独立网格,true,,无髂腰肌融合网格；肌腹在腹后壁
+bp3d:BP9143,primary,right,muscle,盆底,right pubococcygeus,右耻尾肌,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格,肛提肌的一部分
+bp3d:BP8202,primary,right,muscle,盆底,right puborectalis,右耻骨直肠肌,,独立网格,true,左侧两片、右侧一片；肛提肌无整块网格,肛提肌的一部分
+bp3d:BP5074,primary,right,muscle,髋臀,right quadratus femoris,右股方肌,,独立网格,true,,
+bp3d:BP4708,primary,right,muscle,头颈,right rectus capitis anterior,右头前直肌,,独立网格,true,,
+bp3d:BP4706,primary,right,muscle,头颈,right rectus capitis lateralis,右头外侧直肌,,独立网格,true,,
+bp3d:BP4736,primary,right,muscle,头颈,right rectus capitis posterior major,右头后大直肌,,独立网格,true,,
+bp3d:BP4734,primary,right,muscle,头颈,right rectus capitis posterior minor,右头后小直肌,,独立网格,true,,
+bp3d:BP5598,primary,right,muscle,大腿,right rectus femoris,右股直肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP4780,primary,right,muscle,背,right rhomboid major,右大菱形肌,,独立网格,true,,
+bp3d:BP4784,primary,right,muscle,背,right rhomboid minor,右小菱形肌,,独立网格,true,,
+bp3d:BP4994,primary,right,muscle,大腿,right sartorius,右缝匠肌,,独立网格,true,,
+bp3d:BP4880,primary,right,muscle,头颈,right scalenus anterior,右前斜角肌,,独立网格,true,,
+bp3d:BP4878,primary,right,muscle,头颈,right scalenus medius,右中斜角肌,,独立网格,true,,
+bp3d:BP4875,primary,right,muscle,头颈,right scalenus posterior,右后斜角肌,,独立网格,true,,
+bp3d:BP4989,primary,right,muscle,大腿,right semimembranosus,右半膜肌,,独立网格,true,,
+bp3d:BP4717,primary,right,muscle,背,right semispinalis capitis,右头半棘肌,,独立网格,true,,
+bp3d:BP4715,primary,right,muscle,背,right semispinalis cervicis,右颈半棘肌,,独立网格,true,,
+bp3d:BP4713,primary,right,muscle,背,right semispinalis thoracis,右胸半棘肌,,独立网格,true,,
+bp3d:BP4991,primary,right,muscle,大腿,right semitendinosus,右半腱肌,,独立网格,true,,
+bp3d:BP4782,primary,right,muscle,胸,right serratus anterior,右前锯肌,,独立网格,true,,肌齿未拆，不单列肌齿
+bp3d:BP4768,primary,right,muscle,背,right serratus posterior inferior,右下后锯肌,,独立网格,true,,
+bp3d:BP4766,primary,right,muscle,背,right serratus posterior superior,右上后锯肌,,独立网格,true,,
+bp3d:BP4999,primary,right,muscle,小腿,right soleus,右比目鱼肌,,独立网格,true,,
+bp3d:BP4763,primary,right,muscle,背,right spinalis thoracis,右胸棘肌,,独立网格,true,,
+bp3d:BP4758,primary,right,muscle,头颈,right splenius capitis,右头夹肌,,独立网格,true,,
+bp3d:BP4760,primary,right,muscle,头颈,right splenius cervicis,右颈夹肌,,独立网格,true,,
+bp3d:BP4909,primary,right,muscle,头颈,right sternocleidomastoid,右胸锁乳突肌,,独立网格,true,,
+bp3d:BP4917,primary,right,muscle,头颈,right sternohyoid,右胸骨舌骨肌,,独立网格,true,,
+bp3d:BP4923,primary,right,muscle,头颈,right sternothyroid,右胸骨甲状肌,,独立网格,true,,
+bp3d:BP4901,primary,right,muscle,头颈,right stylohyoid,右茎突舌骨肌,,独立网格,true,,
+bp3d:BP4773,primary,right,muscle,胸,right subclavius,右锁骨下肌,,独立网格,true,,
+bp3d:BP4795,primary,right,muscle,肩,right subscapularis,右肩胛下肌,,独立网格,true,,肩袖
+bp3d:BP4932,primary,right,muscle,头颈,right superior oblique,右上斜肌,,独立网格,true,,眼外肌
+bp3d:BP4929,primary,right,muscle,头颈,right superior rectus,右上直肌,,独立网格,true,,眼外肌
+bp3d:BP4814,primary,right,muscle,前臂,right supinator,右旋后肌,,独立网格,true,,
+bp3d:BP4791,primary,right,muscle,肩,right supraspinatus,右冈上肌,,独立网格,true,,肩袖
+bp3d:BP5072,primary,right,muscle,髋臀,right tensor fasciae latae,右阔筋膜张肌,,独立网格,true,,源表曾标成腱，按肌肉收录
+bp3d:BP8501,primary,right,muscle,头颈,right tensor veli palatini,右腭帆张肌,,独立网格,true,,
+bp3d:BP4789,primary,right,muscle,肩,right teres major,右大圆肌,,独立网格,true,,不属于肩袖
+bp3d:BP4793,primary,right,muscle,肩,right teres minor,右小圆肌,,独立网格,true,,肩袖
+bp3d:BP7867:right-thyro-arytenoid,primary,right,muscle,头颈,right thyro-arytenoid,右甲杓肌（分片1）,,独立网格,true,分片是否含声带肌，需目视后专业审校；分片序号只区分网格，不是解剖分部名,
+bp3d:BP7867:right-thyro-arytenoid-2,primary,right,muscle,头颈,right thyro-arytenoid (2),右甲杓肌（分片2）,,独立网格,true,分片是否含声带肌，需目视后专业审校；分片序号只区分网格，不是解剖分部名,
+bp3d:BP4920,primary,right,muscle,头颈,right thyrohyoid,右甲状舌骨肌,,独立网格,true,,
+bp3d:BP5018,primary,right,muscle,小腿,right tibialis anterior,右胫骨前肌,,独立网格,true,,
+bp3d:BP5004,primary,right,muscle,小腿,right tibialis posterior,右胫骨后肌,,独立网格,true,,
+bp3d:BP4963,primary,right,muscle,胸,right transversus thoracis,右胸横肌,,独立网格,true,,
+bp3d:BP5604,primary,right,muscle,大腿,right vastus intermedius,右股中间肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP5602,primary,right,muscle,大腿,right vastus lateralis,右股外侧肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP5600,primary,right,muscle,大腿,right vastus medialis,右股内侧肌,,独立网格,true,,股四头肌无整块网格
+bp3d:BP8179,primary,left,muscle,足,second lumbrical of left foot,左足第二蚓状肌,,独立网格,true,,
+bp3d:BP5040,primary,right,muscle,足,second lumbrical of right foot,右足第二蚓状肌,,独立网格,true,,
+bp3d:BP8916,primary,left,muscle,足,second plantar interosseous of left foot,左足第二骨间足底肌,,独立网格,true,,
+bp3d:BP5033,primary,right,muscle,足,second plantar interosseous of right foot,右足第二骨间足底肌,,独立网格,true,,
+bp3d:BP9131,primary,midline,muscle,头颈,set of anterior cervical intertransversarii,颈前横突间肌（整组合一）,,合并项,true,,
+bp3d:BP8036,primary,left,muscle,手,set of dorsal interossei of left hand,左手骨间背侧肌（整组合一）,,合并项,true,,
+bp3d:BP6629,primary,right,muscle,手,set of dorsal interossei of right hand,右手骨间背侧肌（整组合一）,,合并项,true,,
+bp3d:BP9080,primary,midline,muscle,背,set of interspinales cervicis,颈棘间肌（整组合一）,,合并项,true,,
+bp3d:BP8370,primary,midline,muscle,背,set of interspinales lumborum,腰棘间肌（整组合一）,,合并项,true,,
+bp3d:BP8675,primary,left,muscle,背,set of left levatores costarum breves,左肋短提肌（整组合一）,,合并项,true,,
+bp3d:BP8466,primary,left,muscle,背,set of left levatores costarum longi,左肋长提肌（整组合一）,,合并项,true,,
+bp3d:BP8053,primary,left,muscle,手,set of lumbricals of left hand,左手蚓状肌（整组合一）,,合并项,true,,
+bp3d:BP6633,primary,right,muscle,手,set of lumbricals of right hand,右手蚓状肌（整组合一）,,合并项,true,,
+bp3d:BP8246,primary,left,muscle,手,set of palmar interossei of left hand,左手骨间掌侧肌（整组合一）,,合并项,true,,
+bp3d:BP6631,primary,right,muscle,手,set of palmar interossei of right hand,右手骨间掌侧肌（整组合一）,,合并项,true,,
+bp3d:BP8656,primary,midline,muscle,头颈,set of posterior cervical intertransversarii,颈后横突间肌（整组合一）,,合并项,true,,
+bp3d:BP6639,primary,right,muscle,背,set of right levatores costarum breves,右肋短提肌（整组合一）,,合并项,true,,
+bp3d:BP6637,primary,right,muscle,背,set of right levatores costarum longi,右肋长提肌（整组合一）,,合并项,true,,
+bp3d:BP9153,primary,left,muscle,上臂,short head of left biceps brachii,左肱二头肌短头,,独立网格,true,,无整块肱二头肌网格
+bp3d:BP8616,primary,left,muscle,大腿,short head of left biceps femoris,左股二头肌短头,,独立网格,true,,无整块股二头肌网格
+bp3d:BP5558,primary,right,muscle,上臂,short head of right biceps brachii,右肱二头肌短头,,独立网格,true,,无整块肱二头肌网格
+bp3d:BP5573,primary,right,muscle,大腿,short head of right biceps femoris,右股二头肌短头,,独立网格,true,,无整块股二头肌网格
+bp3d:BP8151,primary,left,muscle,肩,spinal part of left deltoid,左三角肌肩胛冈部,左后束,独立网格,true,后束是训练俗称,无整块三角肌网格
+bp3d:BP5607,primary,right,muscle,肩,spinal part of right deltoid,右三角肌肩胛冈部,右后束,独立网格,true,后束是训练俗称,无整块三角肌网格
+bp3d:BP8423,primary,midline,muscle,背,spinalis,棘肌,,待核验,true,未标明头、颈或胸，旁边已有左右胸棘肌,
+bp3d:BP8323,primary,left,muscle,胸,sternocostal part of left pectoralis major,左胸大肌胸肋部,左中胸,独立网格,true,中胸是训练俗称，需专业审校,无整块胸大肌网格
+bp3d:BP5613,primary,right,muscle,胸,sternocostal part of right pectoralis major,右胸大肌胸肋部,右中胸,独立网格,true,中胸是训练俗称，需专业审校,无整块胸大肌网格
+bp3d:BP8529,primary,left,muscle,头颈,straight part of left cricothyroid,左环甲肌直部,,独立网格,true,,无整块环甲肌网格
+bp3d:BP8055,primary,right,muscle,头颈,straight part of right cricothyroid,右环甲肌直部,,独立网格,true,,无整块环甲肌网格
+bp3d:BP8722,primary,left,muscle,手,superficial head of left flexor pollicis brevis,左拇短屈肌浅头,,独立网格,true,另有整块拇短屈肌网格，是否重叠需目视,深头无单独网格
+bp3d:BP5556,primary,right,muscle,手,superficial head of right flexor pollicis brevis,右拇短屈肌浅头,,独立网格,true,另有整块拇短屈肌网格，是否重叠需目视,深头无单独网格
+bp3d:BP5595,primary,left,muscle,头颈,superior oblique part of left longus colli,左颈长肌上斜部,,独立网格,true,,仅左侧；无整块颈长肌网格
+bp3d:BP9016:tendinous-arch-of-levator-ani,connective,midline,ligament,盆底,tendinous arch of levator ani,肛提肌腱弓（分片1）,,本轮范围外,false,分片序号只区分网格，不是解剖分部名,可拾取，不进默认肌肉名录
+bp3d:BP9016:tendinous-arch-of-levator-ani-2,connective,midline,ligament,盆底,tendinous arch of levator ani (2),肛提肌腱弓（分片2）,,本轮范围外,false,分片序号只区分网格，不是解剖分部名,可拾取，不进默认肌肉名录
+bp3d:BP9016:tendinous-arch-of-levator-ani-3,connective,midline,ligament,盆底,tendinous arch of levator ani (3),肛提肌腱弓（分片3）,,本轮范围外,false,分片序号只区分网格，不是解剖分部名,可拾取，不进默认肌肉名录
+bp3d:BP6511,connective,right,tendon,头颈,tendon of right levator palpebrae superioris,右上睑提肌腱,,本轮范围外,false,,只有右侧；可拾取，不进默认肌肉名录
+bp3d:BP8902,primary,left,muscle,足,third lumbrical of left foot,左足第三蚓状肌,,独立网格,true,,
+bp3d:BP5038,primary,right,muscle,足,third lumbrical of right foot,右足第三蚓状肌,,独立网格,true,,
+bp3d:BP9175,primary,left,muscle,足,third plantar interosseous of left foot,左足第三骨间足底肌,,独立网格,true,,
+bp3d:BP5031,primary,right,muscle,足,third plantar interosseous of right foot,右足第三骨间足底肌,,独立网格,true,,
+bp3d:BP8905,primary,midline,muscle,头颈,transverse arytenoid,杓横肌,,独立网格,true,,
+bp3d:BP8394,primary,left,muscle,足,transverse head of left adductor hallucis,左踇收肌横头,左大趾收肌横头,独立网格,true,,无整块踇收肌网格
+bp3d:BP8885,primary,left,muscle,手,transverse head of left adductor pollicis,左拇收肌横头,,独立网格,true,,无整块拇收肌网格
+bp3d:BP5580,primary,right,muscle,足,transverse head of right adductor hallucis,右踇收肌横头,右大趾收肌横头,独立网格,true,,无整块踇收肌网格
+bp3d:BP5543,primary,right,muscle,手,transverse head of right adductor pollicis,右拇收肌横头,,独立网格,true,,无整块拇收肌网格
+bp3d:BP8252,primary,left,muscle,背,transverse part of left trapezius,左斜方肌横部,左中束,独立网格,true,中束是训练俗称，与横部的对应需专业审校,无整块斜方肌网格
+bp3d:BP5610,primary,right,muscle,背,transverse part of right trapezius,右斜方肌横部,右中束,独立网格,true,中束是训练俗称，与横部的对应需专业审校,无整块斜方肌网格
+bp3d:BP8540,primary,left,muscle,前臂,ulnar head of left flexor carpi ulnaris,左尺侧腕屈肌尺头,,独立网格,true,,无整块尺侧腕屈肌网格
+bp3d:BP9043,primary,left,muscle,前臂,ulnar head of left pronator teres,左旋前圆肌尺头,,独立网格,true,,无整块旋前圆肌网格
+bp3d:BP5554,primary,right,muscle,前臂,ulnar head of right flexor carpi ulnaris,右尺侧腕屈肌尺头,,独立网格,true,,无整块尺侧腕屈肌网格
+bp3d:BP5552,primary,right,muscle,前臂,ulnar head of right pronator teres,右旋前圆肌尺头,,独立网格,true,,无整块旋前圆肌网格
+bp3d:BP5593,primary,left,muscle,头颈,vertical intermediate part of left longus colli,左颈长肌垂直部,,独立网格,true,,仅左侧；无整块颈长肌网格
+zanatomy:left-latissimus-dorsi,primary,left,muscle,背,left latissimus dorsi,左背阔肌,左背阔,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-latissimus-dorsi,primary,right,muscle,背,right latissimus dorsi,右背阔肌,右背阔,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-rectus-abdominis,primary,left,muscle,腹,left rectus abdominis,左腹直肌,左腹肌,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-rectus-abdominis,primary,right,muscle,腹,right rectus abdominis,右腹直肌,右腹肌,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-internal-oblique,primary,left,muscle,腹,left internal oblique,左腹内斜肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-internal-oblique,primary,right,muscle,腹,right internal oblique,右腹内斜肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-transversus-abdominis,primary,left,muscle,腹,left transversus abdominis,左腹横肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-transversus-abdominis,primary,right,muscle,腹,right transversus abdominis,右腹横肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-quadratus-lumborum,primary,left,muscle,腹,left quadratus lumborum,左腰方肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-quadratus-lumborum,primary,right,muscle,腹,right quadratus lumborum,右腰方肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-superficial-part-of-masseter,primary,left,muscle,头颈,left superficial part of masseter,左咬肌浅部,,独立网格,true,,无整块咬肌网格；无 FMA，中文名按网格英文核定
+zanatomy:right-superficial-part-of-masseter,primary,right,muscle,头颈,right superficial part of masseter,右咬肌浅部,,独立网格,true,,无整块咬肌网格；无 FMA，中文名按网格英文核定
+zanatomy:left-deep-part-of-masseter,primary,left,muscle,头颈,left deep part of masseter,左咬肌深部,,独立网格,true,,无整块咬肌网格；无 FMA，中文名按网格英文核定
+zanatomy:right-deep-part-of-masseter,primary,right,muscle,头颈,right deep part of masseter,右咬肌深部,,独立网格,true,,无整块咬肌网格；无 FMA，中文名按网格英文核定
+zanatomy:left-temporalis,primary,left,muscle,头颈,left temporalis,左颞肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-temporalis,primary,right,muscle,头颈,right temporalis,右颞肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-medial-pterygoid,primary,left,muscle,头颈,left medial pterygoid,左翼内肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-medial-pterygoid,primary,right,muscle,头颈,right medial pterygoid,右翼内肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-inferior-head-of-lateral-pterygoid,primary,left,muscle,头颈,left inferior head of lateral pterygoid,左翼外肌下头,,独立网格,true,,无整块翼外肌网格；无 FMA，中文名按网格英文核定
+zanatomy:right-inferior-head-of-lateral-pterygoid,primary,right,muscle,头颈,right inferior head of lateral pterygoid,右翼外肌下头,,独立网格,true,,无整块翼外肌网格；无 FMA，中文名按网格英文核定
+zanatomy:left-superior-head-of-lateral-pterygoid,primary,left,muscle,头颈,left superior head of lateral pterygoid,左翼外肌上头,,独立网格,true,,无整块翼外肌网格；无 FMA，中文名按网格英文核定
+zanatomy:right-superior-head-of-lateral-pterygoid,primary,right,muscle,头颈,right superior head of lateral pterygoid,右翼外肌上头,,独立网格,true,,无整块翼外肌网格；无 FMA，中文名按网格英文核定
+zanatomy:left-frontalis,primary,left,muscle,头颈,left frontalis,左枕额肌额腹,左额肌,独立网格,true,,枕腹无网格；无 FMA，中文名按网格英文核定
+zanatomy:right-frontalis,primary,right,muscle,头颈,right frontalis,右枕额肌额腹,右额肌,独立网格,true,,枕腹无网格；无 FMA，中文名按网格英文核定
+zanatomy:left-orbital-part-of-orbicularis-oculi,primary,left,muscle,头颈,left orbital part of orbicularis oculi,左眼轮匝肌眶部,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-orbital-part-of-orbicularis-oculi,primary,right,muscle,头颈,right orbital part of orbicularis oculi,右眼轮匝肌眶部,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-palpebral-part-of-orbicularis-oculi,primary,left,muscle,头颈,left palpebral part of orbicularis oculi,左眼轮匝肌睑部,,独立网格,true,,泪部无单独网格；无 FMA，中文名按网格英文核定
+zanatomy:right-palpebral-part-of-orbicularis-oculi,primary,right,muscle,头颈,right palpebral part of orbicularis oculi,右眼轮匝肌睑部,,独立网格,true,,泪部无单独网格；无 FMA，中文名按网格英文核定
+zanatomy:left-orbicularis-oris,primary,left,muscle,头颈,left orbicularis oris,左口轮匝肌,,独立网格,true,口轮匝肌沿中线被切成左右两片,无 FMA，中文名按网格英文核定
+zanatomy:right-orbicularis-oris,primary,right,muscle,头颈,right orbicularis oris,右口轮匝肌,,独立网格,true,口轮匝肌沿中线被切成左右两片,无 FMA，中文名按网格英文核定
+zanatomy:left-zygomaticus-major,primary,left,muscle,头颈,left zygomaticus major,左颧大肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-zygomaticus-major,primary,right,muscle,头颈,right zygomaticus major,右颧大肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-zygomaticus-minor,primary,left,muscle,头颈,left zygomaticus minor,左颧小肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-zygomaticus-minor,primary,right,muscle,头颈,right zygomaticus minor,右颧小肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-levator-labii-superioris,primary,left,muscle,头颈,left levator labii superioris,左提上唇肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-levator-labii-superioris,primary,right,muscle,头颈,right levator labii superioris,右提上唇肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-depressor-labii-inferioris,primary,left,muscle,头颈,left depressor labii inferioris,左降下唇肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-depressor-labii-inferioris,primary,right,muscle,头颈,right depressor labii inferioris,右降下唇肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-depressor-anguli-oris,primary,left,muscle,头颈,left depressor anguli oris,左降口角肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-depressor-anguli-oris,primary,right,muscle,头颈,right depressor anguli oris,右降口角肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-risorius,primary,left,muscle,头颈,left risorius,左笑肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-risorius,primary,right,muscle,头颈,right risorius,右笑肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-mentalis,primary,left,muscle,头颈,left mentalis,左颏肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-mentalis,primary,right,muscle,头颈,right mentalis,右颏肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-procerus,primary,left,muscle,头颈,left procerus,左降眉间肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-procerus,primary,right,muscle,头颈,right procerus,右降眉间肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-nasalis,primary,left,muscle,头颈,left nasalis,左鼻肌,,独立网格,true,,横部与翼部未分；无 FMA，中文名按网格英文核定
+zanatomy:right-nasalis,primary,right,muscle,头颈,right nasalis,右鼻肌,,独立网格,true,,横部与翼部未分；无 FMA，中文名按网格英文核定
+zanatomy:left-corrugator-supercilii,primary,left,muscle,头颈,left corrugator supercilii,左皱眉肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-corrugator-supercilii,primary,right,muscle,头颈,right corrugator supercilii,右皱眉肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-multifidus-cervicis,primary,left,muscle,背,left multifidus cervicis,左颈多裂肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-multifidus-cervicis,primary,right,muscle,背,right multifidus cervicis,右颈多裂肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-multifidus-thoracis,primary,left,muscle,背,left multifidus thoracis,左胸多裂肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-multifidus-thoracis,primary,right,muscle,背,right multifidus thoracis,右胸多裂肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-multifidus-lumborum,primary,left,muscle,背,left multifidus lumborum,左腰多裂肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-multifidus-lumborum,primary,right,muscle,背,right multifidus lumborum,右腰多裂肌,,独立网格,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-rotatores,primary,left,muscle,背,left rotatores,左回旋肌（各节段合一）,,合并项,true,,无 FMA，中文名按网格英文核定
+zanatomy:right-rotatores,primary,right,muscle,背,right rotatores,右回旋肌（各节段合一）,,合并项,true,,无 FMA，中文名按网格英文核定
+zanatomy:left-iliotibial-tract,connective,left,fascia,大腿,left iliotibial tract,左髂胫束,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+zanatomy:right-iliotibial-tract,connective,right,fascia,大腿,right iliotibial tract,右髂胫束,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+zanatomy:left-posterior-layer-of-thoracolumbar-fascia,connective,left,fascia,背,left posterior layer of thoracolumbar fascia,左胸腰筋膜后层,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+zanatomy:right-posterior-layer-of-thoracolumbar-fascia,connective,right,fascia,背,right posterior layer of thoracolumbar fascia,右胸腰筋膜后层,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+zanatomy:left-anterior-layer-of-thoracolumbar-fascia,connective,left,fascia,背,left anterior layer of thoracolumbar fascia,左胸腰筋膜前层,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+zanatomy:right-anterior-layer-of-thoracolumbar-fascia,connective,right,fascia,背,right anterior layer of thoracolumbar fascia,右胸腰筋膜前层,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+zanatomy:left-middle-layer-of-thoracolumbar-fascia,connective,left,fascia,背,left middle layer of thoracolumbar fascia,左胸腰筋膜中层,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+zanatomy:right-middle-layer-of-thoracolumbar-fascia,connective,right,fascia,背,right middle layer of thoracolumbar fascia,右胸腰筋膜中层,,本轮范围外,false,,无 FMA，中文名按网格英文核定；可拾取，不进默认肌肉名录
+bone:atlas,bone,midline,bone,骨骼,atlas,寰椎,,本轮范围外,false,,本轮不作为肌肉拾取目标；第1颈椎
+bone:axis,bone,midline,bone,骨骼,axis,枢椎,,本轮范围外,false,,本轮不作为肌肉拾取目标；第2颈椎
+bone:body-of-sternum,bone,midline,bone,骨骼,body of sternum,胸骨体,,本轮范围外,false,,本轮不作为肌肉拾取目标；不能标成整块胸骨
+bone:distal-phalanx-of-left-big-toe,bone,left,bone,骨骼,distal phalanx of left big toe,左踇趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-fourth-toe,bone,left,bone,骨骼,distal phalanx of left fourth toe,左第4趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-index-finger,bone,left,bone,骨骼,distal phalanx of left index finger,左示指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-little-finger,bone,left,bone,骨骼,distal phalanx of left little finger,左小指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-little-toe,bone,left,bone,骨骼,distal phalanx of left little toe,左小趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-middle-finger,bone,left,bone,骨骼,distal phalanx of left middle finger,左中指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-ring-finger,bone,left,bone,骨骼,distal phalanx of left ring finger,左环指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-second-toe,bone,left,bone,骨骼,distal phalanx of left second toe,左第2趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-third-toe,bone,left,bone,骨骼,distal phalanx of left third toe,左第3趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-left-thumb,bone,left,bone,骨骼,distal phalanx of left thumb,左拇指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-big-toe,bone,right,bone,骨骼,distal phalanx of right big toe,右踇趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-fourth-toe,bone,right,bone,骨骼,distal phalanx of right fourth toe,右第4趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-index-finger,bone,right,bone,骨骼,distal phalanx of right index finger,右示指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-little-finger,bone,right,bone,骨骼,distal phalanx of right little finger,右小指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-little-toe,bone,right,bone,骨骼,distal phalanx of right little toe,右小趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-middle-finger,bone,right,bone,骨骼,distal phalanx of right middle finger,右中指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-ring-finger,bone,right,bone,骨骼,distal phalanx of right ring finger,右环指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-second-toe,bone,right,bone,骨骼,distal phalanx of right second toe,右第2趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-third-toe,bone,right,bone,骨骼,distal phalanx of right third toe,右第3趾远节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:distal-phalanx-of-right-thumb,bone,right,bone,骨骼,distal phalanx of right thumb,右拇指远节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:eighth-thoracic-vertebra,bone,midline,bone,骨骼,eighth thoracic vertebra,第8胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:eleventh-thoracic-vertebra,bone,midline,bone,骨骼,eleventh thoracic vertebra,第11胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:ethmoid,bone,midline,bone,骨骼,ethmoid,筛骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:fifth-cervical-vertebra,bone,midline,bone,骨骼,fifth cervical vertebra,第5颈椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:fifth-lumbar-vertebra,bone,midline,bone,骨骼,fifth lumbar vertebra,第5腰椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:fifth-thoracic-vertebra,bone,midline,bone,骨骼,fifth thoracic vertebra,第5胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:first-lumbar-vertebra,bone,midline,bone,骨骼,first lumbar vertebra,第1腰椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:first-thoracic-vertebra,bone,midline,bone,骨骼,first thoracic vertebra,第1胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:fourth-cervical-vertebra,bone,midline,bone,骨骼,fourth cervical vertebra,第4颈椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:fourth-lumbar-vertebra,bone,midline,bone,骨骼,fourth lumbar vertebra,第4腰椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:fourth-thoracic-vertebra,bone,midline,bone,骨骼,fourth thoracic vertebra,第4胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:frontal-bone,bone,midline,bone,骨骼,frontal bone,额骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:hyoid-bone,bone,midline,bone,骨骼,hyoid bone,舌骨（分片1）,,本轮范围外,false,分片序号只区分网格，不是另一块骨的标准名,本轮不作为肌肉拾取目标
+bone:hyoid-bone-2,bone,midline,bone,骨骼,hyoid bone (2),舌骨（分片2）,,本轮范围外,false,分片序号只区分网格，不是另一块骨的标准名,本轮不作为肌肉拾取目标
+bone:left-calcaneus,bone,left,bone,骨骼,left calcaneus,左跟骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-capitate,bone,left,bone,骨骼,left capitate,左头状骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-clavicle,bone,left,bone,骨骼,left clavicle,左锁骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-cuboid-bone,bone,left,bone,骨骼,left cuboid bone,左骰骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-eighth-rib,bone,left,bone,骨骼,left eighth rib,左第8肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-eleventh-rib,bone,left,bone,骨骼,left eleventh rib,左第11肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-femur,bone,left,bone,骨骼,left femur,左股骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-fibula,bone,left,bone,骨骼,left fibula,左腓骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-fifth-metacarpal-bone,bone,left,bone,骨骼,left fifth metacarpal bone,左第5掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-fifth-metatarsal-bone,bone,left,bone,骨骼,left fifth metatarsal bone,左第5跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-fifth-rib,bone,left,bone,骨骼,left fifth rib,左第5肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-first-metacarpal-bone,bone,left,bone,骨骼,left first metacarpal bone,左第1掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-first-metatarsal-bone,bone,left,bone,骨骼,left first metatarsal bone,左第1跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-first-rib,bone,left,bone,骨骼,left first rib,左第1肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-fourth-metacarpal-bone,bone,left,bone,骨骼,left fourth metacarpal bone,左第4掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-fourth-metatarsal-bone,bone,left,bone,骨骼,left fourth metatarsal bone,左第4跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-fourth-rib,bone,left,bone,骨骼,left fourth rib,左第4肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-hamate,bone,left,bone,骨骼,left hamate,左钩骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-hip-bone,bone,left,bone,骨骼,left hip bone,左髋骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-humerus,bone,left,bone,骨骼,left humerus,左肱骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-intermediate-cuneiform-bone,bone,left,bone,骨骼,left intermediate cuneiform bone,左中间楔骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-lacrimal-bone,bone,left,bone,骨骼,left lacrimal bone,左泪骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-lateral-cuneiform-bone,bone,left,bone,骨骼,left lateral cuneiform bone,左外侧楔骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-lunate,bone,left,bone,骨骼,left lunate,左月骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-maxilla,bone,left,bone,骨骼,left maxilla,左上颌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-medial-cuneiform-bone,bone,left,bone,骨骼,left medial cuneiform bone,左内侧楔骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-nasal-bone,bone,left,bone,骨骼,left nasal bone,左鼻骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-ninth-rib,bone,left,bone,骨骼,left ninth rib,左第9肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-palatine-bone,bone,left,bone,骨骼,left palatine bone,左腭骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-parietal-bone,bone,left,bone,骨骼,left parietal bone,左顶骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-patella,bone,left,bone,骨骼,left patella,左髌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-pisiform,bone,left,bone,骨骼,left pisiform,左豌豆骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-radius,bone,left,bone,骨骼,left radius,左桡骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-scaphoid,bone,left,bone,骨骼,left scaphoid,左手舟骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-scapula,bone,left,bone,骨骼,left scapula,左肩胛骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-second-metacarpal-bone,bone,left,bone,骨骼,left second metacarpal bone,左第2掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-second-metatarsal-bone,bone,left,bone,骨骼,left second metatarsal bone,左第2跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-second-rib,bone,left,bone,骨骼,left second rib,左第2肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-seventh-rib,bone,left,bone,骨骼,left seventh rib,左第7肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-sixth-rib,bone,left,bone,骨骼,left sixth rib,左第6肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-talus,bone,left,bone,骨骼,left talus,左距骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-temporal-bone,bone,left,bone,骨骼,left temporal bone,左颞骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-tenth-rib,bone,left,bone,骨骼,left tenth rib,左第10肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-third-metacarpal-bone,bone,left,bone,骨骼,left third metacarpal bone,左第3掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-third-metatarsal-bone,bone,left,bone,骨骼,left third metatarsal bone,左第3跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-third-rib,bone,left,bone,骨骼,left third rib,左第3肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-tibia,bone,left,bone,骨骼,left tibia,左胫骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-trapezium,bone,left,bone,骨骼,left trapezium,左大多角骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-trapezoid,bone,left,bone,骨骼,left trapezoid,左小多角骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-twelfth-rib,bone,left,bone,骨骼,left twelfth rib,左第12肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-ulna,bone,left,bone,骨骼,left ulna,左尺骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:left-zygomatic-bone,bone,left,bone,骨骼,left zygomatic bone,左颧骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:mandible,bone,midline,bone,骨骼,mandible,下颌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:manubrium,bone,midline,bone,骨骼,manubrium,胸骨柄,,本轮范围外,false,,本轮不作为肌肉拾取目标；不能标成整块胸骨
+bone:middle-phalanx-of-left-fourth-toe,bone,left,bone,骨骼,middle phalanx of left fourth toe,左第4趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-left-index-finger,bone,left,bone,骨骼,middle phalanx of left index finger,左示指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-left-little-finger,bone,left,bone,骨骼,middle phalanx of left little finger,左小指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-left-little-toe,bone,left,bone,骨骼,middle phalanx of left little toe,左小趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-left-middle-finger,bone,left,bone,骨骼,middle phalanx of left middle finger,左中指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-left-ring-finger,bone,left,bone,骨骼,middle phalanx of left ring finger,左环指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-left-second-toe,bone,left,bone,骨骼,middle phalanx of left second toe,左第2趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-left-third-toe,bone,left,bone,骨骼,middle phalanx of left third toe,左第3趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-fourth-toe,bone,right,bone,骨骼,middle phalanx of right fourth toe,右第4趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-index-finger,bone,right,bone,骨骼,middle phalanx of right index finger,右示指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-little-finger,bone,right,bone,骨骼,middle phalanx of right little finger,右小指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-little-toe,bone,right,bone,骨骼,middle phalanx of right little toe,右小趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-middle-finger,bone,right,bone,骨骼,middle phalanx of right middle finger,右中指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-ring-finger,bone,right,bone,骨骼,middle phalanx of right ring finger,右环指中节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-second-toe,bone,right,bone,骨骼,middle phalanx of right second toe,右第2趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:middle-phalanx-of-right-third-toe,bone,right,bone,骨骼,middle phalanx of right third toe,右第3趾中节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:navicular-bone-of-left-foot,bone,left,bone,骨骼,navicular bone of left foot,左足舟骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:navicular-bone-of-right-foot,bone,right,bone,骨骼,navicular bone of right foot,右足舟骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:ninth-thoracic-vertebra,bone,midline,bone,骨骼,ninth thoracic vertebra,第9胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:occipital-bone,bone,midline,bone,骨骼,occipital bone,枕骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-big-toe,bone,left,bone,骨骼,proximal phalanx of left big toe,左踇趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-fourth-toe,bone,left,bone,骨骼,proximal phalanx of left fourth toe,左第4趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-index-finger,bone,left,bone,骨骼,proximal phalanx of left index finger,左示指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-little-finger,bone,left,bone,骨骼,proximal phalanx of left little finger,左小指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-little-toe,bone,left,bone,骨骼,proximal phalanx of left little toe,左小趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-middle-finger,bone,left,bone,骨骼,proximal phalanx of left middle finger,左中指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-ring-finger,bone,left,bone,骨骼,proximal phalanx of left ring finger,左环指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-second-toe,bone,left,bone,骨骼,proximal phalanx of left second toe,左第2趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-third-toe,bone,left,bone,骨骼,proximal phalanx of left third toe,左第3趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-left-thumb,bone,left,bone,骨骼,proximal phalanx of left thumb,左拇指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-big-toe,bone,right,bone,骨骼,proximal phalanx of right big toe,右踇趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-fourth-toe,bone,right,bone,骨骼,proximal phalanx of right fourth toe,右第4趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-index-finger,bone,right,bone,骨骼,proximal phalanx of right index finger,右示指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-little-finger,bone,right,bone,骨骼,proximal phalanx of right little finger,右小指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-little-toe,bone,right,bone,骨骼,proximal phalanx of right little toe,右小趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-middle-finger,bone,right,bone,骨骼,proximal phalanx of right middle finger,右中指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-ring-finger,bone,right,bone,骨骼,proximal phalanx of right ring finger,右环指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-second-toe,bone,right,bone,骨骼,proximal phalanx of right second toe,右第2趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-third-toe,bone,right,bone,骨骼,proximal phalanx of right third toe,右第3趾近节趾骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:proximal-phalanx-of-right-thumb,bone,right,bone,骨骼,proximal phalanx of right thumb,右拇指近节指骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-calcaneus,bone,right,bone,骨骼,right calcaneus,右跟骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-capitate,bone,right,bone,骨骼,right capitate,右头状骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-clavicle,bone,right,bone,骨骼,right clavicle,右锁骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-cuboid-bone,bone,right,bone,骨骼,right cuboid bone,右骰骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-eighth-rib,bone,right,bone,骨骼,right eighth rib,右第8肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-eleventh-rib,bone,right,bone,骨骼,right eleventh rib,右第11肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-femur,bone,right,bone,骨骼,right femur,右股骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-fibula,bone,right,bone,骨骼,right fibula,右腓骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-fifth-metacarpal-bone,bone,right,bone,骨骼,right fifth metacarpal bone,右第5掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-fifth-metatarsal-bone,bone,right,bone,骨骼,right fifth metatarsal bone,右第5跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-fifth-rib,bone,right,bone,骨骼,right fifth rib,右第5肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-first-metacarpal-bone,bone,right,bone,骨骼,right first metacarpal bone,右第1掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-first-metatarsal-bone,bone,right,bone,骨骼,right first metatarsal bone,右第1跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-first-rib,bone,right,bone,骨骼,right first rib,右第1肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-fourth-metacarpal-bone,bone,right,bone,骨骼,right fourth metacarpal bone,右第4掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-fourth-metatarsal-bone,bone,right,bone,骨骼,right fourth metatarsal bone,右第4跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-fourth-rib,bone,right,bone,骨骼,right fourth rib,右第4肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-hamate,bone,right,bone,骨骼,right hamate,右钩骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-hip-bone,bone,right,bone,骨骼,right hip bone,右髋骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-humerus,bone,right,bone,骨骼,right humerus,右肱骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-intermediate-cuneiform-bone,bone,right,bone,骨骼,right intermediate cuneiform bone,右中间楔骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-lacrimal-bone,bone,right,bone,骨骼,right lacrimal bone,右泪骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-lateral-cuneiform-bone,bone,right,bone,骨骼,right lateral cuneiform bone,右外侧楔骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-lunate,bone,right,bone,骨骼,right lunate,右月骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-maxilla,bone,right,bone,骨骼,right maxilla,右上颌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-medial-cuneiform-bone,bone,right,bone,骨骼,right medial cuneiform bone,右内侧楔骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-nasal-bone,bone,right,bone,骨骼,right nasal bone,右鼻骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-ninth-rib,bone,right,bone,骨骼,right ninth rib,右第9肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-palatine-bone,bone,right,bone,骨骼,right palatine bone,右腭骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-parietal-bone,bone,right,bone,骨骼,right parietal bone,右顶骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-patella,bone,right,bone,骨骼,right patella,右髌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-pisiform,bone,right,bone,骨骼,right pisiform,右豌豆骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-radius,bone,right,bone,骨骼,right radius,右桡骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-scaphoid,bone,right,bone,骨骼,right scaphoid,右手舟骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-scapula,bone,right,bone,骨骼,right scapula,右肩胛骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-second-metacarpal-bone,bone,right,bone,骨骼,right second metacarpal bone,右第2掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-second-metatarsal-bone,bone,right,bone,骨骼,right second metatarsal bone,右第2跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-second-rib,bone,right,bone,骨骼,right second rib,右第2肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-seventh-rib,bone,right,bone,骨骼,right seventh rib,右第7肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-sixth-rib,bone,right,bone,骨骼,right sixth rib,右第6肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-talus,bone,right,bone,骨骼,right talus,右距骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-temporal-bone,bone,right,bone,骨骼,right temporal bone,右颞骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-tenth-rib,bone,right,bone,骨骼,right tenth rib,右第10肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-third-metacarpal-bone,bone,right,bone,骨骼,right third metacarpal bone,右第3掌骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-third-metatarsal-bone,bone,right,bone,骨骼,right third metatarsal bone,右第3跖骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-third-rib,bone,right,bone,骨骼,right third rib,右第3肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-tibia,bone,right,bone,骨骼,right tibia,右胫骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-trapezium,bone,right,bone,骨骼,right trapezium,右大多角骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-trapezoid,bone,right,bone,骨骼,right trapezoid,右小多角骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-twelfth-rib,bone,right,bone,骨骼,right twelfth rib,右第12肋,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-ulna,bone,right,bone,骨骼,right ulna,右尺骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:right-zygomatic-bone,bone,right,bone,骨骼,right zygomatic bone,右颧骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:second-lumbar-vertebra,bone,midline,bone,骨骼,second lumbar vertebra,第2腰椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:second-thoracic-vertebra,bone,midline,bone,骨骼,second thoracic vertebra,第2胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:sesamoid-bone-of-left-foot,bone,left,bone,骨骼,sesamoid bone of left foot,左足籽骨（分片1）,,本轮范围外,false,未区分是哪一块籽骨；分片序号只区分网格，不是另一块骨的标准名,本轮不作为肌肉拾取目标
+bone:sesamoid-bone-of-left-foot-2,bone,left,bone,骨骼,sesamoid bone of left foot (2),左足籽骨（分片2）,,本轮范围外,false,未区分是哪一块籽骨；分片序号只区分网格，不是另一块骨的标准名,本轮不作为肌肉拾取目标
+bone:sesamoid-bone-of-right-foot,bone,right,bone,骨骼,sesamoid bone of right foot,右足籽骨（分片1）,,本轮范围外,false,未区分是哪一块籽骨；分片序号只区分网格，不是另一块骨的标准名,本轮不作为肌肉拾取目标
+bone:sesamoid-bone-of-right-foot-2,bone,right,bone,骨骼,sesamoid bone of right foot (2),右足籽骨（分片2）,,本轮范围外,false,未区分是哪一块籽骨；分片序号只区分网格，不是另一块骨的标准名,本轮不作为肌肉拾取目标
+bone:seventh-cervical-vertebra,bone,midline,bone,骨骼,seventh cervical vertebra,第7颈椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:seventh-thoracic-vertebra,bone,midline,bone,骨骼,seventh thoracic vertebra,第7胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:sixth-cervical-vertebra,bone,midline,bone,骨骼,sixth cervical vertebra,第6颈椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:sixth-thoracic-vertebra,bone,midline,bone,骨骼,sixth thoracic vertebra,第6胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:sphenoid-bone,bone,midline,bone,骨骼,sphenoid bone,蝶骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:tenth-thoracic-vertebra,bone,midline,bone,骨骼,tenth thoracic vertebra,第10胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:third-cervical-vertebra,bone,midline,bone,骨骼,third cervical vertebra,第3颈椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:third-lumbar-vertebra,bone,midline,bone,骨骼,third lumbar vertebra,第3腰椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:third-thoracic-vertebra,bone,midline,bone,骨骼,third thoracic vertebra,第3胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:twelfth-thoracic-vertebra,bone,midline,bone,骨骼,twelfth thoracic vertebra,第12胸椎,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:vomer,bone,midline,bone,骨骼,vomer,犁骨,,本轮范围外,false,,本轮不作为肌肉拾取目标
+bone:xiphoid-process,bone,midline,bone,骨骼,xiphoid process,剑突,,本轮范围外,false,,本轮不作为肌肉拾取目标；不能标成整块胸骨
+,gap,,muscle,头颈,,右颈长肌,,缺项,false,,右侧没有下斜部、上斜部、垂直部；左侧三部都在
+,gap,,muscle,腹,,腰小肌,,缺项,false,,左右都没有
+,gap,,muscle,手,,掌短肌,,缺项,false,,左右都没有
+,gap,,muscle,头颈,,舌肌,,缺项,false,,颏舌肌、舌骨舌肌、茎突舌肌和舌内肌都没有
+,gap,,muscle,头颈,,颊肌,,缺项,false,,左右都没有
+,gap,,muscle,头颈,,提口角肌,,缺项,false,,左右都没有
+,gap,,muscle,头颈,,枕额肌枕腹,,缺项,false,,额腹在册，枕腹没有
+,gap,,muscle,头颈,,眼轮匝肌泪部,,缺项,false,,眶部和睑部在册
+,gap,,muscle,足,,趾短伸肌,,缺项,false,,左右都没有；踇短伸肌在册
+,gap,,muscle,足,,足骨间背侧肌,,缺项,false,,左右都没有；足骨间足底肌三条在册
+,gap,,muscle,头颈,,鼻肌横部,,缺项,false,,鼻肌只有整块
+,gap,,muscle,头颈,,鼻肌翼部,,缺项,false,,鼻肌只有整块
+,gap,,tendon,头颈,,左上睑提肌腱,,缺项,false,,右侧腱在册，左侧没有
+,gap,,tendon,头颈,,左中间腱,,缺项,false,,右侧有一条，所属肌肉未定
+,gap,,bone,骨骼,,骶骨,,缺项,false,,椎骨系列里没有
+,gap,,bone,骨骼,,尾骨,,缺项,false,,椎骨系列里没有
+,gap,,bone,骨骼,,三角骨,,缺项,false,,其余腕骨在册
+,gap,,bone,骨骼,,下鼻甲,,缺项,false,,颅骨系列里没有
+,gap,,bone,骨骼,,胸骨,,缺项,false,,只有胸骨柄、胸骨体、剑突，没有整块
