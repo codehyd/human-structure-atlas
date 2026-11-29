@@ -1,0 +1,44 @@
+---
+description: 人体解剖图谱的接口文档和代码注释写法
+globs: "src/**/*"
+alwaysApply: false
+---
+
+# 人体解剖图谱代码注释
+
+- 先用准确的英文文件名、函数名和变量名表达用途。项目自有注释默认用简洁中文，保留库名、术语、单位和 API 的原有拼写。
+- 核心模块和图谱场景的公开接口用 `/** ... */`。第一句说明它做什么，再补调用者需要知道的坐标系、参数单位、空结果、异常、所有权或清理时机。
+- 接口文档放在函数或方法定义正上方。普通调用点直接使用接口。调用点有特定的时机、前置条件或参数选择时，在当地用 `//` 说明该处的原因。内部辅助函数在签名和命名足以说明用途时，可省略函数头注释。
+- 实现中的 `//` 解释容易误解的原因、兼容限制或前提。普通赋值、直观循环和类型已表达的事实可以直接由代码说明。
+- 函数内部按逻辑段写注释。需要读者了解阶段目标、执行顺序、边界分支或资源清理时，在逻辑段前用一两句说明它要保证什么。
+- 坐标换算、快速切换引发的异步结果过期、共享资源释放等步骤，应交代关键假设或顺序。若一个函数需要多段长注释才能读懂，先检查能否用清晰命名或拆出独立职责降低理解成本。
+- 一个注释只说明一个相关主题，写在对应的 API 或逻辑旁。行为改变时同步更新对应注释。兼容性变通有可追溯来源时附上链接或 issue 编号。
+- 复杂算法先给简短路线，再在关键计算处标明单位或坐标转换。只在能帮助调用者的地方添加 `@param`、`@returns`、`@throws` 或示例。
+
+## 函数接口与实现注释示例
+
+```ts
+/**
+ * 从浏览器视口坐标选取最近的可选人体结构。
+ *
+ * @param clientX - 指针在浏览器视口内的横坐标，单位为 CSS 像素。
+ * @param clientY - 指针在浏览器视口内的纵坐标，单位为 CSS 像素。
+ * @returns 稳定的解剖结构 ID，未命中时返回 `null`。
+ */
+function pickStructure(clientX: number, clientY: number): StructureId | null {
+  // 画布收起或尚未布局时可能没有尺寸，提前返回可避免坐标换算除以零。
+  const bounds = canvas.getBoundingClientRect();
+  if (bounds.width === 0 || bounds.height === 0) {
+    return null;
+  }
+
+  // 使用当前画布边界换算坐标，避免侧栏改变画布位置后命中偏移。
+  const pointer = toCanvasNdc(clientX, clientY, bounds);
+
+  // 射线命中按距离排序，因此第一个可见且可选的命中就是最近结构。
+  const hit = raycast(pointer).find(isVisibleAndSelectable);
+  return hit?.structureId ?? null;
+}
+```
+
+[Google TypeScript 注释规范](https://google.github.io/styleguide/tsguide.html#comments-and-documentation) · [Three.js 射线检测](https://threejs.org/docs/pages/Raycaster.html) · [VS Code 的资源生命周期注释](https://raw.githubusercontent.com/microsoft/vscode/main/src/vs/base/common/lifecycle.ts)

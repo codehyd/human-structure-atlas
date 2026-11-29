@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
+
+.env
+.env.*
+!.env.example
+.multica/
+multica-connection.md
+configure-multica-easytier.sh
+references/anatomy-atlas-visual-reference.png
