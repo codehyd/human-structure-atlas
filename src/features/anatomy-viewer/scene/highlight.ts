@@ -1,5 +1,6 @@
 import { Mesh, Vector3, type MeshStandardMaterial } from 'three';
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
+import type { SurfaceRole } from '../../../anatomy';
 import type { AnatomyMaterials } from './materials';
 
 const SHELL_NAME = 'selection-shell';
@@ -19,8 +20,8 @@ export class HighlightController {
   constructor(private readonly materials: AnatomyMaterials) {}
 
   /** 登记可拾取网格，并给它建射线加速结构。 */
-  register(mesh: Mesh, role: 'muscle' | 'connective'): void {
-    const material = role === 'connective' ? this.materials.connective : this.materials.muscle;
+  register(mesh: Mesh, role: SurfaceRole): void {
+    const material = this.materials.forSurface(role);
     this.prepare(mesh, material);
     this.baseMaterials.set(mesh, material);
   }

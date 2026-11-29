@@ -16,8 +16,7 @@ export function createViewport(container: HTMLElement): Viewport {
   const renderer = new WebGLRenderer({ antialias: true, alpha: false });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  // 光比仍用技术美术的起点。导入后画面偏亮，曝光收一档。
-  renderer.toneMappingExposure = 0.85;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));

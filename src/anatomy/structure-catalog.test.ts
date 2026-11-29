@@ -51,8 +51,11 @@ describe('buildStructureCatalog', () => {
 
   it('Z-Anatomy 补片和阔筋膜张肌按约定归类', () => {
     expect(catalog.byMeshName.get('left latissimus dorsi')?.structureId).toBe('zanatomy:left-latissimus-dorsi');
-    expect(catalog.byMeshName.get('left tensor fasciae latae')?.kind).toBe('muscle');
-    expect(catalog.byMeshName.get('left calcaneal tendon')?.kind).toBe('connective');
+    expect(catalog.byMeshName.get('left tensor fasciae latae')?.surface).toBe('muscle');
+    expect(catalog.byMeshName.get('left calcaneal tendon')?.surface).toBe('tendon');
+    expect(catalog.byMeshName.get('left long plantar ligament')?.surface).toBe('ligament');
+    expect(catalog.byMeshName.get('left iliotibial tract')?.surface).toBe('fascia');
+    expect(catalog.byMeshName.get('interosseous membrane of left forearm')?.surface).toBe('fascia');
   });
 });
 

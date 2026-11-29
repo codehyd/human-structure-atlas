@@ -28,7 +28,7 @@ import { createStudioLights, type StudioLights } from './lighting';
 import { createAnatomyMaterials, type AnatomyMaterials } from './materials';
 import { isClickGesture } from './pointer-gesture';
 import { measureLoadedPose } from './pose-metrics';
-import { applySourceAxes } from './source-axes';
+import { applySourceAxes, plantFeet } from './source-axes';
 
 export interface AnatomyLoadInfo {
   selectableCount: number;
@@ -201,6 +201,7 @@ class AnatomyScene implements AnatomyViewerHandle {
       const catalog = buildStructureCatalog(parseMeshMapping(mappingData));
       this.body.add(muscles.scene, skeleton.scene);
       applySourceAxes(this.body);
+      plantFeet(this.body);
 
       const staleMaterials = collectMaterials([...collectMeshes(muscles.scene), ...collectMeshes(skeleton.scene)]);
       const report = this.bindMeshes(muscles.scene, skeleton.scene, catalog.byMeshName);
@@ -218,7 +219,7 @@ class AnatomyScene implements AnatomyViewerHandle {
         centerZ: (pose.bounds.min.z + pose.bounds.max.z) / 2,
       };
       this.placeLights(pose.bounds);
-      this.placeGround(pose.bounds.min.y);
+      this.placeGround();
       const framed = this.applyDefaultPose();
 
       this.options.onReady?.({
@@ -283,7 +284,7 @@ class AnatomyScene implements AnatomyViewerHandle {
       this.meshById.set(record.structureId, mesh);
       this.idByMesh.set(mesh, record.structureId);
       this.occluders.push(mesh);
-      this.highlight.register(mesh, record.kind === 'connective' ? 'connective' : 'muscle');
+      this.highlight.register(mesh, record.surface);
     }
 
     const boneIds = new Set<string>();
@@ -326,11 +327,11 @@ class AnatomyScene implements AnatomyViewerHandle {
     this.scene.add(this.lights.group);
   }
 
-  private placeGround(minY: number): void {
+  private placeGround(): void {
     this.ground = new Mesh(new PlaneGeometry(8, 8), this.materials.ground);
     this.ground.name = 'contact-shadow';
     this.ground.rotation.x = -Math.PI / 2;
-    this.ground.position.y = minY - 0.002;
+    this.ground.position.y = 0;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
   }
@@ -617,7 +618,15 @@ function collectMaterials(meshes: readonly Mesh[]): Set<Material> {
 }
 
 function disposeStaleMaterials(materials: Set<Material>, current: AnatomyMaterials): void {
-  const kept = new Set<Material>([current.muscle, current.connective, current.bone, current.hover, current.outline]);
+  const kept = new Set<Material>([
+    current.muscle,
+    current.tendon,
+    current.ligament,
+    current.fascia,
+    current.bone,
+    current.hover,
+    current.outline,
+  ]);
 
   for (const material of materials) {
     if (!kept.has(material)) {

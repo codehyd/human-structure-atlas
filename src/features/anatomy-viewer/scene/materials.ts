@@ -1,45 +1,33 @@
 import { BackSide, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, ShadowMaterial } from 'three';
+import type { SurfaceRole } from '../../../anatomy';
 
 const ENV_INTENSITY = 0.28;
 
 export interface AnatomyMaterials {
   muscle: MeshStandardMaterial;
-  connective: MeshStandardMaterial;
+  tendon: MeshStandardMaterial;
+  ligament: MeshStandardMaterial;
+  fascia: MeshStandardMaterial;
   bone: MeshStandardMaterial;
   hover: MeshStandardMaterial;
   outline: MeshBasicMaterial;
   ground: ShadowMaterial;
+  forSurface: (role: SurfaceRole) => MeshStandardMaterial;
   dispose: () => void;
 }
 
 /**
  * 技术美术给出的首轮材质。
  *
- * 肌肉、肌腱和骨各用一份共享材质。悬停也只有一份，命中哪一片就拨到哪一片，移出再拨回。
- * 源网格是双侧壳体，所以这里用 DoubleSide，转过去不会整片消失。
+ * 肌肉、腱、韧带、筋膜和骨各用一份共享材质。悬停也只有一份，命中哪一片就拨到哪一片。
+ * 源网格是双侧壳体，所以这里用 DoubleSide。筋膜保持不透明。
  */
 export function createAnatomyMaterials(): AnatomyMaterials {
-  const muscle = new MeshStandardMaterial({
-    color: '#D7D0C8',
-    roughness: 0.62,
-    metalness: 0,
-    envMapIntensity: ENV_INTENSITY,
-    side: DoubleSide,
-  });
-  const connective = new MeshStandardMaterial({
-    color: '#E4DDD4',
-    roughness: 0.72,
-    metalness: 0,
-    envMapIntensity: ENV_INTENSITY,
-    side: DoubleSide,
-  });
-  const bone = new MeshStandardMaterial({
-    color: '#E7E1D6',
-    roughness: 0.48,
-    metalness: 0,
-    envMapIntensity: ENV_INTENSITY,
-    side: DoubleSide,
-  });
+  const muscle = standard('#D7D0C8', 0.62);
+  const tendon = standard('#E4DDD4', 0.72);
+  const ligament = standard('#DDD4C8', 0.66);
+  const fascia = standard('#CFC6B8', 0.8);
+  const bone = standard('#E7E1D6', 0.48);
   const hover = new MeshStandardMaterial({
     color: '#E08B78',
     emissive: '#E08B78',
@@ -54,21 +42,37 @@ export function createAnatomyMaterials(): AnatomyMaterials {
     side: BackSide,
   });
   const ground = new ShadowMaterial({ opacity: 0.38 });
+  const surfaces: Record<SurfaceRole, MeshStandardMaterial> = { muscle, tendon, ligament, fascia };
 
   return {
     muscle,
-    connective,
+    tendon,
+    ligament,
+    fascia,
     bone,
     hover,
     outline,
     ground,
+    forSurface: (role) => surfaces[role],
     dispose: () => {
       muscle.dispose();
-      connective.dispose();
+      tendon.dispose();
+      ligament.dispose();
+      fascia.dispose();
       bone.dispose();
       hover.dispose();
       outline.dispose();
       ground.dispose();
     },
   };
+}
+
+function standard(color: string, roughness: number): MeshStandardMaterial {
+  return new MeshStandardMaterial({
+    color,
+    roughness,
+    metalness: 0,
+    envMapIntensity: ENV_INTENSITY,
+    side: DoubleSide,
+  });
 }

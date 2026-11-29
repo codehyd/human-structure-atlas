@@ -9,5 +9,6 @@ export type {
   StructureId,
   StructureKind,
   StructureRecord,
+  SurfaceRole,
   StructureSide,
 } from './types';

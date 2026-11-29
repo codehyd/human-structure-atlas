@@ -1,5 +1,5 @@
 import { sideFromMeshName, slugStructureName } from './mesh-name';
-import type { CatalogIssue, MeshMappingRecord, StructureRecord } from './types';
+import type { CatalogIssue, MeshMappingRecord, StructureRecord, SurfaceRole } from './types';
 
 /**
  * 源表因为名称里有 fascia，把阔筋膜张肌标成了腱。
@@ -89,6 +89,7 @@ export function buildStructureCatalog(records: readonly MeshMappingRecord[]): Bu
       meshName: record.name,
       side,
       kind: kindFor(record),
+      surface: surfaceFor(record),
       source: record.source,
       bpId: record.bpId,
       fmaId: record.fmaId,
@@ -124,15 +125,25 @@ function structureIdFor(record: MeshMappingRecord, bpCounts: ReadonlyMap<string,
 }
 
 function kindFor(record: MeshMappingRecord): 'muscle' | 'connective' {
-  if (MUSCLE_DESPITE_TENDON_FLAG.has(record.name)) {
+  return surfaceFor(record) === 'muscle' ? 'muscle' : 'connective';
+}
+
+function surfaceFor(record: MeshMappingRecord): SurfaceRole {
+  if (MUSCLE_DESPITE_TENDON_FLAG.has(record.name) || !record.isTendon) {
     return 'muscle';
   }
 
-  if (record.isTendon) {
-    return 'connective';
+  const name = record.name.toLowerCase();
+
+  if (name.includes('ligament') || name.includes('retinaculum')) {
+    return 'ligament';
   }
 
-  return 'muscle';
+  if (name.includes('fascia') || name.includes('iliotibial') || name.includes('interosseous membrane')) {
+    return 'fascia';
+  }
+
+  return 'tendon';
 }
 
 function parseRecord(entry: unknown, index: number): MeshMappingRecord {

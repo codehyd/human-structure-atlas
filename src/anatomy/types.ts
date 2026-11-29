@@ -5,6 +5,9 @@ export type StructureSide = 'left' | 'right' | 'midline';
 
 export type StructureKind = 'muscle' | 'connective' | 'bone';
 
+/** 共享材质按这一档区分。阔筋膜张肌仍是肌肉。 */
+export type SurfaceRole = 'muscle' | 'tendon' | 'ligament' | 'fascia';
+
 export type AnatomySource = 'bp3d' | 'z-anatomy' | 'skeleton';
 
 /** `public/mesh_mapping.json` 里的一条网格记录。 */
@@ -23,6 +26,7 @@ export interface StructureRecord {
   meshName: string;
   side: StructureSide;
   kind: StructureKind;
+  surface: SurfaceRole;
   source: AnatomySource;
   bpId: string;
   fmaId: string;

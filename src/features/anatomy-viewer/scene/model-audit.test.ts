@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { buildStructureCatalog, meshSourceName, parseMeshMapping } from '../../../anatomy';
 import { attachSourceNames } from '../../../core/three';
 import { measureLoadedPose } from './pose-metrics';
-import { applySourceAxes } from './source-axes';
+import { applySourceAxes, plantFeet } from './source-axes';
 
 describe('locked Body Explorer meshes', () => {
   it('网格、结构 ID 和正面射线互相吻合', async () => {
@@ -18,6 +18,7 @@ describe('locked Body Explorer meshes', () => {
     const body = new Group();
     body.add(muscleRoot, boneRoot);
     applySourceAxes(body);
+    const footLift = plantFeet(body);
 
     const muscleMeshes = collectMeshes(muscleRoot);
     const boneMeshes = collectMeshes(boneRoot);
@@ -33,6 +34,18 @@ describe('locked Body Explorer meshes', () => {
     const leftClavicularSurface = frontVisibility(muscleMeshes, 'clavicular part of left pectoralis major', pose.frontSign);
     const leftSternocostalSurface = frontVisibility(muscleMeshes, 'sternocostal part of left pectoralis major', pose.frontSign);
     const leftDeltoidSurface = anteriorHit(muscleMeshes, 'clavicular part of left deltoid', pose.frontSign);
+    const leftOverlap = overlapFirstHits(
+      muscleMeshes,
+      'clavicular part of left pectoralis major',
+      'clavicular part of left deltoid',
+      pose.frontSign,
+    );
+    const rightOverlap = overlapFirstHits(
+      muscleMeshes,
+      'clavicular part of right pectoralis major',
+      'clavicular part of right deltoid',
+      pose.frontSign,
+    );
     const landmarks = ['body of sternum', 'left scapula', 'occipital bone', 'left nasal bone', 'left calcaneus'].map(
       (name) => ({ name, z: meanZ(boneMeshes, name) }),
     );
@@ -51,6 +64,9 @@ describe('locked Body Explorer meshes', () => {
         leftClavicularSurface,
         leftSternocostalSurface,
         leftDeltoidSurface,
+        leftOverlap,
+        rightOverlap,
+        footLift,
         landmarks,
         bounds: {
           min: pose.bounds.min.toArray(),
@@ -73,6 +89,11 @@ describe('locked Body Explorer meshes', () => {
     expect(scapula).toBeTypeOf('number');
     expect(sternum ?? 0).toBeGreaterThan(scapula ?? 0);
     expect(pose.frontSign).toBe(1);
+    expect(pose.bounds.min.y).toBeCloseTo(0, 3);
+    expect(leftOverlap.samples).toBeGreaterThan(0);
+    expect(rightOverlap.samples).toBeGreaterThan(0);
+    expect(leftOverlap.pecFirst + leftOverlap.deltoidFirst).toBeGreaterThan(0);
+    expect(rightOverlap.pecFirst + rightOverlap.deltoidFirst).toBeGreaterThan(0);
     expect(pose.armpit.every((gap) => gap.measured && gap.sufficient)).toBe(true);
     expect(leftHit).toContain('left');
     expect(rightHit).toContain('right');
@@ -182,6 +203,63 @@ function anteriorHit(meshes: readonly Mesh[], sourceName: string, frontSign: 1 |
   const raycaster = new Raycaster(origin, closest.clone().sub(origin).normalize(), 0, 1);
   const hit = raycaster.intersectObjects(meshes as Mesh[], false)[0];
   return hit ? meshSourceName(hit.object) : '';
+}
+
+function overlapFirstHits(
+  meshes: readonly Mesh[],
+  pecName: string,
+  deltoidName: string,
+  frontSign: 1 | -1,
+): { samples: number; pecFirst: number; deltoidFirst: number; other: number; otherNames: Record<string, number> } {
+  const pec = meshes.find((mesh) => meshSourceName(mesh) === pecName);
+  const deltoid = meshes.find((mesh) => meshSourceName(mesh) === deltoidName);
+
+  if (!pec || !deltoid) {
+    return { samples: 0, pecFirst: 0, deltoidFirst: 0, other: 0, otherNames: {} };
+  }
+
+  const shared = new Box3().setFromObject(pec).intersect(new Box3().setFromObject(deltoid));
+  const spanX = shared.max.x - shared.min.x;
+  const spanY = shared.max.y - shared.min.y;
+
+  if (spanX <= 0 || spanY <= 0) {
+    return { samples: 0, pecFirst: 0, deltoidFirst: 0, other: 0, otherNames: {} };
+  }
+
+  const steps = 12;
+  const direction = new Vector3(0, 0, -frontSign);
+  const origin = new Vector3();
+  let samples = 0;
+  let pecFirst = 0;
+  let deltoidFirst = 0;
+  let other = 0;
+  const otherNames: Record<string, number> = {};
+
+  for (let ix = 0; ix < steps; ix += 1) {
+    for (let iy = 0; iy < steps; iy += 1) {
+      origin.set(
+        shared.min.x + ((ix + 0.5) / steps) * spanX,
+        shared.min.y + ((iy + 0.5) / steps) * spanY,
+        frontSign > 0 ? shared.max.z + 0.4 : shared.min.z - 0.4,
+      );
+      const raycaster = new Raycaster(origin, direction, 0, 1);
+      const hit = raycaster.intersectObjects(meshes as Mesh[], false)[0];
+      const name = hit ? meshSourceName(hit.object) : '';
+      samples += 1;
+
+      if (name === pecName) {
+        pecFirst += 1;
+      } else if (name === deltoidName) {
+        deltoidFirst += 1;
+      } else {
+        other += 1;
+        const label = name || '(空)';
+        otherNames[label] = (otherNames[label] ?? 0) + 1;
+      }
+    }
+  }
+
+  return { samples, pecFirst, deltoidFirst, other, otherNames };
 }
 
 function hitName(meshes: readonly Mesh[], sourceName: string, frontSign: 1 | -1): string {

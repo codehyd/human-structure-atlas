@@ -17,7 +17,8 @@ export function createStudioLights(frontSign: 1 | -1): StudioLights {
 
   const key = new DirectionalLight('#FFF6EE', 3);
   key.name = 'key';
-  key.position.set(-2.2, 4.5, 3.2 * frontSign);
+  // 相对身体中心 (0, 0.85, 0.10) 的偏移，对应世界坐标 (-1.1, 2.2, 1.9)。
+  key.position.set(-1.1, 1.35, 1.8 * frontSign);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0002;
@@ -26,12 +27,12 @@ export function createStudioLights(frontSign: 1 | -1): StudioLights {
 
   const fill = new DirectionalLight('#D5DCEA', 0.85);
   fill.name = 'fill';
-  fill.position.set(2.4, 2.2, 2.6 * frontSign);
+  fill.position.set(1.2, 0.55, 1.5 * frontSign);
   group.add(fill, fill.target);
 
   const rim = new DirectionalLight('#C9D4E0', 1.2);
   rim.name = 'rim';
-  rim.position.set(0.6, 3, -3.4 * frontSign);
+  rim.position.set(0.3, 0.95, -1.4 * frontSign);
   group.add(rim, rim.target);
 
   const hemisphere = new HemisphereLight('#E8E6E2', '#3A3A3E', 0.6);
