@@ -1,0 +1,650 @@
+import {
+  Box3,
+  Color,
+  Group,
+  Mesh,
+  PMREMGenerator,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Raycaster,
+  Scene,
+  Sphere,
+  Spherical,
+  Vector3,
+  type Material,
+  type Object3D,
+  type WebGLRenderTarget,
+} from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { boneStructureId, buildStructureCatalog, meshSourceName, parseMeshMapping } from '../../../anatomy';
+import type { StructureId, StructureRecord } from '../../../anatomy';
+import { createViewport, disposeObjectTree, loadGltf, pickClosestObject, type Viewport } from '../../../core/three';
+import type { ArmpitGap } from './armpit';
+import { frontAxisLabel } from './armpit';
+import { frameStandingPose } from './framing';
+import { HighlightController } from './highlight';
+import { createStudioLights, type StudioLights } from './lighting';
+import { createAnatomyMaterials, type AnatomyMaterials } from './materials';
+import { isClickGesture } from './pointer-gesture';
+import { measureLoadedPose } from './pose-metrics';
+import { applySourceAxes } from './source-axes';
+
+export interface AnatomyLoadInfo {
+  selectableCount: number;
+  boneCount: number;
+  triangleCount: number;
+  frontAxis: '+Z' | '-Z';
+  heightMeters: number;
+  fovDeg: number;
+  heightFill: number;
+  boundsTreeMs: number;
+  armpit: ArmpitGap[];
+  unmappedMeshes: string[];
+  missingMeshes: string[];
+  catalogIssues: string[];
+}
+
+export interface AnatomyViewerOptions {
+  onHover?: (structureId: StructureId | null) => void;
+  onSelect?: (structureId: StructureId | null) => void;
+  onReady?: (info: AnatomyLoadInfo) => void;
+  onError?: (error: Error) => void;
+}
+
+export interface AnatomyViewerHandle {
+  /** 回到当前视口下的正面站立机位。不改选中。 */
+  resetCamera: () => void;
+  /** 按结构 ID 悬停。未知 ID 忽略，`null` 清除悬停。 */
+  setHoveredStructure: (structureId: StructureId | null) => void;
+  /** 按结构 ID 选中。未知 ID 忽略，`null` 清除选中。 */
+  setSelectedStructure: (structureId: StructureId | null) => void;
+  /** 停掉帧循环，并释放视口、几何体和共享材质。 */
+  dispose: () => void;
+}
+
+interface PointerSnapshot {
+  x: number;
+  y: number;
+  position: Vector3;
+  target: Vector3;
+}
+
+/**
+ * 挂上全身肌肉和骨骼场景。
+ *
+ * 页面只拿结构 ID。渲染器、材质和相机留在这里。名称面板由前端接 `setHoveredStructure`。
+ * 骨骼会挡住射线，但不会被选中。浅深层网格全部保留，不按未核实的层次隐藏。
+ */
+export function mountAnatomyScene(container: HTMLElement, options: AnatomyViewerOptions = {}): AnatomyViewerHandle {
+  try {
+    return new AnatomyScene(container, options);
+  } catch (error) {
+    options.onError?.(error instanceof Error ? error : new Error(String(error)));
+    return {
+      resetCamera: () => undefined,
+      setHoveredStructure: () => undefined,
+      setSelectedStructure: () => undefined,
+      dispose: () => undefined,
+    };
+  }
+}
+
+class AnatomyScene implements AnatomyViewerHandle {
+  private readonly scene = new Scene();
+  private readonly camera = new PerspectiveCamera(32, 1, 0.05, 50);
+  private readonly viewport: Viewport;
+  private readonly controls: OrbitControls;
+  private readonly materials: AnatomyMaterials;
+  private readonly highlight: HighlightController;
+  private readonly raycaster = new Raycaster();
+  private readonly body = new Group();
+  private readonly meshById = new Map<string, Mesh>();
+  private readonly idByMesh = new Map<Mesh, string>();
+  private readonly occluders: Mesh[] = [];
+  private readonly options: AnatomyViewerOptions;
+  private readonly activePointers = new Set<number>();
+  private lights: StudioLights | null = null;
+  private ground: Mesh | null = null;
+  private envTarget: WebGLRenderTarget | null = null;
+  private frameId = 0;
+  private resizeObserver: ResizeObserver | null = null;
+  private pointerDown: PointerSnapshot | null = null;
+  private multiTouch = false;
+  private userMoved = false;
+  private disposed = false;
+  private generation = 0;
+  private hoveredId: string | null = null;
+  private selectedId: string | null = null;
+  private frontSign: 1 | -1 = -1;
+  private frameBounds: {
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+    centerX: number;
+    centerY: number;
+    centerZ: number;
+  } | null = null;
+
+  constructor(container: HTMLElement, options: AnatomyViewerOptions) {
+    this.options = options;
+    this.scene.background = new Color('#2E2E32');
+    this.body.name = 'anatomy-body';
+    this.scene.add(this.body);
+
+    this.viewport = createViewport(container);
+    this.installEnvironment();
+
+    this.materials = createAnatomyMaterials();
+    this.highlight = new HighlightController(this.materials);
+    this.controls = new OrbitControls(this.camera, this.viewport.renderer.domElement);
+    this.controls.enableDamping = false;
+    this.controls.enablePan = false;
+    this.controls.zoomToCursor = true;
+
+    this.camera.position.set(0, 0.9, -3);
+    this.bindInput();
+    this.frameId = requestAnimationFrame(this.renderFrame);
+    void this.load();
+  }
+
+  resetCamera(): void {
+    this.userMoved = false;
+    this.applyDefaultPose();
+  }
+
+  setHoveredStructure(structureId: StructureId | null): void {
+    this.applyHover(structureId);
+  }
+
+  setSelectedStructure(structureId: StructureId | null): void {
+    this.applySelection(structureId);
+  }
+
+  dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+
+    this.disposed = true;
+    this.generation += 1;
+    cancelAnimationFrame(this.frameId);
+    this.resizeObserver?.disconnect();
+    this.unbindInput();
+    this.controls.dispose();
+    this.highlight.dispose();
+    this.scene.environment = null;
+    disposeObjectTree(this.scene);
+    this.materials.dispose();
+    this.envTarget?.dispose();
+    this.viewport.dispose();
+  }
+
+  private async load(): Promise<void> {
+    const generation = ++this.generation;
+    const base = import.meta.env.BASE_URL;
+
+    try {
+      const [mappingData, muscles, skeleton] = await Promise.all([
+        readJson(`${base}mesh_mapping.json`),
+        loadGltf(`${base}anatomy.glb`),
+        loadGltf(`${base}skeleton.glb`),
+      ]);
+
+      if (this.disposed || generation !== this.generation) {
+        disposeObjectTree(muscles.scene);
+        disposeObjectTree(skeleton.scene);
+        return;
+      }
+
+      const catalog = buildStructureCatalog(parseMeshMapping(mappingData));
+      this.body.add(muscles.scene, skeleton.scene);
+      applySourceAxes(this.body);
+
+      const staleMaterials = collectMaterials([...collectMeshes(muscles.scene), ...collectMeshes(skeleton.scene)]);
+      const report = this.bindMeshes(muscles.scene, skeleton.scene, catalog.byMeshName);
+      disposeStaleMaterials(staleMaterials, this.materials);
+
+      const pose = measureLoadedPose(this.body, report.named);
+      this.frontSign = pose.frontSign;
+      this.frameBounds = {
+        minX: pose.bounds.min.x,
+        maxX: pose.bounds.max.x,
+        minY: pose.bounds.min.y,
+        maxY: pose.bounds.max.y,
+        centerX: (pose.bounds.min.x + pose.bounds.max.x) / 2,
+        centerY: (pose.bounds.min.y + pose.bounds.max.y) / 2,
+        centerZ: (pose.bounds.min.z + pose.bounds.max.z) / 2,
+      };
+      this.placeLights(pose.bounds);
+      this.placeGround(pose.bounds.min.y);
+      const framed = this.applyDefaultPose();
+
+      this.options.onReady?.({
+        selectableCount: this.meshById.size,
+        boneCount: report.boneCount,
+        triangleCount: report.triangleCount,
+        frontAxis: frontAxisLabel(pose.frontSign),
+        heightMeters: pose.heightMeters,
+        fovDeg: framed?.fovDeg ?? 32,
+        heightFill: framed?.heightFill ?? 0,
+        boundsTreeMs: report.boundsTreeMs,
+        armpit: pose.armpit,
+        unmappedMeshes: report.unmappedMeshes,
+        missingMeshes: report.missingMeshes,
+        catalogIssues: [
+          ...catalog.issues.map((issue) => `${issue.code}: ${issue.detail}`),
+          ...report.boneIssues,
+        ],
+      });
+    } catch (error) {
+      if (this.disposed || generation !== this.generation) {
+        return;
+      }
+
+      this.options.onError?.(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  private bindMeshes(
+    muscles: Object3D,
+    skeleton: Object3D,
+    byMeshName: Map<string, StructureRecord>,
+  ): {
+    named: Array<{ name: string; mesh: Mesh }>;
+    unmappedMeshes: string[];
+    missingMeshes: string[];
+    boneCount: number;
+    boneIssues: string[];
+    triangleCount: number;
+    boundsTreeMs: number;
+  } {
+    const named: Array<{ name: string; mesh: Mesh }> = [];
+    const unmappedMeshes: string[] = [];
+    const seen = new Set<string>();
+    let triangleCount = 0;
+    const started = performance.now();
+
+    for (const mesh of collectMeshes(muscles)) {
+      triangleCount += countTriangles(mesh);
+      const name = meshSourceName(mesh);
+      const record = byMeshName.get(name);
+      named.push({ name, mesh });
+
+      if (!record) {
+        unmappedMeshes.push(name);
+        mesh.material = this.materials.muscle;
+        continue;
+      }
+
+      seen.add(name);
+      mesh.userData.structureId = record.structureId;
+      this.meshById.set(record.structureId, mesh);
+      this.idByMesh.set(mesh, record.structureId);
+      this.occluders.push(mesh);
+      this.highlight.register(mesh, record.kind === 'connective' ? 'connective' : 'muscle');
+    }
+
+    const boneIds = new Set<string>();
+    const boneIssues: string[] = [];
+    let boneCount = 0;
+
+    for (const mesh of collectMeshes(skeleton)) {
+      triangleCount += countTriangles(mesh);
+      boneCount += 1;
+      const name = meshSourceName(mesh);
+      const structureId = boneStructureId(name);
+
+      if (boneIds.has(structureId)) {
+        boneIssues.push(`duplicate-id: ${structureId}`);
+      }
+
+      boneIds.add(structureId);
+      mesh.userData.structureId = structureId;
+      this.occluders.push(mesh);
+      this.highlight.registerOccluder(mesh);
+    }
+
+    const missingMeshes = [...byMeshName.keys()].filter((name) => !seen.has(name));
+
+    return {
+      named,
+      unmappedMeshes,
+      missingMeshes,
+      boneCount,
+      boneIssues,
+      triangleCount,
+      boundsTreeMs: performance.now() - started,
+    };
+  }
+
+  private placeLights(bounds: Box3): void {
+    this.lights = createStudioLights(this.frontSign);
+    this.lights.group.position.copy(bounds.getCenter(new Vector3()));
+    this.lights.fitShadow(bounds.getBoundingSphere(new Sphere()).radius);
+    this.scene.add(this.lights.group);
+  }
+
+  private placeGround(minY: number): void {
+    this.ground = new Mesh(new PlaneGeometry(8, 8), this.materials.ground);
+    this.ground.name = 'contact-shadow';
+    this.ground.rotation.x = -Math.PI / 2;
+    this.ground.position.y = minY - 0.002;
+    this.ground.receiveShadow = true;
+    this.scene.add(this.ground);
+  }
+
+  private applyDefaultPose(): { fovDeg: number; heightFill: number } | null {
+    const bounds = this.frameBounds;
+    const canvas = this.viewport.renderer.domElement;
+    const width = canvas.clientWidth || this.viewport.resize().width;
+    const height = canvas.clientHeight || this.viewport.resize().height;
+
+    if (!bounds || height === 0) {
+      return null;
+    }
+
+    const pose = frameStandingPose(bounds, width, height, this.frontSign);
+    this.camera.fov = pose.fovDeg;
+    this.camera.aspect = width / Math.max(height, 1);
+    this.camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
+    this.controls.target.set(pose.targetX, pose.targetY, pose.targetZ);
+    this.controls.minDistance = 0.2;
+    this.controls.maxDistance = Math.max(pose.distance * 8, 4);
+    this.camera.updateProjectionMatrix();
+    this.controls.update();
+    return pose;
+  }
+
+  private installEnvironment(): void {
+    const generator = new PMREMGenerator(this.viewport.renderer);
+    const room = new RoomEnvironment();
+    this.envTarget = generator.fromScene(room, 0.04);
+    this.scene.environment = this.envTarget.texture;
+    room.dispose();
+    generator.dispose();
+  }
+
+  private bindInput(): void {
+    const canvas = this.viewport.renderer.domElement;
+    canvas.addEventListener('pointerdown', this.onPointerDown);
+    canvas.addEventListener('pointermove', this.onPointerMove);
+    canvas.addEventListener('pointerup', this.onPointerUp);
+    canvas.addEventListener('pointercancel', this.onPointerUp);
+    canvas.addEventListener('contextmenu', this.onContextMenu);
+    window.addEventListener('keydown', this.onKeyDown);
+    this.resizeObserver = new ResizeObserver(() => {
+      const size = this.viewport.resize();
+      this.camera.aspect = size.width / size.height;
+      this.camera.updateProjectionMatrix();
+
+      if (!this.userMoved) {
+        this.applyDefaultPose();
+      }
+    });
+    this.resizeObserver.observe(canvas.parentElement ?? canvas);
+  }
+
+  private unbindInput(): void {
+    const canvas = this.viewport.renderer.domElement;
+    canvas.removeEventListener('pointerdown', this.onPointerDown);
+    canvas.removeEventListener('pointermove', this.onPointerMove);
+    canvas.removeEventListener('pointerup', this.onPointerUp);
+    canvas.removeEventListener('pointercancel', this.onPointerUp);
+    canvas.removeEventListener('contextmenu', this.onContextMenu);
+    window.removeEventListener('keydown', this.onKeyDown);
+  }
+
+  private readonly onPointerDown = (event: PointerEvent): void => {
+    this.activePointers.add(event.pointerId);
+
+    if (this.activePointers.size > 1) {
+      this.multiTouch = true;
+    }
+
+    if (!event.isPrimary) {
+      return;
+    }
+
+    this.pointerDown = {
+      x: event.clientX,
+      y: event.clientY,
+      position: this.camera.position.clone(),
+      target: this.controls.target.clone(),
+    };
+  };
+
+  private readonly onPointerMove = (event: PointerEvent): void => {
+    if (event.buttons !== 0) {
+      return;
+    }
+
+    this.hoverAt(event.clientX, event.clientY);
+  };
+
+  private readonly onPointerUp = (event: PointerEvent): void => {
+    this.activePointers.delete(event.pointerId);
+    const down = event.isPrimary ? this.pointerDown : null;
+
+    if (event.isPrimary) {
+      this.pointerDown = null;
+    }
+
+    if (!down) {
+      if (this.activePointers.size === 0) {
+        this.multiTouch = false;
+      }
+
+      return;
+    }
+
+    const distance = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+    const click = isClickGesture(distance, this.multiTouch);
+
+    if (this.activePointers.size === 0) {
+      this.multiTouch = false;
+    }
+
+    if (!click) {
+      this.userMoved = true;
+      this.hoverAt(event.clientX, event.clientY);
+      return;
+    }
+
+    this.camera.position.copy(down.position);
+    this.controls.target.copy(down.target);
+    this.controls.update();
+    this.selectAt(event.clientX, event.clientY);
+  };
+
+  private readonly onContextMenu = (event: Event): void => {
+    event.preventDefault();
+  };
+
+  private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (isTypingTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+
+    switch (event.code) {
+      case 'ArrowLeft':
+        this.orbitBy(15, 0);
+        break;
+      case 'ArrowRight':
+        this.orbitBy(-15, 0);
+        break;
+      case 'ArrowUp':
+        this.orbitBy(0, 15);
+        break;
+      case 'ArrowDown':
+        this.orbitBy(0, -15);
+        break;
+      case 'Equal':
+      case 'NumpadAdd':
+        this.dollyBy(0.85);
+        break;
+      case 'Minus':
+      case 'NumpadSubtract':
+        this.dollyBy(1.18);
+        break;
+      case 'Home':
+      case 'Digit0':
+      case 'Numpad0':
+        this.resetCamera();
+        break;
+      case 'Escape':
+        this.applySelection(null);
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+  };
+
+  private hoverAt(clientX: number, clientY: number): void {
+    this.applyHover(this.pickStructure(clientX, clientY));
+  }
+
+  private selectAt(clientX: number, clientY: number): void {
+    this.applySelection(this.pickStructure(clientX, clientY));
+    this.hoverAt(clientX, clientY);
+  }
+
+  private pickStructure(clientX: number, clientY: number): string | null {
+    const hit = pickClosestObject(
+      clientX,
+      clientY,
+      this.camera,
+      this.viewport.renderer.domElement,
+      this.occluders,
+      this.raycaster,
+    );
+
+    if (!hit) {
+      return null;
+    }
+
+    return this.idByMesh.get(hit as Mesh) ?? null;
+  }
+
+  private applyHover(structureId: string | null): void {
+    if (structureId === this.hoveredId) {
+      return;
+    }
+
+    if (structureId !== null && !this.meshById.has(structureId)) {
+      return;
+    }
+
+    this.hoveredId = structureId;
+    this.highlight.setHovered(structureId ? (this.meshById.get(structureId) ?? null) : null);
+    this.options.onHover?.(structureId);
+  }
+
+  private applySelection(structureId: string | null): void {
+    if (structureId === this.selectedId) {
+      return;
+    }
+
+    if (structureId !== null && !this.meshById.has(structureId)) {
+      return;
+    }
+
+    this.selectedId = structureId;
+    this.highlight.setSelected(structureId ? (this.meshById.get(structureId) ?? null) : null);
+    this.options.onSelect?.(structureId);
+  }
+
+  private orbitBy(yawDeg: number, pitchDeg: number): void {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const spherical = new Spherical().setFromVector3(offset);
+    spherical.theta -= (yawDeg * Math.PI) / 180;
+    spherical.phi -= (pitchDeg * Math.PI) / 180;
+    spherical.phi = Math.min(Math.PI - 0.05, Math.max(0.05, spherical.phi));
+    spherical.makeSafe();
+    offset.setFromSpherical(spherical);
+    this.camera.position.copy(this.controls.target).add(offset);
+    this.controls.update();
+    this.userMoved = true;
+  }
+
+  private dollyBy(factor: number): void {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const distance = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, offset.length() * factor));
+    offset.setLength(distance);
+    this.camera.position.copy(this.controls.target).add(offset);
+    this.controls.update();
+    this.userMoved = true;
+  }
+
+  private readonly renderFrame = (): void => {
+    if (this.disposed) {
+      return;
+    }
+
+    this.frameId = requestAnimationFrame(this.renderFrame);
+    this.controls.update();
+    this.viewport.renderer.render(this.scene, this.camera);
+  };
+}
+
+function collectMeshes(root: Object3D): Mesh[] {
+  const meshes: Mesh[] = [];
+
+  root.traverse((object) => {
+    if ((object as Mesh).isMesh) {
+      meshes.push(object as Mesh);
+    }
+  });
+
+  return meshes;
+}
+
+function collectMaterials(meshes: readonly Mesh[]): Set<Material> {
+  const materials = new Set<Material>();
+
+  for (const mesh of meshes) {
+    const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+
+    for (const material of list) {
+      materials.add(material);
+    }
+  }
+
+  return materials;
+}
+
+function disposeStaleMaterials(materials: Set<Material>, current: AnatomyMaterials): void {
+  const kept = new Set<Material>([current.muscle, current.connective, current.bone, current.hover, current.outline]);
+
+  for (const material of materials) {
+    if (!kept.has(material)) {
+      material.dispose();
+    }
+  }
+}
+
+function countTriangles(mesh: Mesh): number {
+  if (mesh.geometry.index) {
+    return mesh.geometry.index.count / 3;
+  }
+
+  const position = mesh.geometry.getAttribute('position');
+  return position ? position.count / 3 : 0;
+}
+
+async function readJson(url: string): Promise<unknown> {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`无法读取 ${url}（${response.status}）`);
+  }
+
+  return (await response.json()) as unknown;
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]') !== null;
+}

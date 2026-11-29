@@ -15,4 +15,14 @@
 - [换机和 Multica 迁移手册](docs/anatomy-atlas/HANDOFF.md)
 - [前端架构规则](.cursor/rules/anatomy-atlas-architecture.mdc)和[注释规则](.cursor/rules/anatomy-atlas-comments.mdc)
 
-当前阶段为仓库初始化。应用代码和 3D 模型会随首个开发任务加入。
+当前实现分支加载 Body Explorer `cd2a6391` 的肌肉和骨骼网格。名称面板和完整工具链仍由前端在同一分支上继续。
+
+## 本地运行
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+`npm run dev` 打开全身站立场景。重置视角回到垂直视野 32°、身高约占视口 85% 的正面机位。悬停只点亮命中的那一片网格。

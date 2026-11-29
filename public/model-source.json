@@ -1,0 +1,8 @@
+{
+  "upstream": "https://github.com/JohanBellander/BodyExplorer",
+  "commit": "cd2a6391d31cf4da663304d671fae138adfd6b2d",
+  "files": ["anatomy.glb", "skeleton.glb", "mesh_mapping.json"],
+  "applicationSourceCopied": false,
+  "licenseTextAuthority": "pending-asset-engineer",
+  "glbCopyright": "BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan. Z-Anatomy by Gauthier Kervyn licensed under CC BY-SA 4.0."
+}
