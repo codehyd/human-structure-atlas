@@ -129,11 +129,16 @@ function kindFor(record: MeshMappingRecord): 'muscle' | 'connective' {
 }
 
 function surfaceFor(record: MeshMappingRecord): SurfaceRole {
+  const name = record.name.toLowerCase();
+
+  // 源表没有把这三片标成腱，术语表把它们归为韧带。上色跟韧带走。
+  if (name.startsWith('tendinous arch of levator ani')) {
+    return 'ligament';
+  }
+
   if (MUSCLE_DESPITE_TENDON_FLAG.has(record.name) || !record.isTendon) {
     return 'muscle';
   }
-
-  const name = record.name.toLowerCase();
 
   if (name.includes('ligament') || name.includes('retinaculum')) {
     return 'ligament';

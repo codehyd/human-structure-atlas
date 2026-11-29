@@ -28,7 +28,9 @@ import { createStudioLights, type StudioLights } from './lighting';
 import { createAnatomyMaterials, type AnatomyMaterials } from './materials';
 import { isClickGesture } from './pointer-gesture';
 import { measureLoadedPose } from './pose-metrics';
+import { screenPointFromProjection, type StructureScreenPoint } from './screen-point';
 import { applySourceAxes, plantFeet } from './source-axes';
+import { resolveStructureRequest } from './structure-request';
 
 export interface AnatomyLoadInfo {
   selectableCount: number;
@@ -52,20 +54,27 @@ export interface AnatomyViewerOptions {
   onError?: (error: Error) => void;
 }
 
-export interface StructureScreenPoint {
-  x: number;
-  y: number;
-  flip: boolean;
-}
+export type { StructureScreenPoint } from './screen-point';
 
 export interface AnatomyViewerHandle {
   /** 回到当前视口下的正面站立机位。不改选中。 */
   resetCamera: () => void;
-  /** 按结构 ID 悬停。未知 ID 忽略，`null` 清除悬停。 */
+  /**
+   * 按结构 ID 悬停。不在网格表里的 ID 忽略，`null` 清除悬停。
+   * 网格还没绑上时先记下，`bindMeshes` 结束后补一次。
+   */
   setHoveredStructure: (structureId: StructureId | null) => void;
-  /** 按结构 ID 选中。未知 ID 忽略，`null` 清除选中。 */
+  /**
+   * 按结构 ID 选中。不在网格表里的 ID 忽略，`null` 清除选中。
+   * 网格还没绑上时先记下，`bindMeshes` 结束后补一次。
+   */
   setSelectedStructure: (structureId: StructureId | null) => void;
-  /** 当前结构在视口中的屏幕锚点，供名称标注摆放。 */
+  /**
+   * 结构包围盒中心在画布上的位置，供名称标注摆放。
+   *
+   * `x`、`y` 是相对画布左上角的 CSS 像素，锚点是包围盒中心。
+   * 投影 `z < -1`，或画布宽、高为 0 时返回 `null`。
+   */
   getStructureScreenPoint: (structureId: StructureId) => StructureScreenPoint | null;
   /** 停掉帧循环，并释放视口、几何体和共享材质。 */
   dispose: () => void;
@@ -125,6 +134,9 @@ class AnatomyScene implements AnatomyViewerHandle {
   private generation = 0;
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
+  private meshesBound = false;
+  private pendingHover: string | null | undefined;
+  private pendingSelection: string | null | undefined;
   private frontSign: 1 | -1 = -1;
   private frameBounds: {
     minX: number;
@@ -164,11 +176,29 @@ class AnatomyScene implements AnatomyViewerHandle {
   }
 
   setHoveredStructure(structureId: StructureId | null): void {
-    this.applyHover(structureId);
+    const request = resolveStructureRequest(this.meshesBound, structureId, this.meshById);
+
+    if (request.kind === 'pending') {
+      this.pendingHover = request.structureId;
+      return;
+    }
+
+    if (request.kind === 'apply') {
+      this.applyHover(request.structureId);
+    }
   }
 
   setSelectedStructure(structureId: StructureId | null): void {
-    this.applySelection(structureId);
+    const request = resolveStructureRequest(this.meshesBound, structureId, this.meshById);
+
+    if (request.kind === 'pending') {
+      this.pendingSelection = request.structureId;
+      return;
+    }
+
+    if (request.kind === 'apply') {
+      this.applySelection(request.structureId);
+    }
   }
 
   getStructureScreenPoint(structureId: StructureId): StructureScreenPoint | null {
@@ -178,25 +208,11 @@ class AnatomyScene implements AnatomyViewerHandle {
       return null;
     }
 
-    const box = new Box3().setFromObject(mesh);
-    const center = box.getCenter(new Vector3());
+    const center = new Box3().setFromObject(mesh).getCenter(new Vector3());
     const projected = center.project(this.camera);
     const element = this.viewport.renderer.domElement;
-    const width = element.clientWidth;
-    const height = element.clientHeight;
 
-    if (!Number.isFinite(projected.x) || projected.z > 1) {
-      return null;
-    }
-
-    const x = ((projected.x + 1) / 2) * width;
-    const y = ((-projected.y + 1) / 2) * height;
-
-    return {
-      x,
-      y,
-      flip: x > width * 0.72,
-    };
+    return screenPointFromProjection(projected, element.clientWidth, element.clientHeight);
   }
 
   dispose(): void {
@@ -242,6 +258,8 @@ class AnatomyScene implements AnatomyViewerHandle {
 
       const staleMaterials = collectMaterials([...collectMeshes(muscles.scene), ...collectMeshes(skeleton.scene)]);
       const report = this.bindMeshes(muscles.scene, skeleton.scene, catalog.byMeshName);
+      this.meshesBound = true;
+      this.flushPendingStructure();
       disposeStaleMaterials(staleMaterials, this.materials);
 
       const pose = measureLoadedPose(this.body, report.named);
@@ -565,6 +583,20 @@ class AnatomyScene implements AnatomyViewerHandle {
     }
 
     return this.idByMesh.get(hit as Mesh) ?? null;
+  }
+
+  private flushPendingStructure(): void {
+    if (this.pendingHover !== undefined) {
+      const structureId = this.pendingHover;
+      this.pendingHover = undefined;
+      this.applyHover(structureId);
+    }
+
+    if (this.pendingSelection !== undefined) {
+      const structureId = this.pendingSelection;
+      this.pendingSelection = undefined;
+      this.applySelection(structureId);
+    }
   }
 
   private applyHover(structureId: string | null): void {

@@ -56,6 +56,9 @@ describe('buildStructureCatalog', () => {
     expect(catalog.byMeshName.get('left long plantar ligament')?.surface).toBe('ligament');
     expect(catalog.byMeshName.get('left iliotibial tract')?.surface).toBe('fascia');
     expect(catalog.byMeshName.get('interosseous membrane of left forearm')?.surface).toBe('fascia');
+    expect(catalog.byMeshName.get('tendinous arch of levator ani')?.surface).toBe('ligament');
+    expect(catalog.byMeshName.get('tendinous arch of levator ani (2)')?.surface).toBe('ligament');
+    expect(catalog.byMeshName.get('tendinous arch of levator ani (3)')?.surface).toBe('ligament');
   });
 });
 
