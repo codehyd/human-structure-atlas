@@ -3,6 +3,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
+qa-screenshots-style/
 .DS_Store
 Thumbs.db
 

@@ -1,0 +1,16 @@
+.root {
+  position: absolute;
+  z-index: 2;
+  max-width: min(220px, 40vw);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(20 20 24 / 88%);
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translate(0, -50%);
+}
+
+.flip {
+  transform: translate(-100%, -50%);
+}
