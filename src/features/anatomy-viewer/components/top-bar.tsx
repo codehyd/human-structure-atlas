@@ -9,14 +9,14 @@ export function TopBar({ onReset }: TopBarProps) {
       <div className="flex gap-2">
         <button
           type="button"
-          className="min-h-9 min-w-11 cursor-pointer rounded-lg border-0 bg-atlas-control px-3.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
+          className="min-h-9 min-w-11 cursor-pointer rounded-lg border-0 bg-atlas-control px-3.5 font-[inherit] text-sm text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
           onClick={onReset}
         >
           重置视角
         </button>
         <button
           type="button"
-          className="min-h-9 min-w-11 cursor-not-allowed rounded-lg border-0 bg-atlas-control px-3.5 text-sm opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
+          className="min-h-9 min-w-11 cursor-not-allowed rounded-lg border-0 bg-atlas-control px-3.5 font-[inherit] text-sm text-inherit opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
           disabled
           title="骨骼网格已加载并始终显示，本轮不可切换"
         >
@@ -24,7 +24,7 @@ export function TopBar({ onReset }: TopBarProps) {
         </button>
         <button
           type="button"
-          className="min-h-9 min-w-11 cursor-not-allowed rounded-lg border-0 bg-atlas-control px-3.5 text-sm opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
+          className="min-h-9 min-w-11 cursor-not-allowed rounded-lg border-0 bg-atlas-control px-3.5 font-[inherit] text-sm text-inherit opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
           disabled
           title="本轮模型未分层，暂不可切换"
         >

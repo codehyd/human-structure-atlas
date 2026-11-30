@@ -78,7 +78,10 @@
   background: var(--color-atlas-row-hover);
 }
 
-.rowSelected {
+.row.rowSelected,
+.row.rowSelected:hover,
+.row.rowSelected.rowHovered,
+.row.rowSelected.rowFocused {
   border-left-color: var(--color-atlas-accent);
   background: var(--color-atlas-row-selected);
 }
