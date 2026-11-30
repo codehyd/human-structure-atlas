@@ -1,53 +1,76 @@
 # 人体解剖图谱当前状态
 
 - **核对日期** 2026-11-30（北京时间）
-- **当前阶段** CODE-15 首轮站立肌肉图谱已发布到 GitHub Pages，团队 QA 和代码审查已通过。
-- **当前负责人** 产品负责人（合并与后续范围决策）。实现分支由人体解剖图谱小队交付完毕。
-- **Multica 任务** **CODE-15**（首轮开发｜全身站立 3D 肌肉图谱）
+- **当前阶段** **CODE-16** 样式重构已交回审查：**独立代码审查**与 **QA 补核**并行；**未**发布新版 GitHub Pages（公网仍为 CODE-15 已验收构建）。
+- **当前负责人** 交付负责人协调审查、QA 与文档；实现由前端技术负责人在 `9410920` 交回。产品负责人仍决定 CODE-15 合并与后续发布节奏。
+- **Multica 任务** **CODE-16**（重构 React 样式｜Tailwind CSS 4、CSS Modules 与 clsx）；**CODE-15** 首轮站立图谱已上线，合并入 `main` 待产品负责人。
 - **记录维护** 项目文档与交接维护；阶段转换由交付负责人复核
 
 ## 可核对的现状
 
 | 项目 | 状态 | 接手依据 |
 | --- | --- | --- |
-| 产品和首期范围 | 已确定 | [接手入口](START-HERE.md)、CODE-15 issue 描述 |
+| 产品和首期范围 | 已确定 | [接手入口](START-HERE.md)、CODE-15 / CODE-16 issue 描述 |
 | 代码架构和注释规范 | 已落地 | [架构规则](../../.cursor/rules/anatomy-atlas-architecture.mdc)、[注释规则](../../.cursor/rules/anatomy-atlas-comments.mdc) |
 | Multica 小队 | 12 位成员已配置 | [团队配置清单](team.json) |
 | 项目仓库 | 已选定 | [human-structure-atlas](https://github.com/codehyd/human-structure-atlas) |
 | 模型选型 | 已锁定 | Body Explorer 提交 `cd2a6391` 的 `anatomy.glb`、`skeleton.glb` 与 `mesh_mapping.json` |
-| 实现分支 | 已推送 | `agent/web-3d/8b2621ec70de`，功能验收提交 `3f6efc9`，发布构建来源 `fdd2410` |
-| 提交链（摘要） | 已推送 | `5e5082f` 场景贴地与灯光 → `8b5e488` 名称面板 → `4e0a9b1` 审查修复（标注性能、骨骼「常显」、行内方向键）→ `3f6efc9` 预挂选中、背后标注隐藏、韧带材质 → `912e2bb` 及之后为文档提交 |
-| 自动化测试 | 通过 | `npm test` **27/27**（QA 与 Web 3D 在 `3f6efc9` 自报/复跑） |
-| 浏览器 QA | **已通过** | `8b5e488` 首轮（1440×900、1280×800）；`3f6efc9` 复查六项：预挂选中、转背面标注隐藏、「骨骼（常显）」、名称行方向键、悬停只亮一片等（issue 线程截图与 Playwright 只读脚本） |
-| 代码审查 | **已通过** | 首轮 `5e5082f`…`8b5e488`；修复复查 `4e0a9b1`…`3f6efc9` 确认四项缺陷已盖住 |
-| 站姿与署名 | 首轮已发布 | 保留源模型站姿。公开页面展示 BodyParts3D CC BY 4.0 与 Z-Anatomy CC BY-SA 4.0，并链接到模型来源和许可详情。 |
-| 合并 | **待产品负责人** | 交付负责人请其在 `3f6efc9` 上本地 `npm run dev` 看后决定是否合并入 `main`；合并前建议人工点一遍**左右胸大肌三分部** |
-| GitHub Pages 发布 | **已上线** | 从 `gh-pages` 根目录部署，产物提交 `df61819`。公网实测全身模型、中文搜索与左胸大肌选中高亮。[公开页面](https://codehyd.github.io/human-structure-atlas/) · [部署记录](https://github.com/codehyd/human-structure-atlas/actions/runs/46333646867) |
+| **CODE-16 实现分支** | 已推送，待审查 | `agent/frontend/code-16-style-refactor`，功能提交 **`9410920`**（基线 `204e5c8` / 实现线 `agent/web-3d/8b2621ec70de`） |
+| **CODE-16 PR** | 开放 | [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) → `agent/web-3d/8b2621ec70de` |
+| CODE-15 实现分支 | 已推送（Pages 来源） | `agent/web-3d/8b2621ec70de`，功能验收 `3f6efc9`，公开构建链 `fdd2410` |
+| 自动化测试（CODE-16） | **待复核为通过** | 前端在 `9410920` 自报：`npm ci`、`npm test` **27/27**、`npm run build` 及 `VITE_BASE=/human-structure-atlas/ npm run build` |
+| 浏览器 QA（CODE-16） | **进行中** | 实现方在 preview 产物上截 1440×900、1280×800、960×800（issue 附件 `qa-screenshots-style.zip`）；**待 QA** 在 `npm run dev` 补核单片悬停、键盘导航、标注翻转及断点两侧 |
+| 代码审查（CODE-16） | **进行中** | 对照架构/注释规则审 PR `9410920`：Tailwind / CSS Modules / clsx 归属、相机动画帧不刷新 React 列表 |
+| 站姿与署名 | 未改 | 三维场景与 `public/` 模型资产未动；署名与 CODE-15 一致 |
+| CODE-15 合并 | **待产品负责人** | 建议在 `3f6efc9` 上本地体验后决定是否合并 `main` |
+| GitHub Pages 发布 | **仍为 CODE-15** | [公开页面](https://codehyd.github.io/human-structure-atlas/)（`gh-pages`，产物 `df61819`）。CODE-16 **未**部署 |
 
-## 已知缺口（留后续，非合并阻塞）
+### CODE-16 样式分工（实现方摘要，审查待确认）
+
+| 层级 | 位置 |
+| --- | --- |
+| 主题色、`@theme`、html/body 基底 | `src/styles.css`（无 Preflight） |
+| 顶栏、主布局、署名区 | Tailwind 工具类（`top-bar.tsx`、`main.tsx`） |
+| 名称列表、搜索、视口标注 | `name-panel.module.css`、`viewport-structure-label.module.css` |
+| 行 `hovered/selected/focused` | `clsx` + CSS Modules |
+
+## 已知缺口（产品范围，非 CODE-16 合并阻塞）
 
 - 产品设计第 3 层：区域放大与**引线**细粒度标签未实现。
 - 名称面板「**背面**」分组/行标记未做；441 行仍为全量 DOM + 滚动（无虚拟列表）。
 - **术语待核验项**按术语编辑线程后续处理。
 - 浅深层未按层次隐藏（顶栏浅深层仍 disabled，与约定一致）。
-- 1280 宽下面板仍为约 320px（审查记为低优先级，本轮未改）。
+- 1280 宽下面板仍为约 320px（审查记为低优先级，CODE-16 未改布局意图）。
 
 ## 运行与验证（接手用）
 
+**CODE-16 样式重构（审查 / QA）**
+
+```bash
+git fetch origin agent/frontend/code-16-style-refactor
+git checkout agent/frontend/code-16-style-refactor
+npm ci
+npm run dev          # QA 补核交互项
+npm test             # 27 项
+npm run build
+VITE_BASE=/human-structure-atlas/ npm run build   # Pages 子路径构建核对
+```
+
+**CODE-15 公开站对照（可选）**
+
 ```bash
 git fetch origin agent/web-3d/8b2621ec70de
-git checkout agent/web-3d/8b2621ec70de
-git checkout fdd2410   # 与首轮公开构建的源码一致
+git checkout fdd2410
 npm install
 npm run dev
 ```
 
-自动化：`npm test`（27 项，见上表）。
-
 ## 下一件工作
 
-1. **产品负责人**体验公开页面，决定是否将实现合并至 `main`。
-2. 后续规划引线、「背面」标记、术语核验和新版 Pages 发布节奏。
+1. **代码审查**：对 [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) `9410920` 出具结论（只读，不改样式实现）。
+2. **QA**：在 `agent/frontend/code-16-style-refactor` 上 `npm run dev` 完成 CODE-15 清单剩余项，附证据至 CODE-16 issue。
+3. **前端技术负责人**：审查与 QA 接手后向产品负责人发**一次**阶段汇报；勿再改产品代码。
+4. **产品负责人**：CODE-15 合并决定；CODE-16 合并与是否更新 Pages 在审查与 QA 通过后决策。
 
 ## 更新格式
 
