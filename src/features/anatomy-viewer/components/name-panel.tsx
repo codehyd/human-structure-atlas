@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { useMemo, useRef, useEffect, type KeyboardEvent } from 'react';
 import type { StructureId } from '../../../anatomy';
 import {
@@ -5,6 +6,7 @@ import {
   groupMuscleCatalog,
   type MuscleCatalogEntry,
 } from '../../../anatomy/terminology';
+import styles from './name-panel.module.css';
 
 interface NamePanelProps {
   entries: readonly MuscleCatalogEntry[];
@@ -110,8 +112,8 @@ export function NamePanel({
   };
 
   return (
-    <aside className="atlas-name-panel" onKeyDown={handleKeyDown}>
-      <div className="atlas-name-panel-search">
+    <aside className={styles.panel} onKeyDown={handleKeyDown}>
+      <div className={styles.search}>
         <input
           type="search"
           value={query}
@@ -131,12 +133,12 @@ export function NamePanel({
           }}
         />
       </div>
-      <div className="atlas-name-panel-list" ref={listRef} role="listbox" aria-label="肌肉名称列表">
+      <div className={styles.list} ref={listRef} role="listbox" aria-label="肌肉名称列表">
         {groups.map((group) => (
-          <section key={group.region} className="atlas-name-group">
-            <h2 className="atlas-name-group-title">
+          <section key={group.region}>
+            <h2 className={styles.groupTitle}>
               {group.region}
-              <span className="atlas-name-group-count">{group.entries.length}</span>
+              <span className={styles.groupCount}>{group.entries.length}</span>
             </h2>
             {group.entries.map((entry) => {
               const hovered = entry.structureId === hoveredId;
@@ -149,14 +151,12 @@ export function NamePanel({
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className={[
-                    'atlas-name-row',
-                    hovered ? 'is-hovered' : '',
-                    selected ? 'is-selected' : '',
-                    focused ? 'is-focused' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  className={clsx(
+                    styles.row,
+                    hovered && styles.rowHovered,
+                    selected && styles.rowSelected,
+                    focused && styles.rowFocused,
+                  )}
                   ref={(element) => {
                     if (element) {
                       rowRefs.current.set(entry.structureId, element);
@@ -170,8 +170,8 @@ export function NamePanel({
                   onKeyDown={(event) => handleRowArrowKeys(event, entry.structureId)}
                   onClick={() => onSelect(entry.structureId)}
                 >
-                  <span className="atlas-name-primary">{formatMusclePrimaryLabel(entry)}</span>
-                  <span className="atlas-name-secondary">{entry.structureId}</span>
+                  <span className={styles.namePrimary}>{formatMusclePrimaryLabel(entry)}</span>
+                  <span className={styles.nameSecondary}>{entry.structureId}</span>
                 </button>
               );
             })}

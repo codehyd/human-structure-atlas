@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import type { StructureId } from '../../../anatomy';
 import { formatMusclePrimaryLabel, muscleCatalogById } from '../../../anatomy/terminology';
 import type { AnatomyViewerHandle } from '../scene';
+import styles from './viewport-structure-label.module.css';
 
 interface ViewportStructureLabelProps {
   viewerRef: RefObject<AnatomyViewerHandle | null>;
@@ -73,7 +74,7 @@ export function ViewportStructureLabel({ viewerRef, hoveredId, selectedId }: Vie
           element.textContent = next.text;
           element.style.left = `${next.left}px`;
           element.style.top = `${next.top}px`;
-          element.classList.toggle('is-flip', next.flip);
+          element.classList.toggle(styles.flip, next.flip);
         }
       }
 
@@ -87,5 +88,5 @@ export function ViewportStructureLabel({ viewerRef, hoveredId, selectedId }: Vie
     };
   }, [hoveredId, selectedId, viewerRef]);
 
-  return <div ref={rootRef} className="atlas-structure-label" hidden aria-live="polite" />;
+  return <div ref={rootRef} className={styles.root} hidden aria-live="polite" />;
 }
