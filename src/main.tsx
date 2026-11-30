@@ -74,6 +74,8 @@ export function App() {
       <footer className="atlas-credit">
         肌肉与骨骼网格来自 BodyParts3D / DBCLS（CC BY 4.0，见 LSDB 2026-11-26 通知）与 Z-Anatomy（Gauthier
         Kervyn，CC BY-SA 4.0），经 Body Explorer cd2a6391 减面、对齐导出。
+        {' '}
+        <a href={`${import.meta.env.BASE_URL}model-attribution.txt`}>模型署名详情</a>
       </footer>
     </div>
   );

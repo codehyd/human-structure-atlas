@@ -1,0 +1,17 @@
+人体解剖图谱模型署名
+
+anatomy.glb、skeleton.glb 和 mesh_mapping.json 取自 Johan Bellander 的 Body Explorer。
+版本 cd2a6391d31cf4da663304d671fae138adfd6b2d
+https://github.com/JohanBellander/BodyExplorer/tree/cd2a6391d31cf4da663304d671fae138adfd6b2d
+
+BodyParts3D © The Database Center for Life Science (DBCLS)
+原始数据库采用 CC BY 4.0 International。
+https://dbarchive.biosciencedbc.jp/update_histories/180
+https://creativecommons.org/licenses/by/4.0/
+
+Z-Anatomy by Gauthier Kervyn
+Z-Anatomy 及含其数据的组合肌肉模型按 CC BY-SA 4.0 International 分发。
+https://github.com/Z-Anatomy/Models-of-human-anatomy
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Body Explorer 对原始网格做了减面、对齐和 GLB 导出。本图谱使用这些 GLB 文件，并在浏览器中提供中文名称、搜索和高亮。

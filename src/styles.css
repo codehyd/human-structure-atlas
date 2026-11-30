@@ -199,6 +199,10 @@ body,
   line-height: 1.45;
 }
 
+.atlas-credit a {
+  color: inherit;
+}
+
 @media (max-width: 960px) {
   .atlas-name-panel {
     width: 280px;
