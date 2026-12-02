@@ -64,7 +64,7 @@ describe('createPointerGestureTracker', () => {
     const tracker = createPointerGestureTracker();
     tracker.pointerDown(pointer(1, 10, 20), true);
     expect(tracker.pointerMove(pointer(1, 10 + TOUCH_TAP_SLOP_PX, 20))).toBeNull();
-    expect(tracker.pointerMove(pointer(1, 32, 24))).toEqual({ kind: 'rotate', dx: 22, dy: 4 });
+    expect(tracker.pointerMove(pointer(1, 32, 24))).toEqual({ kind: 'rotate', dx: 12, dy: 4 });
     expect(tracker.pointerMove(pointer(1, 10, 20))).toEqual({ kind: 'rotate', dx: -22, dy: -4 });
     expect(tracker.pointerUp(pointer(1, 10, 20))).toEqual({ kind: 'rotate', x: 10, y: 20 });
   });

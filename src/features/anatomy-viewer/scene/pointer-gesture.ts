@@ -223,6 +223,9 @@ export function createPointerGestureTracker() {
         const distance = Math.hypot(tracked.x - tracked.originX, tracked.y - tracked.originY);
 
         if (isClickGesture(distance, false, tracked.slop)) {
+          // 阈值内只跟上当前位置，越过阈值的第一帧不再补上从按下点算起的整段。
+          tracked.lastX = tracked.x;
+          tracked.lastY = tracked.y;
           return null;
         }
 
