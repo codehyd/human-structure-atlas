@@ -25,7 +25,12 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  overflow-x: hidden;
   background: var(--color-atlas-canvas);
   color: var(--color-atlas-text);
   font-family: var(--font-atlas);
+}
+
+body {
+  min-height: 100dvh;
 }

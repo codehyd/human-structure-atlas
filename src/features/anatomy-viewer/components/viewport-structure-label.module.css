@@ -1,7 +1,7 @@
 .root {
   position: absolute;
   z-index: 2;
-  max-width: min(220px, 40vw);
+  max-width: min(220px, calc(100vw - 24px));
   padding: 6px 10px;
   border-radius: 8px;
   background: rgb(20 20 24 / 88%);
