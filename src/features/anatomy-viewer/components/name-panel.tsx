@@ -6,6 +6,7 @@ import {
   groupMuscleCatalog,
   type MuscleCatalogEntry,
 } from '../../../anatomy/terminology';
+import { MUSCLE_SEARCH_INPUT_ID } from './muscle-list-sheet';
 import styles from './name-panel.module.css';
 
 interface NamePanelProps {
@@ -123,6 +124,7 @@ export function NamePanel({
     >
       <div className={styles.search}>
         <input
+          id={layout === 'sheet' ? MUSCLE_SEARCH_INPUT_ID : undefined}
           type="search"
           value={query}
           placeholder="搜索肌肉名称或结构 ID"

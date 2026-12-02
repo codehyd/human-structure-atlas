@@ -1,13 +1,21 @@
 import clsx from 'clsx';
+import type { RefObject } from 'react';
 
 interface TopBarProps {
   compact: boolean;
   muscleListOpen: boolean;
+  muscleListToggleRef?: RefObject<HTMLButtonElement | null>;
   onReset: () => void;
   onToggleMuscleList: () => void;
 }
 
-export function TopBar({ compact, muscleListOpen, onReset, onToggleMuscleList }: TopBarProps) {
+export function TopBar({
+  compact,
+  muscleListOpen,
+  muscleListToggleRef,
+  onReset,
+  onToggleMuscleList,
+}: TopBarProps) {
   const actionClass =
     'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-0 bg-atlas-control px-3.5 font-[inherit] text-sm text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent';
 
@@ -22,6 +30,7 @@ export function TopBar({ compact, muscleListOpen, onReset, onToggleMuscleList }:
       <div className="flex shrink-0 gap-2">
         {compact ? (
           <button
+            ref={muscleListToggleRef}
             type="button"
             className={actionClass}
             aria-expanded={muscleListOpen}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StructureId } from './anatomy';
 import { muscleCatalogEntries } from './anatomy/terminology';
@@ -18,7 +18,19 @@ export function App() {
   const [focusId, setFocusId] = useState<StructureId | null>(null);
   const [query, setQuery] = useState('');
   const [muscleListOpen, setMuscleListOpen] = useState(false);
+  const muscleListToggleRef = useRef<HTMLButtonElement>(null);
   const compact = useCompactLayout();
+
+  const closeMuscleList = useCallback(() => {
+    setMuscleListOpen(false);
+    requestAnimationFrame(() => {
+      muscleListToggleRef.current?.focus();
+    });
+  }, []);
+
+  const toggleMuscleList = useCallback(() => {
+    setMuscleListOpen((open) => !open);
+  }, []);
 
   useEffect(() => {
     const element = hostRef.current;
@@ -76,8 +88,9 @@ export function App() {
       <TopBar
         compact={compact}
         muscleListOpen={muscleListOpen}
+        muscleListToggleRef={muscleListToggleRef}
         onReset={() => viewerRef.current?.resetCamera()}
-        onToggleMuscleList={() => setMuscleListOpen((open) => !open)}
+        onToggleMuscleList={toggleMuscleList}
       />
       <div className="flex min-h-0 min-w-0 flex-1">
         {!compact ? namePanel : null}
@@ -87,7 +100,7 @@ export function App() {
         </main>
       </div>
       {compact ? (
-        <MuscleListSheet open={muscleListOpen} onClose={() => setMuscleListOpen(false)}>
+        <MuscleListSheet open={muscleListOpen} onClose={closeMuscleList}>
           {namePanel}
         </MuscleListSheet>
       ) : null}

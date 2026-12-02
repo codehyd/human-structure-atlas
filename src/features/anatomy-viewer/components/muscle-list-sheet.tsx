@@ -1,6 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import styles from './muscle-list-sheet.module.css';
 
+export const MUSCLE_SEARCH_INPUT_ID = 'muscle-search-input';
+
 interface MuscleListSheetProps {
   open: boolean;
   onClose: () => void;
@@ -9,26 +11,32 @@ interface MuscleListSheetProps {
 
 export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) {
       return undefined;
     }
 
-    closeRef.current?.focus();
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(MUSCLE_SEARCH_INPUT_ID)?.focus();
+    });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [onClose, open]);
+  }, [open]);
 
   if (!open) {
     return null;
