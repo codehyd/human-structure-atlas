@@ -26,6 +26,7 @@ export function createViewport(container: HTMLElement): Viewport {
   canvas.style.width = '100%';
   canvas.style.height = '100%';
   canvas.style.touchAction = 'none';
+  container.style.touchAction = 'none';
   container.appendChild(canvas);
 
   const resize = () => {
@@ -45,6 +46,7 @@ export function createViewport(container: HTMLElement): Viewport {
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
+      container.style.touchAction = '';
     },
   };
 }

@@ -6,6 +6,7 @@ import {
   groupMuscleCatalog,
   type MuscleCatalogEntry,
 } from '../../../anatomy/terminology';
+import { MUSCLE_SEARCH_INPUT_ID } from './muscle-list-sheet';
 import styles from './name-panel.module.css';
 
 interface NamePanelProps {
@@ -14,6 +15,8 @@ interface NamePanelProps {
   hoveredId: StructureId | null;
   selectedId: StructureId | null;
   focusId: StructureId | null;
+  layout?: 'sidebar' | 'sheet';
+  panelId?: string;
   onQueryChange: (value: string) => void;
   onHover: (structureId: StructureId | null) => void;
   onSelect: (structureId: StructureId | null) => void;
@@ -30,6 +33,8 @@ export function NamePanel({
   onHover,
   onSelect,
   onFocusChange,
+  layout = 'sidebar',
+  panelId,
 }: NamePanelProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -112,9 +117,14 @@ export function NamePanel({
   };
 
   return (
-    <aside className={styles.panel} onKeyDown={handleKeyDown}>
+    <aside
+      id={panelId}
+      className={clsx(styles.panel, layout === 'sheet' && styles.panelSheet)}
+      onKeyDown={handleKeyDown}
+    >
       <div className={styles.search}>
         <input
+          id={layout === 'sheet' ? MUSCLE_SEARCH_INPUT_ID : undefined}
           type="search"
           value={query}
           placeholder="搜索肌肉名称或结构 ID"

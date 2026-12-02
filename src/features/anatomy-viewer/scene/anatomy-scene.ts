@@ -26,7 +26,14 @@ import { frameStandingPose } from './framing';
 import { HighlightController } from './highlight';
 import { createStudioLights, type StudioLights } from './lighting';
 import { createAnatomyMaterials, type AnatomyMaterials } from './materials';
-import { isClickGesture } from './pointer-gesture';
+import {
+  cameraActionForGesture,
+  createPointerGestureTracker,
+  orbitDegreesFromPixels,
+  type GestureEnd,
+  type GestureMotion,
+  type GesturePointer,
+} from './pointer-gesture';
 import { measureLoadedPose } from './pose-metrics';
 import { screenPointFromProjection, type StructureScreenPoint } from './screen-point';
 import { applySourceAxes, plantFeet } from './source-axes';
@@ -80,12 +87,12 @@ export interface AnatomyViewerHandle {
   dispose: () => void;
 }
 
-interface PointerSnapshot {
-  x: number;
-  y: number;
+interface GestureCameraSnapshot {
   position: Vector3;
   target: Vector3;
 }
+
+const canvasPointerListener = { capture: true } as const;
 
 /**
  * 挂上全身肌肉和骨骼场景。
@@ -121,14 +128,13 @@ class AnatomyScene implements AnatomyViewerHandle {
   private readonly idByMesh = new Map<Mesh, string>();
   private readonly occluders: Mesh[] = [];
   private readonly options: AnatomyViewerOptions;
-  private readonly activePointers = new Set<number>();
+  private readonly gestures = createPointerGestureTracker();
   private lights: StudioLights | null = null;
   private ground: Mesh | null = null;
   private envTarget: WebGLRenderTarget | null = null;
   private frameId = 0;
   private resizeObserver: ResizeObserver | null = null;
-  private pointerDown: PointerSnapshot | null = null;
-  private multiTouch = false;
+  private gestureCamera: GestureCameraSnapshot | null = null;
   private userMoved = false;
   private disposed = false;
   private generation = 0;
@@ -424,10 +430,10 @@ class AnatomyScene implements AnatomyViewerHandle {
 
   private bindInput(): void {
     const canvas = this.viewport.renderer.domElement;
-    canvas.addEventListener('pointerdown', this.onPointerDown);
-    canvas.addEventListener('pointermove', this.onPointerMove);
-    canvas.addEventListener('pointerup', this.onPointerUp);
-    canvas.addEventListener('pointercancel', this.onPointerUp);
+    canvas.addEventListener('pointerdown', this.onPointerDown, canvasPointerListener);
+    canvas.addEventListener('pointermove', this.onPointerMove, canvasPointerListener);
+    canvas.addEventListener('pointerup', this.onPointerUp, canvasPointerListener);
+    canvas.addEventListener('pointercancel', this.onPointerCancel, canvasPointerListener);
     canvas.addEventListener('contextmenu', this.onContextMenu);
     window.addEventListener('keydown', this.onKeyDown);
     this.resizeObserver = new ResizeObserver(() => {
@@ -444,34 +450,43 @@ class AnatomyScene implements AnatomyViewerHandle {
 
   private unbindInput(): void {
     const canvas = this.viewport.renderer.domElement;
-    canvas.removeEventListener('pointerdown', this.onPointerDown);
-    canvas.removeEventListener('pointermove', this.onPointerMove);
-    canvas.removeEventListener('pointerup', this.onPointerUp);
-    canvas.removeEventListener('pointercancel', this.onPointerUp);
+    canvas.removeEventListener('pointerdown', this.onPointerDown, canvasPointerListener);
+    canvas.removeEventListener('pointermove', this.onPointerMove, canvasPointerListener);
+    canvas.removeEventListener('pointerup', this.onPointerUp, canvasPointerListener);
+    canvas.removeEventListener('pointercancel', this.onPointerCancel, canvasPointerListener);
     canvas.removeEventListener('contextmenu', this.onContextMenu);
     window.removeEventListener('keydown', this.onKeyDown);
   }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
-    this.activePointers.add(event.pointerId);
+    const canvas = this.viewport.renderer.domElement;
 
-    if (this.activePointers.size > 1) {
-      this.multiTouch = true;
+    if (event.pointerType === 'touch') {
+      claimTouchGesture(event);
+      canvas.setPointerCapture(event.pointerId);
     }
 
-    if (!event.isPrimary) {
+    const join = this.gestures.pointerDown(toGesturePointer(event), event.target === canvas);
+
+    if (!join.started) {
       return;
     }
 
-    this.pointerDown = {
-      x: event.clientX,
-      y: event.clientY,
+    this.gestureCamera = {
       position: this.camera.position.clone(),
       target: this.controls.target.clone(),
     };
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
+    const motion = this.gestures.pointerMove(toGesturePointer(event));
+
+    if (event.pointerType === 'touch') {
+      claimTouchGesture(event);
+      this.applyTouchMotion(motion);
+      return;
+    }
+
     if (event.buttons !== 0) {
       return;
     }
@@ -480,39 +495,86 @@ class AnatomyScene implements AnatomyViewerHandle {
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
-    this.activePointers.delete(event.pointerId);
-    const down = event.isPrimary ? this.pointerDown : null;
+    this.releaseTouchPointer(event);
+    const end = this.gestures.pointerUp(toGesturePointer(event));
 
-    if (event.isPrimary) {
-      this.pointerDown = null;
+    if (end) {
+      this.finishGesture(end, event.pointerType);
+    }
+  };
+
+  private readonly onPointerCancel = (event: PointerEvent): void => {
+    this.releaseTouchPointer(event);
+    const end = this.gestures.pointerCancel(toGesturePointer(event));
+
+    if (end) {
+      this.finishGesture(end, event.pointerType);
+    }
+  };
+
+  private releaseTouchPointer(event: PointerEvent): void {
+    if (event.pointerType !== 'touch') {
+      return;
     }
 
-    if (!down) {
-      if (this.activePointers.size === 0) {
-        this.multiTouch = false;
+    claimTouchGesture(event);
+    const canvas = this.viewport.renderer.domElement;
+
+    if (canvas.hasPointerCapture(event.pointerId)) {
+      canvas.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  private applyTouchMotion(motion: GestureMotion | null): void {
+    if (!motion) {
+      return;
+    }
+
+    if (motion.kind === 'rotate') {
+      const canvas = this.viewport.renderer.domElement;
+      const { yawDeg, pitchDeg } = orbitDegreesFromPixels(motion.dx, motion.dy, canvas.clientHeight);
+
+      if (yawDeg !== 0 || pitchDeg !== 0) {
+        this.orbitBy(yawDeg, pitchDeg);
       }
 
       return;
     }
 
-    const distance = Math.hypot(event.clientX - down.x, event.clientY - down.y);
-    const click = isClickGesture(distance, this.multiTouch);
+    this.dollyBy(motion.factor);
+  }
 
-    if (this.activePointers.size === 0) {
-      this.multiTouch = false;
-    }
+  private finishGesture(end: GestureEnd, pointerType: string): void {
+    const snapshot = this.gestureCamera;
+    this.gestureCamera = null;
+    const action = cameraActionForGesture(end.kind);
 
-    if (!click) {
-      this.userMoved = true;
-      this.hoverAt(event.clientX, event.clientY);
+    if (action === 'select') {
+      this.restoreGestureCamera(snapshot);
+      this.selectAt(end.x, end.y);
       return;
     }
 
-    this.camera.position.copy(down.position);
-    this.controls.target.copy(down.target);
+    if (action === 'restore') {
+      this.restoreGestureCamera(snapshot);
+      return;
+    }
+
+    if (pointerType !== 'touch') {
+      this.userMoved = true;
+      this.hoverAt(end.x, end.y);
+    }
+  }
+
+  private restoreGestureCamera(snapshot: GestureCameraSnapshot | null): void {
+    if (!snapshot) {
+      return;
+    }
+
+    this.camera.position.copy(snapshot.position);
+    this.controls.target.copy(snapshot.target);
     this.controls.update();
-    this.selectAt(event.clientX, event.clientY);
-  };
+  }
 
   private readonly onContextMenu = (event: Event): void => {
     event.preventDefault();
@@ -725,4 +787,22 @@ async function readJson(url: string): Promise<unknown> {
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]') !== null;
+}
+
+function toGesturePointer(event: PointerEvent): GesturePointer {
+  return {
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    pointerType: event.pointerType,
+  };
+}
+
+/** 触屏在捕获阶段拦住，避免 OrbitControls 把后续指针听进 document，和列表滚动抢事件。 */
+function claimTouchGesture(event: PointerEvent): void {
+  if (event.cancelable) {
+    event.preventDefault();
+  }
+
+  event.stopImmediatePropagation();
 }
