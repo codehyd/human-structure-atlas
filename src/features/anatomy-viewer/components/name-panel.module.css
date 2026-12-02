@@ -11,7 +11,10 @@
   display: flex;
   width: 100%;
   min-width: 0;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
+  overflow: hidden;
   border-right: 0;
   background: transparent;
 }
@@ -21,6 +24,11 @@
     width: 280px;
     min-width: 280px;
   }
+}
+
+.panel.panelSheet {
+  width: 100%;
+  min-width: 0;
 }
 
 .search {
@@ -39,6 +47,11 @@
   color: inherit;
   font: inherit;
   font-size: 14px;
+}
+
+.panelSheet .search input {
+  min-height: 44px;
+  font-size: 16px;
 }
 
 .list {

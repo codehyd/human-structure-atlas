@@ -3,6 +3,15 @@ import styles from './muscle-list-sheet.module.css';
 
 export const MUSCLE_SEARCH_INPUT_ID = 'muscle-search-input';
 
+const FOCUSABLE =
+  'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
+
+function focusableElements(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (element) => element.offsetParent !== null || element === document.activeElement,
+  );
+}
+
 interface MuscleListSheetProps {
   open: boolean;
   onClose: () => void;
@@ -10,7 +19,7 @@ interface MuscleListSheetProps {
 }
 
 export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProps) {
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
 
   onCloseRef.current = onClose;
@@ -26,15 +35,46 @@ export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProp
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
         onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !sheetRef.current) {
+        return;
+      }
+
+      const elements = focusableElements(sheetRef.current);
+
+      if (elements.length === 0) {
+        return;
+      }
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey) {
+        if (active === first || !sheetRef.current.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+
+        return;
+      }
+
+      if (active === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, { capture: true });
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown, { capture: true });
     };
   }, [open]);
 
@@ -51,6 +91,7 @@ export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProp
         onClick={onClose}
       />
       <section
+        ref={sheetRef}
         className={styles.sheet}
         role="dialog"
         aria-modal="true"
@@ -59,7 +100,6 @@ export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProp
         <header className={styles.header}>
           <h2 className={styles.title}>肌肉列表</h2>
           <button
-            ref={closeRef}
             type="button"
             className={styles.closeButton}
             onClick={onClose}

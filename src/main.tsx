@@ -83,35 +83,45 @@ export function App() {
     />
   );
 
+  const shellInert = compact && muscleListOpen;
+
   return (
     <div className="flex h-full min-h-0 max-w-full flex-col overflow-x-hidden">
-      <TopBar
-        compact={compact}
-        muscleListOpen={muscleListOpen}
-        muscleListToggleRef={muscleListToggleRef}
-        onReset={() => viewerRef.current?.resetCamera()}
-        onToggleMuscleList={toggleMuscleList}
-      />
-      <div className="flex min-h-0 min-w-0 flex-1">
-        {!compact ? namePanel : null}
-        <main className="relative min-h-0 min-w-0 flex-1">
-          <div ref={hostRef} className="absolute inset-0 [&_canvas]:block" />
-          <ViewportStructureLabel viewerRef={viewerRef} hoveredId={hoveredId} selectedId={selectedId} />
-        </main>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col" inert={shellInert ? true : undefined}>
+        <TopBar
+          compact={compact}
+          muscleListOpen={muscleListOpen}
+          muscleListToggleRef={muscleListToggleRef}
+          onReset={() => viewerRef.current?.resetCamera()}
+          onToggleMuscleList={toggleMuscleList}
+        />
+        <div className="flex min-h-0 min-w-0 flex-1">
+          {!compact ? namePanel : null}
+          <main className="relative min-h-0 min-w-0 flex-1">
+            <div ref={hostRef} className="absolute inset-0 [&_canvas]:block" />
+            <ViewportStructureLabel viewerRef={viewerRef} hoveredId={hoveredId} selectedId={selectedId} />
+          </main>
+        </div>
+        <footer
+          className={[
+            'shrink-0 border-t border-atlas-border py-2.5 text-xs leading-snug text-atlas-credit',
+            'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]',
+            'pb-[max(0.625rem,env(safe-area-inset-bottom))]',
+          ].join(' ')}
+        >
+          肌肉与骨骼网格来自 BodyParts3D / DBCLS（CC BY 4.0，见 LSDB 2026-11-26 通知）与 Z-Anatomy（Gauthier
+          Kervyn，CC BY-SA 4.0），经 Body Explorer cd2a6391 减面、对齐导出。
+          {' '}
+          <a className="text-inherit" href={`${import.meta.env.BASE_URL}model-attribution.txt`}>
+            模型署名详情
+          </a>
+        </footer>
       </div>
       {compact ? (
         <MuscleListSheet open={muscleListOpen} onClose={closeMuscleList}>
           {namePanel}
         </MuscleListSheet>
       ) : null}
-      <footer className="shrink-0 border-t border-atlas-border px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-xs leading-snug text-atlas-credit">
-        肌肉与骨骼网格来自 BodyParts3D / DBCLS（CC BY 4.0，见 LSDB 2026-11-26 通知）与 Z-Anatomy（Gauthier
-        Kervyn，CC BY-SA 4.0），经 Body Explorer cd2a6391 减面、对齐导出。
-        {' '}
-        <a className="text-inherit" href={`${import.meta.env.BASE_URL}model-attribution.txt`}>
-          模型署名详情
-        </a>
-      </footer>
     </div>
   );
 }

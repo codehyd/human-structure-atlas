@@ -22,7 +22,8 @@ export function TopBar({
   return (
     <header
       className={clsx(
-        'flex shrink-0 items-center justify-between gap-3 border-b border-atlas-border bg-atlas-surface px-4',
+        'flex shrink-0 items-center justify-between gap-3 border-b border-atlas-border bg-atlas-surface',
+        'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]',
         compact ? 'min-h-[52px] py-1.5 pt-[max(0.375rem,env(safe-area-inset-top))]' : 'h-12',
       )}
     >

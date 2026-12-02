@@ -16,13 +16,16 @@
   bottom: 0;
   left: 0;
   display: flex;
+  height: min(72dvh, 560px);
   max-height: min(72dvh, 560px);
   flex-direction: column;
   border: 0;
   border-radius: 16px 16px 0 0;
   background: var(--color-atlas-panel);
   box-shadow: 0 -8px 32px rgb(0 0 0 / 35%);
+  padding-right: env(safe-area-inset-right, 0);
   padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-left: env(safe-area-inset-left, 0);
 }
 
 .header {
