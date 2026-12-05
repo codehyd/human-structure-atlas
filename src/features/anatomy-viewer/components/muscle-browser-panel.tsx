@@ -85,6 +85,7 @@ export function MuscleBrowserPanel({
   const rowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const regionRowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [regionEnterTick, setRegionEnterTick] = useState(0);
+  const regionAtEnterRef = useRef<PanelRegion | null>(null);
 
   const searching = isSearching(query);
   const searchRows = useMemo(() => searchResults(query), [query]);
@@ -125,16 +126,26 @@ export function MuscleBrowserPanel({
     onQueryChange('');
     onActiveRegionChange(region);
     onFocusChange(null);
+    regionAtEnterRef.current = region;
     setRegionEnterTick((tick) => tick + 1);
   };
 
   useEffect(() => {
-    if (searching || !activeRegion || regionEnterTick === 0) {
+    if (regionEnterTick === 0) {
       return undefined;
     }
 
+    const regionForFocus = regionAtEnterRef.current;
     const frame = requestAnimationFrame(() => {
-      const firstId = flatMuscleRows[0]?.structureId;
+      if (!regionForFocus) {
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      const firstMuscle = buildRegionMuscleListItems(muscleCatalogEntries, regionForFocus).find(
+        (item): item is Extract<MuscleListItem, { kind: 'muscle' }> => item.kind === 'muscle',
+      );
+      const firstId = firstMuscle?.entry.structureId;
 
       if (firstId) {
         onFocusChange(firstId);
@@ -148,7 +159,7 @@ export function MuscleBrowserPanel({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [activeRegion, flatMuscleRows, onFocusChange, regionEnterTick, searching]);
+  }, [onFocusChange, regionEnterTick]);
 
   const selectedInCurrentList = useMemo(() => {
     if (!selectedId) {
