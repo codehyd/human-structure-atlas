@@ -1,18 +1,18 @@
 # 人体解剖图谱当前状态
 
 - **核对日期** 2026-12-05（北京时间）
-- **当前阶段** **CODE-25** 按身体部位浏览肌肉：**实现与复验已完成**；**代码审查与 QA 已通过**（含清空搜索抢焦点修复）。**产品代码尖端**见下表 SHA。**草稿 PR 尚未创建** — issue **blocked**，恢复条件：产品负责人在 GitHub 开立 Draft（base `agent/frontend/code-24-mobile-layout`，head `agent/frontend/code-25-body-part-browse`）。[比较页](https://github.com/codehyd/human-structure-atlas/compare/agent/frontend/code-24-mobile-layout...agent/frontend/code-25-body-part-browse?expand=1)。合并与 GitHub Pages 仍待产品负责人拍板。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 与公开站决策不变。
-- **当前负责人** 产品负责人（开 Draft PR、合并与 Pages）。交付负责人在 CODE-25 issue 已记录阻塞与交接。
-- **Multica 任务** **CODE-25**（`01a244f1-df8c-71ba-ad0d-ae365361c25b`，issue 状态 **blocked**）；**CODE-24**（`01a235eb-fdc6-7133-be5f-0bc8099d82cd`）；**CODE-16** / **CODE-15** 见下表。
+- **当前阶段** **CODE-25** 按身体部位浏览肌肉：**已交产品审核**（**in_review**）。草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout` @ `398458c`，head `agent/frontend/code-25-body-part-browse`（分支尖端 `253b7b3` 仅为 `STATUS.md` 文档）。**已验收产品代码** `290437632931acec449d3d6b1d78258d2aa51f29`（`2904376`）；审查与 QA 针对该提交。**此前 Draft 未创建的阻塞已解除**。合并与 GitHub Pages 仍待产品负责人拍板。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 与公开站决策不变。
+- **当前负责人** 产品负责人（审阅 PR #3、合并与 Pages）。交付负责人在 CODE-25 issue 已记录审核入口。
+- **Multica 任务** **CODE-25**（`01a244f1-df8c-71ba-ad0d-ae365361c25b`，issue 状态 **in_review**）；**CODE-24**（`01a235eb-fdc6-7133-be5f-0bc8099d82cd`）；**CODE-16** / **CODE-15** 见下表。
 - **记录维护** 项目文档与交接维护；阶段转换由交付负责人复核
 
-## CODE-25 部位浏览（实现完成，待开草稿 PR）
+## CODE-25 部位浏览（产品审核中）
 
 | 项目 | 状态 | 接手依据 |
 | --- | --- | --- |
 | 开发分支 | 已推送 | `agent/frontend/code-25-body-part-browse`，自 CODE-24 `agent/frontend/code-24-mobile-layout` @ `398458c` |
-| 产品代码尖端 | **`2904376`**（完整 `290437632931acec449d3d6b1d78258d2aa51f29`） | 含清空搜索抢焦点等收口；实现与复验可在该提交核对 |
-| 草稿 PR | **未创建** | 计划 base `agent/frontend/code-24-mobile-layout` → head `agent/frontend/code-25-body-part-browse`；本机 `gh` 未登录，需产品负责人在比较页开 Draft |
+| 已验收产品代码 | **`2904376`**（完整 `290437632931acec449d3d6b1d78258d2aa51f29`） | 审查与 QA 针对该提交；分支尖端 `253b7b3` 仅文档，父提交为 `2904376` |
+| 草稿 PR | **开放，待合并决策** | [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout`；**阻塞已解除** |
 | 代码审查 | **通过** | issue 线程记录；末轮含搜索清空焦点行为 |
 | 浏览器 QA | **通过** | issue 附件与 QA 报告（窄屏/桌面、搜索、部位导航、署名入口等） |
 | 单元测试 / 构建 | **已通过**（实现阶段） | `npm ci`、`npm test`、`npm run build` 与 Pages 子路径验证见 issue |
@@ -28,7 +28,7 @@
 
 ```bash
 git fetch origin agent/frontend/code-25-body-part-browse
-git checkout agent/frontend/code-25-body-part-browse   # 尖端见上表 SHA
+git checkout agent/frontend/code-25-body-part-browse   # 产品代码 2904376；分支尖端可含 STATUS 文档提交
 npm ci
 npm test
 npm run build
@@ -108,9 +108,9 @@ npm ci && npm run dev && npm test && npm run build
 
 ## 下一件工作
 
-1. **产品负责人（2303885822）**：用 [CODE-25 比较页](https://github.com/codehyd/human-structure-atlas/compare/agent/frontend/code-24-mobile-layout...agent/frontend/code-25-body-part-browse?expand=1) 创建 **Draft PR**；解除 CODE-25 阻塞后进入合并与 Pages 决策。
+1. **产品负责人（2303885822）**：审阅草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) 与 issue 证据；决定合并与 GitHub Pages。
 2. **产品负责人**：CODE-24 PR #2、CODE-16 PR #1 与 CODE-15 合并决策（可与 CODE-25 分开）。
-3. Draft 创建、合并或发布后更新本文件尖端 SHA 与 Pages 状态。
+3. 合并或发布后更新本文件尖端与 Pages 状态。
 
 ## 更新格式
 
