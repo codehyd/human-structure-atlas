@@ -22,11 +22,14 @@ describe('muscle display helpers', () => {
     expect(precisionFor(row!)).toBe('部分');
   });
 
-  it('胸部位列表含胸大肌组标题', () => {
+  it('胸大肌组标题按左右连续区间各插一次', () => {
     const items = buildRegionMuscleListItems(muscleCatalogEntries, '胸');
-    const headers = items.filter((item) => item.kind === 'group-header');
+    const pecHeaders = items.filter(
+      (item): item is Extract<typeof item, { kind: 'group-header' }> =>
+        item.kind === 'group-header' && item.title.includes('胸大肌'),
+    );
 
-    expect(headers.some((header) => header.title.includes('胸大肌'))).toBe(true);
+    expect(pecHeaders).toHaveLength(2);
   });
 
   it('腰横突间肌两条用目视后的界面覆盖', () => {

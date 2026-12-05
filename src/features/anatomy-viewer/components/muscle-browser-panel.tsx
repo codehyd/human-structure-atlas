@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useEffect, useMemo, useRef, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import type { StructureId } from '../../../anatomy';
 import {
   buildRegionMuscleListItems,
@@ -81,8 +81,10 @@ export function MuscleBrowserPanel({
   attributionButtonRef,
 }: MuscleBrowserPanelProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const regionRowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [regionEnterTick, setRegionEnterTick] = useState(0);
 
   const searching = isSearching(query);
   const searchRows = useMemo(() => searchResults(query), [query]);
@@ -123,7 +125,30 @@ export function MuscleBrowserPanel({
     onQueryChange('');
     onActiveRegionChange(region);
     onFocusChange(null);
+    setRegionEnterTick((tick) => tick + 1);
   };
+
+  useEffect(() => {
+    if (searching || !activeRegion || regionEnterTick === 0) {
+      return undefined;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      const firstId = flatMuscleRows[0]?.structureId;
+
+      if (firstId) {
+        onFocusChange(firstId);
+        rowRefs.current.get(firstId)?.focus();
+        return;
+      }
+
+      searchInputRef.current?.focus();
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [activeRegion, flatMuscleRows, onFocusChange, regionEnterTick, searching]);
 
   const selectedInCurrentList = useMemo(() => {
     if (!selectedId) {
@@ -148,9 +173,13 @@ export function MuscleBrowserPanel({
 
     const anchor = fromStructureId ?? focusId;
     const index = anchor ? flatMuscleRows.findIndex((row) => row.structureId === anchor) : -1;
-    const base = index >= 0 ? index : 0;
-    const next = Math.min(flatMuscleRows.length - 1, Math.max(0, base + direction));
-    const targetId = flatMuscleRows[next]?.structureId ?? null;
+    const nextIndex =
+      index < 0
+        ? direction === 1
+          ? 0
+          : flatMuscleRows.length - 1
+        : Math.min(flatMuscleRows.length - 1, Math.max(0, index + direction));
+    const targetId = flatMuscleRows[nextIndex]?.structureId ?? null;
 
     onFocusChange(targetId);
 
@@ -284,6 +313,7 @@ export function MuscleBrowserPanel({
     >
       <div className={styles.search}>
         <input
+          ref={searchInputRef}
           id={layout === 'sheet' ? MUSCLE_SEARCH_INPUT_ID : undefined}
           type="search"
           value={query}

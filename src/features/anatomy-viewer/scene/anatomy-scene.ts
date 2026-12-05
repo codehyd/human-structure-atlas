@@ -37,6 +37,7 @@ import {
 import { measureLoadedPose } from './pose-metrics';
 import { screenPointFromProjection, type StructureScreenPoint } from './screen-point';
 import { applySourceAxes, plantFeet } from './source-axes';
+import { isNativeDialogOpen } from '../native-dialog';
 import { resolveStructureRequest } from './structure-request';
 
 export interface AnatomyLoadInfo {
@@ -581,6 +582,10 @@ class AnatomyScene implements AnatomyViewerHandle {
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (isNativeDialogOpen()) {
+      return;
+    }
+
     if (isTypingTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) {
       return;
     }

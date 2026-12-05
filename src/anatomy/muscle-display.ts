@@ -200,33 +200,53 @@ function wholeMuscleGroupTitle(notes: string): string | null {
   return `${muscle} · 没有整块，下面是可点选的部分`;
 }
 
-/** 部位内列表：无整块备注的条目前插入不可选组标题。 */
+function groupTitleForEntry(entry: MuscleCatalogEntry): string | null {
+  const row = terminologyById().get(entry.structureId);
+  const notes = row?.notes ?? '';
+
+  if (!WHOLE_MUSCLE_NOTE.test(notes)) {
+    return null;
+  }
+
+  return wholeMuscleGroupTitle(notes);
+}
+
+/** 部位内列表：无整块备注的连续区间前各插一次组标题，不重排条目。 */
 export function buildRegionMuscleListItems(
   entries: readonly MuscleCatalogEntry[],
   region: PanelRegion,
 ): MuscleListItem[] {
   const inRegion = entries.filter((entry) => entry.panelRegion === region);
   const items: MuscleListItem[] = [];
-  const insertedGroups = new Set<string>();
+  let index = 0;
 
-  for (const entry of inRegion) {
-    const row = terminologyById().get(entry.structureId);
-    const notes = row?.notes ?? '';
-    const groupTitle = WHOLE_MUSCLE_NOTE.test(notes) ? wholeMuscleGroupTitle(notes) : null;
+  while (index < inRegion.length) {
+    const entry = inRegion[index];
+    const title = groupTitleForEntry(entry);
 
-    if (groupTitle && !insertedGroups.has(groupTitle)) {
-      const sameNoteCount = inRegion.filter((candidate) => {
-        const candidateRow = terminologyById().get(candidate.structureId);
-        return candidateRow && wholeMuscleGroupTitle(candidateRow.notes) === groupTitle;
-      }).length;
-
-      if (sameNoteCount >= 2) {
-        items.push({ kind: 'group-header', key: `group-${groupTitle}`, title: groupTitle });
-        insertedGroups.add(groupTitle);
-      }
+    if (!title) {
+      items.push({ kind: 'muscle', entry });
+      index += 1;
+      continue;
     }
 
-    items.push({ kind: 'muscle', entry });
+    let end = index + 1;
+
+    while (end < inRegion.length && groupTitleForEntry(inRegion[end]) === title) {
+      end += 1;
+    }
+
+    const runLength = end - index;
+
+    if (runLength >= 2) {
+      items.push({ kind: 'group-header', key: `group-${title}-${index}`, title });
+    }
+
+    for (let offset = index; offset < end; offset += 1) {
+      items.push({ kind: 'muscle', entry: inRegion[offset] });
+    }
+
+    index = end;
   }
 
   return items;

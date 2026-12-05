@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { isNativeDialogOpen } from '../native-dialog';
 import styles from './model-attribution-dialog.module.css';
 
 interface ModelAttributionDialogProps {
@@ -28,6 +29,26 @@ export function ModelAttributionDialog({ open, onClose, returnFocusRef }: ModelA
     }
 
     return undefined;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    const trapEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !isNativeDialogOpen()) {
+        return;
+      }
+
+      event.stopImmediatePropagation();
+    };
+
+    window.addEventListener('keydown', trapEscape, { capture: true });
+
+    return () => {
+      window.removeEventListener('keydown', trapEscape, { capture: true });
+    };
   }, [open]);
 
   const handleClose = () => {
