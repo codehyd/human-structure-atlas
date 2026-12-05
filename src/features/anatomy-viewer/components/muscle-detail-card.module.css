@@ -1,0 +1,92 @@
+.card {
+  flex-shrink: 0;
+  padding: 12px;
+  border-bottom: 1px solid var(--color-atlas-border);
+  background: var(--color-atlas-surface);
+}
+
+.name {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-atlas-control);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.positionButton {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--color-atlas-control);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.positionBody {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.positionText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.orientationHint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-atlas-muted);
+  line-height: 1.45;
+}
+
+.structureId {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-atlas-muted);
+  word-break: break-all;
+}
+
+.outOfList {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-atlas-border);
+  font-size: 13px;
+}
+
+.outOfList p {
+  margin: 0 0 8px;
+}
+
+.linkButton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-atlas-accent);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
