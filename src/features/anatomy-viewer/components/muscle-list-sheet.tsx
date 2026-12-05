@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { isNativeDialogOpen } from '../native-dialog';
 import styles from './muscle-list-sheet.module.css';
 
 export const MUSCLE_SEARCH_INPUT_ID = 'muscle-search-input';
@@ -35,6 +36,10 @@ export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProp
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (isNativeDialogOpen()) {
+          return;
+        }
+
         event.preventDefault();
         event.stopImmediatePropagation();
         onCloseRef.current();
