@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, type KeyboardEvent, type RefObject } from '
 import type { StructureId } from '../../../anatomy';
 import {
   buildRegionMuscleListItems,
+  displayPrimaryLabel,
   type MuscleListItem,
   regionMuscleCount,
 } from '../../../anatomy/muscle-display';
 import {
-  formatMusclePrimaryLabel,
   type MuscleCatalogEntry,
   muscleCatalogEntries,
   PANEL_REGION_ORDER,
@@ -238,7 +238,7 @@ export function MuscleBrowserPanel({
         onKeyDown={(event) => handleMuscleRowArrowKeys(event, entry.structureId)}
         onClick={() => onSelect(entry.structureId)}
       >
-        <span className={styles.namePrimary}>{formatMusclePrimaryLabel(entry)}</span>
+        <span className={styles.namePrimary}>{displayPrimaryLabel(entry)}</span>
         <span className={styles.nameSecondary}>{secondary}</span>
       </button>
     );

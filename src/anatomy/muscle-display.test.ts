@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildRegionMuscleListItems,
+  displayPrimaryLabel,
   positionSentenceFor,
   precisionFor,
   sideLabelFor,
@@ -26,5 +27,20 @@ describe('muscle display helpers', () => {
     const headers = items.filter((item) => item.kind === 'group-header');
 
     expect(headers.some((header) => header.title.includes('胸大肌'))).toBe(true);
+  });
+
+  it('腰横突间肌两条用目视后的界面覆盖', () => {
+    const outer = terminologyById().get('bp3d:BP8895');
+    const inner = terminologyById().get('bp3d:BP8809');
+
+    expect(outer?.nameZh).toContain('侧别未分');
+    expect(sideLabelFor(outer!)).toBe('左');
+    expect(precisionFor(outer!)).toBe('这一块');
+    expect(positionSentenceFor('bp3d:BP8895')).toContain('没有右侧腰外侧横突间肌');
+    expect(positionSentenceFor('bp3d:BP8809')).toContain('没有右侧腰内侧横突间肌');
+
+    const entry = muscleCatalogEntries.find((row) => row.structureId === 'bp3d:BP8895');
+    expect(entry && displayPrimaryLabel(entry)).toBe('腰外侧横突间肌');
+    expect(sideLabelFor(inner!)).toBe('左');
   });
 });

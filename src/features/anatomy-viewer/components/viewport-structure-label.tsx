@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { StructureId } from '../../../anatomy';
-import { formatMusclePrimaryLabel, muscleCatalogById } from '../../../anatomy/terminology';
+import { displayPrimaryLabel } from '../../../anatomy/muscle-display';
+import { muscleCatalogById } from '../../../anatomy/terminology';
 import type { AnatomyViewerHandle } from '../scene';
 import styles from './viewport-structure-label.module.css';
 
@@ -55,7 +56,7 @@ export function ViewportStructureLabel({ viewerRef, hoveredId, selectedId }: Vie
 
         if (entry && point) {
           next = {
-            text: formatMusclePrimaryLabel(entry),
+            text: displayPrimaryLabel(entry),
             left: point.x + (point.flip ? -12 : 12),
             top: point.y,
             flip: point.flip,

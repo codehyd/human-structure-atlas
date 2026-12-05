@@ -12,6 +12,29 @@ import {
 
 export type MusclePrecision = '待核' | '整组' | '分片' | '部分' | '正中' | '这一块';
 
+/** 名录与目视不一致时，仅改锻炼者界面展示，不动 terminology 源表。 */
+interface MuscleDisplayOverride {
+  listNameZh: string;
+  sideLabel: string;
+  precision: MusclePrecision;
+  positionSentence: string;
+}
+
+const DISPLAY_OVERRIDES: Partial<Record<StructureId, MuscleDisplayOverride>> = {
+  'bp3d:BP8895': {
+    listNameZh: '腰外侧横突间肌',
+    sideLabel: '左',
+    precision: '这一块',
+    positionSentence: '左侧腰部。高亮的是左侧这一条网格。模型里没有右侧腰外侧横突间肌。',
+  },
+  'bp3d:BP8809': {
+    listNameZh: '腰内侧横突间肌',
+    sideLabel: '左',
+    precision: '这一块',
+    positionSentence: '左侧腰部。高亮的是左侧这一条网格。模型里没有右侧腰内侧横突间肌。',
+  },
+};
+
 const HANDCRAFTED_POSITION: Partial<Record<StructureId, string>> = {
   'bp3d:BP9075':
     '左侧肩部外侧。没有整块三角肌，这里只高亮肩峰部。同侧还有锁骨部和肩胛冈部。',
@@ -30,6 +53,12 @@ const HANDCRAFTED_POSITION: Partial<Record<StructureId, string>> = {
 const WHOLE_MUSCLE_NOTE = /无整块/;
 
 export function sideLabelFor(row: TerminologyRow): string {
+  const override = DISPLAY_OVERRIDES[row.structureId];
+
+  if (override) {
+    return override.sideLabel;
+  }
+
   if (row.nameZh.includes('侧别未分')) {
     return '侧别未分';
   }
@@ -50,6 +79,12 @@ export function sideLabelFor(row: TerminologyRow): string {
 }
 
 export function precisionFor(row: TerminologyRow): MusclePrecision {
+  const override = DISPLAY_OVERRIDES[row.structureId];
+
+  if (override) {
+    return override.precision;
+  }
+
   if (row.meshClass === '待核验') {
     return '待核';
   }
@@ -115,6 +150,12 @@ export function positionSentenceFor(structureId: StructureId): string {
 
   if (!row) {
     return '';
+  }
+
+  const displayOverride = DISPLAY_OVERRIDES[structureId];
+
+  if (displayOverride) {
+    return displayOverride.positionSentence;
   }
 
   const handcrafted = HANDCRAFTED_POSITION[structureId];
@@ -200,5 +241,15 @@ export function regionMuscleCount(region: PanelRegion): number {
 }
 
 export function displayPrimaryLabel(entry: MuscleCatalogEntry): string {
+  const override = DISPLAY_OVERRIDES[entry.structureId];
+
+  if (override) {
+    if (!entry.alias) {
+      return override.listNameZh;
+    }
+
+    return `${override.listNameZh}（${entry.alias}）`;
+  }
+
   return formatMusclePrimaryLabel(entry);
 }
