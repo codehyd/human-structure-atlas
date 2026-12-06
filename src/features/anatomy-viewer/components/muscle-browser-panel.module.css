@@ -32,8 +32,8 @@
 }
 
 .search {
-  padding: 12px 12px 8px;
-  border-bottom: 1px solid var(--color-atlas-border);
+  flex-shrink: 0;
+  padding: 8px 8px 4px;
 }
 
 .search input {
@@ -54,95 +54,112 @@
   font-size: 16px;
 }
 
-.attributionEntry {
-  flex-shrink: 0;
-  min-height: 44px;
-  margin: 0 12px 8px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--color-atlas-control);
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.regionBar {
+.backBar {
   flex-shrink: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 4px;
-  padding: 8px 12px;
+  padding: 4px 8px 8px;
   border-bottom: 1px solid var(--color-atlas-border);
-  background: var(--color-atlas-group-header);
 }
 
-.backLink {
-  align-self: flex-start;
-  min-height: 44px;
+.backButton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
-  color: var(--color-atlas-accent);
+  color: inherit;
   font: inherit;
-  font-size: 14px;
   cursor: pointer;
 }
 
-.regionTitle {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 15px;
+.backButton:hover,
+.backButton:focus-visible {
+  background: var(--color-atlas-row-hover);
+}
+
+.backTitle {
+  min-width: 0;
+  font-size: 16px;
   font-weight: 600;
 }
 
-.regionCount {
-  font-size: 13px;
+.backCount {
+  margin-left: 6px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-atlas-muted);
 }
 
-.list {
+.scroll {
   flex: 1;
   overflow: auto;
   min-height: 0;
+  padding: 8px;
 }
 
-.regionRow {
+.regionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.muscleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.groupHeader {
+  grid-column: 1 / -1;
+  padding: 8px 4px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-atlas-group-title);
+}
+
+.regionCard {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
   min-height: 44px;
-  padding: 8px 12px;
-  border: 0;
-  border-bottom: 1px solid var(--color-atlas-border);
-  background: transparent;
+  padding: 0;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 10px;
+  background: var(--color-atlas-surface);
   color: inherit;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
 }
 
-.regionRow:hover,
-.regionRow:focus-visible {
+.regionCard:hover,
+.regionCardFocused {
+  border-color: var(--color-atlas-accent);
   background: var(--color-atlas-row-hover);
 }
 
-.regionRowUngrouped {
-  flex-direction: column;
-  align-items: stretch;
+.regionThumb {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+  background: var(--color-atlas-control);
 }
 
-.regionTextBlock {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.regionThumbPlaceholder {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: linear-gradient(145deg, var(--color-atlas-control), var(--color-atlas-panel));
+}
+
+.regionMeta {
+  padding: 6px 8px 8px;
 }
 
 .regionName {
@@ -150,67 +167,76 @@
   line-height: 1.3;
 }
 
-.regionSub {
+.regionCount {
   font-size: 12px;
   color: var(--color-atlas-muted);
 }
 
-.regionCountInline {
-  flex-shrink: 0;
-  font-size: 14px;
+.regionCardUngrouped {
+  grid-column: 1 / -1;
+  padding: 12px;
+  min-height: 44px;
+}
+
+.regionSub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
   color: var(--color-atlas-muted);
 }
 
-.groupHeader {
-  padding: 10px 12px;
-  background: var(--color-atlas-group-header);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-atlas-group-title);
-}
-
-.row {
+.muscleCard {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: stretch;
-  width: 100%;
-  padding: 6px 12px;
-  border: 0;
-  border-left: 3px solid transparent;
-  background: transparent;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--color-atlas-border);
+  border-left-width: 3px;
+  border-left-color: transparent;
+  border-radius: 8px;
+  background: var(--color-atlas-surface);
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.row:hover,
-.rowHovered,
-.rowFocused {
+.muscleCard:hover,
+.muscleCardFocused {
   background: var(--color-atlas-row-hover);
 }
 
-.row.rowSelected,
-.row.rowSelected:hover,
-.row.rowSelected.rowHovered,
-.row.rowSelected.rowFocused {
+.muscleCardSelected {
   border-left-color: var(--color-atlas-accent);
   background: var(--color-atlas-row-selected);
 }
 
-.namePrimary {
-  font-size: 16px;
-  line-height: 32px;
+.muscleLabel {
+  font-size: 14px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
-.nameSecondary {
+.muscleRegionSub {
+  margin-top: 4px;
   font-size: 12px;
-  line-height: 18px;
+  color: var(--color-atlas-muted);
+}
+
+.cornerSide {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 11px;
   color: var(--color-atlas-muted);
 }
 
 .empty {
   margin: 0;
-  padding: 16px 12px;
+  padding: 16px 8px;
   color: var(--color-atlas-muted);
   font-size: 14px;
 }

@@ -3,32 +3,33 @@ import { createRoot } from 'react-dom/client';
 import type { StructureId } from './anatomy';
 import { muscleCatalogById } from './anatomy/terminology';
 import type { PanelRegion } from './anatomy/terminology';
-import { ModelAttributionDialog } from './features/anatomy-viewer/components/model-attribution-dialog';
 import { MuscleBrowserPanel } from './features/anatomy-viewer/components/muscle-browser-panel';
 import { MuscleListSheet } from './features/anatomy-viewer/components/muscle-list-sheet';
 import { TopBar } from './features/anatomy-viewer/components/top-bar';
 import { useCompactLayout } from './features/anatomy-viewer/components/use-compact-layout';
-import { ViewportAttributionButton } from './features/anatomy-viewer/components/viewport-attribution-button';
 import { ViewportStructureLabel } from './features/anatomy-viewer/components/viewport-structure-label';
 import { mountAnatomyScene, type AnatomyViewerHandle } from './features/anatomy-viewer/scene';
+import { viewerHighlightApi } from './features/anatomy-viewer/viewer-highlight-api';
 import './styles.css';
 
 export function App() {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<AnatomyViewerHandle | null>(null);
-  const [hoveredId, setHoveredId] = useState<StructureId | null>(null);
+  const activeRegionRef = useRef<PanelRegion | null>(null);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const [canvasHoveredId, setCanvasHoveredId] = useState<StructureId | null>(null);
   const [selectedId, setSelectedId] = useState<StructureId | null>(null);
   const [focusId, setFocusId] = useState<StructureId | null>(null);
   const [query, setQuery] = useState('');
   const [activeRegion, setActiveRegion] = useState<PanelRegion | null>(null);
   const [rememberedRegion, setRememberedRegion] = useState<PanelRegion | null>(null);
-  const [positionExpanded, setPositionExpanded] = useState(false);
-  const [attributionOpen, setAttributionOpen] = useState(false);
   const [muscleListOpen, setMuscleListOpen] = useState(false);
   const muscleListToggleRef = useRef<HTMLButtonElement>(null);
-  const sidebarAttributionRef = useRef<HTMLButtonElement>(null);
-  const viewportAttributionRef = useRef<HTMLButtonElement>(null);
   const compact = useCompactLayout();
+
+  activeRegionRef.current = activeRegion;
+
+  const highlight = useCallback(() => viewerHighlightApi(viewerRef.current), []);
 
   const rememberRegionForSelection = useCallback((structureId: StructureId | null) => {
     if (!structureId) {
@@ -86,11 +87,35 @@ export function App() {
 
     const handle = mountAnatomyScene(element, {
       onHover: (structureId) => {
-        setHoveredId(structureId);
+        setCanvasHoveredId(structureId);
       },
       onSelect: (structureId) => {
         setSelectedId(structureId);
         rememberRegionForSelection(structureId);
+
+        const api = viewerHighlightApi(viewerRef.current);
+        const region = activeRegionRef.current;
+
+        if (structureId) {
+          const entry = muscleCatalogById.get(structureId);
+
+          if (entry) {
+            setActiveRegion(entry.panelRegion);
+            api.setCommittedRegion(entry.panelRegion);
+            api.setCommittedStructure(structureId);
+          }
+
+          return;
+        }
+
+        if (region) {
+          api.setCommittedStructure(null);
+          api.setCommittedRegion(region);
+          return;
+        }
+
+        api.setCommittedRegion(null);
+        api.setCommittedStructure(null);
       },
     });
 
@@ -102,38 +127,74 @@ export function App() {
     };
   }, [rememberRegionForSelection]);
 
-  const hoverFromPanel = (structureId: StructureId | null) => {
-    viewerRef.current?.setHoveredStructure(structureId);
-    setHoveredId(structureId);
-  };
+  const selectMuscle = useCallback(
+    (structureId: StructureId | null) => {
+      if (!structureId || structureId === selectedId) {
+        return;
+      }
 
-  const selectFromPanel = (structureId: StructureId | null) => {
-    viewerRef.current?.setSelectedStructure(structureId);
-    setSelectedId(structureId);
-    setFocusId(structureId);
-    rememberRegionForSelection(structureId);
-  };
+      highlight().setCommittedStructure(structureId);
+      viewerRef.current?.setSelectedStructure(structureId);
+      setSelectedId(structureId);
+      setFocusId(structureId);
+      rememberRegionForSelection(structureId);
+    },
+    [highlight, rememberRegionForSelection, selectedId],
+  );
 
-  const attributionReturnRef = compact && !muscleListOpen ? viewportAttributionRef : sidebarAttributionRef;
+  const enterRegion = useCallback(
+    (region: PanelRegion) => {
+      const api = highlight();
+      api.clearPreview();
+      api.setCommittedStructure(null);
+      viewerRef.current?.setSelectedStructure(null);
+      setSelectedId(null);
+      api.setCommittedRegion(region);
+    },
+    [highlight],
+  );
+
+  const navigateBack = useCallback(() => {
+    const api = highlight();
+
+    if (selectedId && activeRegion) {
+      api.setCommittedStructure(null);
+      viewerRef.current?.setSelectedStructure(null);
+      setSelectedId(null);
+      api.setCommittedRegion(activeRegion);
+      return;
+    }
+
+    if (activeRegion) {
+      api.setCommittedRegion(null);
+      api.clearPreview();
+      setActiveRegion(null);
+      setQuery('');
+    }
+  }, [activeRegion, highlight, selectedId]);
+
+  const handleNavigateBack = useCallback(() => {
+    navigateBack();
+  }, [navigateBack]);
 
   const musclePanel = (
     <MuscleBrowserPanel
       query={query}
       activeRegion={activeRegion}
-      hoveredId={hoveredId}
       selectedId={selectedId}
       focusId={focusId}
-      positionExpanded={positionExpanded}
       layout={compact ? 'sheet' : 'sidebar'}
       panelId="muscle-list-panel"
-      attributionButtonRef={sidebarAttributionRef}
+      backButtonRef={backButtonRef}
       onQueryChange={handleQueryChange}
       onActiveRegionChange={setActiveRegion}
-      onHover={hoverFromPanel}
-      onSelect={selectFromPanel}
+      onSelect={selectMuscle}
       onFocusChange={setFocusId}
-      onPositionExpandedChange={setPositionExpanded}
-      onOpenAttribution={() => setAttributionOpen(true)}
+      onPreviewRegion={(region) => highlight().setPreviewRegion(region)}
+      onPreviewMuscle={(id) => highlight().setPreviewStructure(id)}
+      onClearPreview={() => highlight().clearPreview()}
+      onEnterRegion={enterRegion}
+      onNavigateBack={handleNavigateBack}
     />
   );
 
@@ -153,12 +214,8 @@ export function App() {
           {!compact ? musclePanel : null}
           <main className="relative min-h-0 min-w-0 flex-1">
             <div ref={hostRef} className="absolute inset-0 [&_canvas]:block" />
-            <ViewportStructureLabel viewerRef={viewerRef} hoveredId={hoveredId} selectedId={selectedId} />
-            {compact && !muscleListOpen ? (
-              <ViewportAttributionButton
-                buttonRef={viewportAttributionRef}
-                onOpen={() => setAttributionOpen(true)}
-              />
+            {!compact ? (
+              <ViewportStructureLabel viewerRef={viewerRef} hoveredId={canvasHoveredId} />
             ) : null}
           </main>
         </div>
@@ -168,11 +225,6 @@ export function App() {
           {musclePanel}
         </MuscleListSheet>
       ) : null}
-      <ModelAttributionDialog
-        open={attributionOpen}
-        returnFocusRef={attributionReturnRef}
-        onClose={() => setAttributionOpen(false)}
-      />
     </div>
   );
 }

@@ -260,6 +260,21 @@ export function regionMuscleCount(region: PanelRegion): number {
   return regionCounts.get(region) ?? 0;
 }
 
+/** 肌肉宫格角标：名首字已是左右则不显示；覆盖表里有侧别则用覆盖。 */
+export function muscleGridCornerLabel(structureId: StructureId, displayName: string): string | null {
+  if (displayName.startsWith('左') || displayName.startsWith('右')) {
+    return null;
+  }
+
+  const override = DISPLAY_OVERRIDES[structureId];
+
+  if (override?.sideLabel === '左' || override?.sideLabel === '右') {
+    return override.sideLabel;
+  }
+
+  return null;
+}
+
 export function displayPrimaryLabel(entry: MuscleCatalogEntry): string {
   const override = DISPLAY_OVERRIDES[entry.structureId];
 

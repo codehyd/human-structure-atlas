@@ -8,7 +8,6 @@ import styles from './viewport-structure-label.module.css';
 interface ViewportStructureLabelProps {
   viewerRef: RefObject<AnatomyViewerHandle | null>;
   hoveredId: StructureId | null;
-  selectedId: StructureId | null;
 }
 
 interface LabelSnapshot {
@@ -37,7 +36,7 @@ function sameLabel(left: LabelSnapshot, right: LabelSnapshot): boolean {
   );
 }
 
-export function ViewportStructureLabel({ viewerRef, hoveredId, selectedId }: ViewportStructureLabelProps) {
+export function ViewportStructureLabel({ viewerRef, hoveredId }: ViewportStructureLabelProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const snapshotRef = useRef<LabelSnapshot>(emptySnapshot);
 
@@ -47,7 +46,7 @@ export function ViewportStructureLabel({ viewerRef, hoveredId, selectedId }: Vie
     const tick = () => {
       const element = rootRef.current;
       const viewer = viewerRef.current;
-      const activeId = hoveredId ?? selectedId;
+      const activeId = hoveredId;
       let next = emptySnapshot;
 
       if (viewer && activeId) {
@@ -87,7 +86,7 @@ export function ViewportStructureLabel({ viewerRef, hoveredId, selectedId }: Vie
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [hoveredId, selectedId, viewerRef]);
+  }, [hoveredId, viewerRef]);
 
   return <div ref={rootRef} className={styles.root} hidden aria-live="polite" />;
 }
