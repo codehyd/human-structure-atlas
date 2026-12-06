@@ -19,11 +19,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { boneStructureId, buildStructureCatalog, meshSourceName, parseMeshMapping } from '../../../anatomy';
 import type { StructureId, StructureRecord } from '../../../anatomy';
+import type { PanelRegion } from '../../../anatomy/terminology';
 import { createViewport, disposeObjectTree, loadGltf, pickClosestObject, type Viewport } from '../../../core/three';
 import type { ArmpitGap } from './armpit';
 import { frontAxisLabel } from './armpit';
 import { frameStandingPose } from './framing';
 import { HighlightController } from './highlight';
+import { structureIdsForRegion } from './region-highlight';
 import { createStudioLights, type StudioLights } from './lighting';
 import { createAnatomyMaterials, type AnatomyMaterials } from './materials';
 import {
@@ -77,6 +79,19 @@ export interface AnatomyViewerHandle {
    * 网格还没绑上时先记下，`bindMeshes` 结束后补一次。
    */
   setSelectedStructure: (structureId: StructureId | null) => void;
+  /** 部位卡片的临时预览。不改变已提交的选中。`null` 清除预览。 */
+  setPreviewRegion: (region: PanelRegion | null) => void;
+  /** 肌肉卡片的临时预览，只亮这一块。不改变已提交的选中。 */
+  setPreviewStructure: (structureId: StructureId | null) => void;
+  /** 清掉卡片预览，已提交的部位或单块高亮照旧。 */
+  clearPreview: () => void;
+  /** 进入部位后保持这一区的肌肉高亮。`null` 熄灭区域高亮。 */
+  setCommittedRegion: (region: PanelRegion | null) => void;
+  /**
+   * 选中单块。有值时区域高亮让开，只留这一块的选中描边。
+   * `null` 取消单块；若已提交部位，区域高亮回来。
+   */
+  setCommittedStructure: (structureId: StructureId | null) => void;
   /**
    * 结构包围盒中心在画布上的位置，供名称标注摆放。
    *
@@ -110,6 +125,11 @@ export function mountAnatomyScene(container: HTMLElement, options: AnatomyViewer
       resetCamera: () => undefined,
       setHoveredStructure: () => undefined,
       setSelectedStructure: () => undefined,
+      setPreviewRegion: () => undefined,
+      setPreviewStructure: () => undefined,
+      clearPreview: () => undefined,
+      setCommittedRegion: () => undefined,
+      setCommittedStructure: () => undefined,
       getStructureScreenPoint: () => null,
       dispose: () => undefined,
     };
@@ -141,9 +161,14 @@ class AnatomyScene implements AnatomyViewerHandle {
   private generation = 0;
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
+  private previewRegion: PanelRegion | null = null;
+  private previewStructureId: string | null = null;
+  private committedRegion: PanelRegion | null = null;
   private meshesBound = false;
   private pendingHover: string | null | undefined;
   private pendingSelection: string | null | undefined;
+  private pendingPreview = false;
+  private pendingRegion = false;
   private frontSign: 1 | -1 = -1;
   private frameBounds: {
     minX: number;
@@ -206,6 +231,33 @@ class AnatomyScene implements AnatomyViewerHandle {
     if (request.kind === 'apply') {
       this.applySelection(request.structureId);
     }
+  }
+
+  setPreviewRegion(region: PanelRegion | null): void {
+    this.previewRegion = region;
+    this.previewStructureId = null;
+    this.syncPreview();
+  }
+
+  setPreviewStructure(structureId: StructureId | null): void {
+    this.previewStructureId = structureId;
+    this.previewRegion = null;
+    this.syncPreview();
+  }
+
+  clearPreview(): void {
+    this.previewRegion = null;
+    this.previewStructureId = null;
+    this.syncPreview();
+  }
+
+  setCommittedRegion(region: PanelRegion | null): void {
+    this.committedRegion = region;
+    this.syncRegion();
+  }
+
+  setCommittedStructure(structureId: StructureId | null): void {
+    this.setSelectedStructure(structureId);
   }
 
   getStructureScreenPoint(structureId: StructureId): StructureScreenPoint | null {
@@ -435,6 +487,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     canvas.addEventListener('pointermove', this.onPointerMove, canvasPointerListener);
     canvas.addEventListener('pointerup', this.onPointerUp, canvasPointerListener);
     canvas.addEventListener('pointercancel', this.onPointerCancel, canvasPointerListener);
+    canvas.addEventListener('pointerleave', this.onPointerLeave);
     canvas.addEventListener('contextmenu', this.onContextMenu);
     window.addEventListener('keydown', this.onKeyDown);
     this.resizeObserver = new ResizeObserver(() => {
@@ -455,6 +508,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     canvas.removeEventListener('pointermove', this.onPointerMove, canvasPointerListener);
     canvas.removeEventListener('pointerup', this.onPointerUp, canvasPointerListener);
     canvas.removeEventListener('pointercancel', this.onPointerCancel, canvasPointerListener);
+    canvas.removeEventListener('pointerleave', this.onPointerLeave);
     canvas.removeEventListener('contextmenu', this.onContextMenu);
     window.removeEventListener('keydown', this.onKeyDown);
   }
@@ -477,6 +531,10 @@ class AnatomyScene implements AnatomyViewerHandle {
       position: this.camera.position.clone(),
       target: this.controls.target.clone(),
     };
+  };
+
+  private readonly onPointerLeave = (): void => {
+    this.applyHover(null);
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
@@ -664,6 +722,69 @@ class AnatomyScene implements AnatomyViewerHandle {
       this.pendingSelection = undefined;
       this.applySelection(structureId);
     }
+
+    if (this.pendingPreview) {
+      this.pendingPreview = false;
+      this.syncPreview();
+    }
+
+    if (this.pendingRegion) {
+      this.pendingRegion = false;
+      this.syncRegion();
+    }
+  }
+
+  private syncPreview(): void {
+    if (!this.meshesBound) {
+      this.pendingPreview = true;
+      return;
+    }
+
+    this.highlight.setPreviewMeshes(this.previewMeshes());
+  }
+
+  private syncRegion(): void {
+    if (!this.meshesBound) {
+      this.pendingRegion = true;
+      return;
+    }
+
+    this.highlight.setRegionMeshes(this.regionMeshes());
+  }
+
+  private previewMeshes(): Mesh[] {
+    if (this.previewStructureId) {
+      const mesh = this.meshById.get(this.previewStructureId);
+      return mesh ? [mesh] : [];
+    }
+
+    if (this.previewRegion) {
+      return this.meshesInRegion(this.previewRegion);
+    }
+
+    return [];
+  }
+
+  private regionMeshes(): Mesh[] {
+    if (!this.committedRegion) {
+      return [];
+    }
+
+    return this.meshesInRegion(this.committedRegion);
+  }
+
+  private meshesInRegion(region: PanelRegion): Mesh[] {
+    const meshes: Mesh[] = [];
+
+    for (const structureId of structureIdsForRegion(region)) {
+      const mesh = this.meshById.get(structureId);
+
+      if (mesh) {
+        meshes.push(mesh);
+      }
+    }
+
+    return meshes;
   }
 
   private applyHover(structureId: string | null): void {

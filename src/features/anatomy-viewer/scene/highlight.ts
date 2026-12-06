@@ -13,6 +13,8 @@ const SHELL_SCALE = 1.02;
  */
 export class HighlightController {
   private readonly baseMaterials = new Map<Mesh, MeshStandardMaterial>();
+  private readonly previewMeshes = new Set<Mesh>();
+  private readonly regionMeshes = new Set<Mesh>();
   private hovered: Mesh | null = null;
   private selected: Mesh | null = null;
   private shell: Mesh | null = null;
@@ -41,9 +43,39 @@ export class HighlightController {
     this.apply();
   }
 
+  /**
+   * 卡片预览。非空时只亮这几片，区域色和选中描边先让开，不改已提交的选中。
+   */
+  setPreviewMeshes(meshes: readonly Mesh[]): void {
+    this.previewMeshes.clear();
+
+    for (const mesh of meshes) {
+      if (this.baseMaterials.has(mesh)) {
+        this.previewMeshes.add(mesh);
+      }
+    }
+
+    this.apply();
+  }
+
+  /** 已进入部位、尚未选中单块时，这些肌肉保持高亮。 */
+  setRegionMeshes(meshes: readonly Mesh[]): void {
+    this.regionMeshes.clear();
+
+    for (const mesh of meshes) {
+      if (this.baseMaterials.has(mesh)) {
+        this.regionMeshes.add(mesh);
+      }
+    }
+
+    this.apply();
+  }
+
   dispose(): void {
     this.clearShell();
     this.baseMaterials.clear();
+    this.previewMeshes.clear();
+    this.regionMeshes.clear();
     this.hovered = null;
     this.selected = null;
   }
@@ -57,8 +89,19 @@ export class HighlightController {
   }
 
   private apply(): void {
+    const previewing = this.previewMeshes.size > 0;
+    const showRegion = !previewing && this.selected === null;
+
     for (const [mesh, material] of this.baseMaterials) {
-      mesh.material = mesh === this.hovered ? this.materials.hover : material;
+      const inPreview = previewing && this.previewMeshes.has(mesh);
+      const inCanvasHover = !previewing && mesh === this.hovered;
+      const inRegion = showRegion && this.regionMeshes.has(mesh);
+      mesh.material = inPreview || inCanvasHover || inRegion ? this.materials.hover : material;
+    }
+
+    if (previewing) {
+      this.clearShell();
+      return;
     }
 
     this.updateShell();
