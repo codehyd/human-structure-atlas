@@ -1,7 +1,7 @@
 # 人体解剖图谱当前状态
 
-- **核对日期** 2026-12-05（北京时间）
-- **当前阶段** **CODE-25** 按身体部位浏览肌肉：**已交产品审核**（**in_review**）。草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout` @ `398458c`，head `agent/frontend/code-25-body-part-browse`（分支尖端 `253b7b3` 仅为 `STATUS.md` 文档）。**已验收产品代码** `290437632931acec449d3d6b1d78258d2aa51f29`（`2904376`）；审查与 QA 针对该提交。**此前 Draft 未创建的阻塞已解除**。合并与 GitHub Pages 仍待产品负责人拍板。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 与公开站决策不变。
+- **核对日期** 2026-12-06（北京时间）
+- **当前阶段** **CODE-25** 按身体部位浏览肌肉：**产品审核中**（**in_review**）。审核入口：草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout` @ `398458c`，head `agent/frontend/code-25-body-part-browse`。**12 月 6 日轮产品代码** `ceb91b52d785431a69520e7eb9ba67fc79fd1460`（`ceb91b5`，宫格/高亮/缩略图方案）；代码审查与 QA 针对该提交（见下表）。合并与 GitHub Pages 仍待产品负责人拍板。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 与公开站决策不变。
 - **当前负责人** 产品负责人（审阅 PR #3、合并与 Pages）。交付负责人在 CODE-25 issue 已记录审核入口。
 - **Multica 任务** **CODE-25**（`01a244f1-df8c-71ba-ad0d-ae365361c25b`，issue 状态 **in_review**）；**CODE-24**（`01a235eb-fdc6-7133-be5f-0bc8099d82cd`）；**CODE-16** / **CODE-15** 见下表。
 - **记录维护** 项目文档与交接维护；阶段转换由交付负责人复核
@@ -11,24 +11,26 @@
 | 项目 | 状态 | 接手依据 |
 | --- | --- | --- |
 | 开发分支 | 已推送 | `agent/frontend/code-25-body-part-browse`，自 CODE-24 `agent/frontend/code-24-mobile-layout` @ `398458c` |
-| 已验收产品代码 | **`2904376`**（完整 `290437632931acec449d3d6b1d78258d2aa51f29`） | 审查与 QA 针对该提交；分支尖端 `253b7b3` 仅文档，父提交为 `2904376` |
-| 草稿 PR | **开放，待合并决策** | [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout`；**阻塞已解除** |
-| 代码审查 | **通过** | issue 线程记录；末轮含搜索清空焦点行为 |
-| 浏览器 QA | **通过** | issue 附件与 QA 报告（窄屏/桌面、搜索、部位导航、署名入口等） |
-| 单元测试 / 构建 | **已通过**（实现阶段） | `npm ci`、`npm test`、`npm run build` 与 Pages 子路径验证见 issue |
+| 产品代码（12/6 轮） | **`ceb91b5`**（完整 `ceb91b52d785431a69520e7eb9ba67fc79fd1460`） | 宫格、返回栏、3D 联动高亮、静态部位缩略图；父提交前端 `5620fef` |
+| 草稿 PR | **开放，待合并决策** | [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout` |
+| 代码审查 | **通过**（12/6 轮） | issue 线程：`ceb91b5` 高亮 API、静态缩略图与面板边界 |
+| 浏览器 QA | **通过**（12/6 轮） | macOS Chromium：宫格导航、胸区域/单块高亮补拍；无实机 iOS |
+| 单元测试 / 构建 | **已通过** | `ceb91b5`：`npm test` **48/48**；`npm run build` 通过 |
+| 上一轮产品代码 | `2904376` | 12/5 首轮部位浏览；已被 12/6 轮取代为审核尖端 |
 | GitHub Pages | **未发布** | 公网仍为 CODE-15 |
 
 ### 待核验（解剖内容，勿写成定论）
 
-- 胸肋部与腹部分界
-- 棘肌分区
-- 甲杓肌是否含声带肌
+- 胸大肌胸肋部与腹部分界
+- 棘肌属于头、颈还是胸
+- 甲杓肌分片是否含声带肌
+- 腰外侧、腰内侧横突间肌名录仍为目视前值（界面已按目视覆盖）
 
 ### CODE-25 验收尖端
 
 ```bash
 git fetch origin agent/frontend/code-25-body-part-browse
-git checkout agent/frontend/code-25-body-part-browse   # 产品代码 2904376；分支尖端可含 STATUS 文档提交
+git checkout agent/frontend/code-25-body-part-browse   # 产品代码 ceb91b5；尖端可含 STATUS 文档提交
 npm ci
 npm test
 npm run build
