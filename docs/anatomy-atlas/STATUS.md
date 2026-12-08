@@ -1,8 +1,8 @@
 # 人体解剖图谱当前状态
 
-- **核对日期** 2026-12-06（北京时间）
-- **当前阶段** **CODE-25** 按身体部位浏览肌肉：**产品审核中**（**in_review**）。审核入口：草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout` @ `398458c`，head `agent/frontend/code-25-body-part-browse`。**12 月 6 日轮产品代码** `ceb91b52d785431a69520e7eb9ba67fc79fd1460`（`ceb91b5`，宫格/高亮/缩略图方案）；代码审查与 QA 针对该提交（见下表）。合并与 GitHub Pages 仍待产品负责人拍板。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 与公开站决策不变。
-- **当前负责人** 产品负责人（审阅 PR #3、合并与 Pages）。交付负责人在 CODE-25 issue 已记录审核入口。
+- **核对日期** 2026-12-08（北京时间）
+- **当前阶段** **CODE-25** 按身体部位浏览肌肉：**产品审核中**（**in_review**）。审核入口：草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout` @ `398458c`，head `agent/frontend/code-25-body-part-browse`。**12 月 6 日轮已审产品代码** `ceb91b52d785431a69520e7eb9ba67fc79fd1460`（`ceb91b5`）；审查与 QA 针对该提交。**12 月 8 日** 该轮最新版已发布 [GitHub Pages](https://codehyd.github.io/human-structure-atlas/)（发布构建 `9f267e1`，`gh-pages` `0d98eb9`，详见下表）。PR #3 仍在草稿审核流程；合并决策仍待产品负责人。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 决策不变。
+- **当前负责人** 产品负责人（审阅 PR #3、合并决策）。Pages 已按用户要求发布；交付负责人在 CODE-25 issue 已记录发布与审核入口。
 - **Multica 任务** **CODE-25**（`01a244f1-df8c-71ba-ad0d-ae365361c25b`，issue 状态 **in_review**）；**CODE-24**（`01a235eb-fdc6-7133-be5f-0bc8099d82cd`）；**CODE-16** / **CODE-15** 见下表。
 - **记录维护** 项目文档与交接维护；阶段转换由交付负责人复核
 
@@ -49,7 +49,7 @@ npm run preview   # 子路径与 glb 200 见 issue
 | 浏览器 QA | **布局/焦点通过；手势与实机待办** | Chromium：`qa-report.json` + `465c2ed` 复测 `qa-retest-report.json` 与截图（列表滚动、全宽、Escape、Tab、844×390）；旋转/捏合/误选 **未** 高保真覆盖 |
 | 代码审查 | **布局 + 起步修复通过** | `465c2ed` 五项收口；`76b36d8` 手势改动只动 `pointer-gesture*` |
 | 阶段汇报 | **已发** | 布局与手势阶段均由负责人在 CODE-24 issue 向产品汇报 |
-| GitHub Pages | **未发布** | 公网仍为 CODE-15 |
+| GitHub Pages | **公网为 CODE-25** | 见 CODE-25 表；本分支内容经 CODE-25 发布链路上线 |
 | 与 CODE-25 | **作 PR base** | CODE-25 草稿 PR 以本分支为 base（非替代 PR #2 的合并决策） |
 
 ### CODE-24 提交链（摘要）
@@ -77,7 +77,7 @@ npm run preview   # 子路径与 glb 200 见 issue
 | 代码架构和注释规范 | 已落地 | [.cursor/rules](../../.cursor/rules/) |
 | 项目仓库 | 已选定 | [human-structure-atlas](https://github.com/codehyd/human-structure-atlas) |
 | **CODE-16 PR** | 开放，待合并决策 | [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1)，尖端 `c5bb385` |
-| **CODE-16 / CODE-24 / CODE-25 Pages** | **仍为 CODE-15** | [公开页面](https://codehyd.github.io/human-structure-atlas/) |
+| **公网 Pages** | **CODE-25（12/6 轮）** | [公开页面](https://codehyd.github.io/human-structure-atlas/) · 部署提交 `0d98eb9` · 源构建 `9f267e1`（产品 `ceb91b5`） |
 
 ## 已知缺口（产品范围）
 
@@ -110,9 +110,9 @@ npm ci && npm run dev && npm test && npm run build
 
 ## 下一件工作
 
-1. **产品负责人（2303885822）**：审阅草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) 与 issue 证据；决定合并与 GitHub Pages。
-2. **产品负责人**：CODE-24 PR #2、CODE-16 PR #1 与 CODE-15 合并决策（可与 CODE-25 分开）。
-3. 合并或发布后更新本文件尖端与 Pages 状态。
+1. **产品负责人（2303885822）**：审阅草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) 与 issue 证据；决定合并。
+2. **产品负责人**：CODE-24 PR #2、CODE-16 PR #1 合并决策（可与 CODE-25 分开）。
+3. 合并后更新本文件分支尖端；后续 Pages 发布变更时同步部署提交与源构建 SHA。
 
 ## 更新格式
 
