@@ -56,7 +56,7 @@
 .search input {
   width: 100%;
   box-sizing: border-box;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--color-atlas-control);
   border-radius: 10px;
@@ -67,7 +67,6 @@
 }
 
 .panelSheet .search input {
-  min-height: 44px;
   font-size: 16px;
 }
 
@@ -84,7 +83,7 @@
 }
 
 .categoryTab {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--color-atlas-border);
   border-radius: 999px;
@@ -96,7 +95,6 @@
 }
 
 .panelSheet .categoryTab {
-  min-height: 44px;
   font-size: 14px;
 }
 
@@ -109,6 +107,36 @@
 .categoryTabActive {
   border-color: var(--color-atlas-accent);
   background: var(--color-atlas-row-selected);
+}
+
+.backBar {
+  flex-shrink: 0;
+  padding: 8px 8px 0;
+}
+
+.backButton {
+  display: inline-flex;
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 10px;
+  background: var(--color-atlas-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.backButton:hover,
+.backButton:focus-visible {
+  border-color: var(--color-atlas-accent);
+  background: var(--color-atlas-row-hover);
+  outline: 2px solid var(--color-atlas-accent);
+  outline-offset: 2px;
 }
 
 .scroll {
@@ -211,7 +239,7 @@
 }
 
 .crossLink {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 8px;
   border: 0;
   border-radius: 8px;
@@ -268,6 +296,11 @@
   background: var(--color-atlas-row-hover);
 }
 
+.muscleCard:focus-visible {
+  outline: 2px solid var(--color-atlas-accent);
+  outline-offset: 2px;
+}
+
 .muscleCardSelected {
   border-left-color: var(--color-atlas-accent);
   background: var(--color-atlas-row-selected);
@@ -301,18 +334,6 @@
   padding: 16px 8px;
   color: var(--color-atlas-muted);
   font-size: 14px;
-}
-
-.srOnlyBack {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 @media (max-width: 960px) {

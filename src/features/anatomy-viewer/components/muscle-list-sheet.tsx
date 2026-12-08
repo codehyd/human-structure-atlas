@@ -16,14 +16,26 @@ function focusableElements(root: HTMLElement): HTMLElement[] {
 interface MuscleListSheetProps {
   open: boolean;
   onClose: () => void;
+  onNavigateBack?: () => void;
+  allowEscapeClose?: boolean;
   children: ReactNode;
 }
 
-export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProps) {
+export function MuscleListSheet({
+  open,
+  onClose,
+  onNavigateBack,
+  allowEscapeClose = true,
+  children,
+}: MuscleListSheetProps) {
   const sheetRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
+  const onNavigateBackRef = useRef(onNavigateBack);
+  const allowEscapeCloseRef = useRef(allowEscapeClose);
 
   onCloseRef.current = onClose;
+  onNavigateBackRef.current = onNavigateBack;
+  allowEscapeCloseRef.current = allowEscapeClose;
 
   useEffect(() => {
     if (!open) {
@@ -42,6 +54,12 @@ export function MuscleListSheet({ open, onClose, children }: MuscleListSheetProp
 
         event.preventDefault();
         event.stopImmediatePropagation();
+
+        if (!allowEscapeCloseRef.current && onNavigateBackRef.current) {
+          onNavigateBackRef.current();
+          return;
+        }
+
         onCloseRef.current();
         return;
       }

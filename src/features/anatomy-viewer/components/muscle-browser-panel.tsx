@@ -44,6 +44,7 @@ export interface MuscleBrowserPanelProps {
   onClearPreview: () => void;
   onEnterRegion: (region: PanelRegion) => void;
   onNavigateBack: () => void;
+  onRepeatActiveRegion: () => void;
 }
 
 function isSearching(query: string): boolean {
@@ -81,6 +82,7 @@ export function MuscleBrowserPanel({
   onClearPreview,
   onEnterRegion,
   onNavigateBack,
+  onRepeatActiveRegion,
   layout = 'sidebar',
   panelId,
   backButtonRef,
@@ -115,7 +117,11 @@ export function MuscleBrowserPanel({
   }, [activeRegion, regionItems, searchRows, searching]);
 
   const handleSelectRegion = (region: PanelRegion) => {
-    if (region === activeRegion && !searching) {
+    if (region === activeRegion) {
+      if (searching || selectedId) {
+        onRepeatActiveRegion();
+      }
+
       return;
     }
 
@@ -223,6 +229,12 @@ export function MuscleBrowserPanel({
         onBlur={() => onClearPreview()}
         onClick={() => onSelect(entry.structureId)}
         onKeyDown={(event) => {
+          if (event.key === 'Escape' && (searching || selectedId)) {
+            onNavigateBack();
+            event.preventDefault();
+            return;
+          }
+
           if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
             moveFocusAmongMuscles(1, entry.structureId);
             event.preventDefault();
@@ -362,6 +374,13 @@ export function MuscleBrowserPanel({
     );
   };
 
+  const showBackBar = searching || Boolean(selectedId);
+  const backLabel = searching
+    ? '清除搜索'
+    : activeRegion
+      ? `返回${activeRegion}`
+      : '返回';
+
   const browseBody = (() => {
     if (searching) {
       if (searchRows.length === 0) {
@@ -459,23 +478,28 @@ export function MuscleBrowserPanel({
           />
         </div>
         <div className={styles.categoryRows}>
-          <div className={styles.categoryRow} role="tablist" aria-label="身体大类">
+          <div className={styles.categoryRow} role="group" aria-label="身体大类">
             {PRIMARY_BROWSE_ENTRIES.map((entry) => renderCategoryButton(entry))}
           </div>
-          <div className={styles.categoryRow} role="tablist" aria-label="肩髋与未分组">
+          <div className={styles.categoryRow} role="group" aria-label="肩髋与未分组">
             {SECONDARY_BROWSE_ENTRIES.map((entry) => renderCategoryButton(entry))}
           </div>
         </div>
       </div>
       <div className={clsx(styles.island, styles.browseIsland)}>
-        <button
-          type="button"
-          ref={backButtonRef}
-          className={styles.srOnlyBack}
-          tabIndex={-1}
-          aria-hidden
-          onClick={onNavigateBack}
-        />
+        {showBackBar ? (
+          <div className={styles.backBar}>
+            <button
+              type="button"
+              ref={backButtonRef}
+              className={styles.backButton}
+              onClick={onNavigateBack}
+              onFocus={() => onClearPreview()}
+            >
+              {backLabel}
+            </button>
+          </div>
+        ) : null}
         <div className={styles.scroll}>{browseBody}</div>
       </div>
     </aside>

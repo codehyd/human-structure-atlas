@@ -186,6 +186,27 @@ export function App() {
     [highlight, rememberRegionForSelection, selectedId],
   );
 
+  const repeatActiveRegion = useCallback(() => {
+    const api = highlight();
+
+    if (query.trim()) {
+      setQuery('');
+
+      if (rememberedRegion) {
+        setActiveRegion(rememberedRegion);
+        setBrowseEntry(browseEntryForPanelRegion(rememberedRegion));
+      }
+    }
+
+    if (selectedId && activeRegion) {
+      api.setCommittedStructure(null);
+      viewerRef.current?.setSelectedStructure(null);
+      setSelectedId(null);
+      setFocusId(null);
+      api.setCommittedRegion(activeRegion);
+    }
+  }, [activeRegion, highlight, query, rememberedRegion, selectedId]);
+
   const navigateBack = useCallback(() => {
     const api = highlight();
 
@@ -229,6 +250,7 @@ export function App() {
       onClearPreview={() => highlight().clearPreview()}
       onEnterRegion={enterRegion}
       onNavigateBack={navigateBack}
+      onRepeatActiveRegion={repeatActiveRegion}
     />
   );
 
@@ -270,7 +292,12 @@ export function App() {
         </div>
       </div>
       {compact ? (
-        <MuscleListSheet open={muscleListOpen} onClose={closeMuscleList}>
+        <MuscleListSheet
+          open={muscleListOpen}
+          onClose={closeMuscleList}
+          onNavigateBack={navigateBack}
+          allowEscapeClose={!query.trim() && !selectedId}
+        >
           {musclePanel}
         </MuscleListSheet>
       ) : null}
