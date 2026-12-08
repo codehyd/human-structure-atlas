@@ -1,10 +1,14 @@
 .panel {
   display: flex;
   flex-direction: column;
-  width: min(320px, 30vw);
-  min-width: 280px;
-  border-right: 1px solid var(--color-atlas-border);
-  background: var(--color-atlas-panel);
+  min-height: 0;
+}
+
+.panelIslandStack {
+  flex: 1;
+  gap: 12px;
+  width: min(440px, 34vw);
+  min-width: 300px;
 }
 
 .panelSheet {
@@ -14,35 +18,48 @@
   flex: 1;
   min-height: 0;
   flex-direction: column;
+  gap: 8px;
   overflow: hidden;
-  border-right: 0;
-  background: transparent;
 }
 
-@media (max-width: 960px) {
-  .panel {
-    width: 280px;
-    min-width: 280px;
-  }
+.island {
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 14px;
+  background: var(--color-atlas-panel);
 }
 
-.panel.panelSheet {
-  width: 100%;
-  min-width: 0;
+.searchIsland {
+  flex-shrink: 0;
+  padding: 10px;
+}
+
+.browseIsland {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panelSheet .island {
+  border-radius: 12px;
+}
+
+.panelSheet .searchIsland {
+  flex-shrink: 0;
 }
 
 .search {
-  flex-shrink: 0;
-  padding: 8px 8px 4px;
+  margin-bottom: 8px;
 }
 
 .search input {
   width: 100%;
   box-sizing: border-box;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
   border: 1px solid var(--color-atlas-control);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--color-atlas-input);
   color: inherit;
   font: inherit;
@@ -54,47 +71,44 @@
   font-size: 16px;
 }
 
-.backBar {
-  flex-shrink: 0;
+.categoryRows {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px 8px;
-  border-bottom: 1px solid var(--color-atlas-border);
+  flex-direction: column;
+  gap: 6px;
 }
 
-.backButton {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
+.categoryRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.categoryTab {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 999px;
+  background: var(--color-atlas-surface);
   color: inherit;
   font: inherit;
+  font-size: 13px;
   cursor: pointer;
 }
 
-.backButton:hover,
-.backButton:focus-visible {
+.panelSheet .categoryTab {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.categoryTab:hover,
+.categoryTab:focus-visible {
+  border-color: var(--color-atlas-accent);
   background: var(--color-atlas-row-hover);
 }
 
-.backTitle {
-  min-width: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.backCount {
-  margin-left: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-atlas-muted);
+.categoryTabActive {
+  border-color: var(--color-atlas-accent);
+  background: var(--color-atlas-row-selected);
 }
 
 .scroll {
@@ -104,27 +118,27 @@
   padding: 8px;
 }
 
-.regionGrid {
+.browseColumns {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: minmax(108px, 38%) minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+
+.regionColumn {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
   gap: 8px;
 }
 
-.muscleGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 8px;
+.regionList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.groupHeader {
-  grid-column: 1 / -1;
-  padding: 8px 4px 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-atlas-group-title);
-}
-
-.regionCard {
+.regionItem {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -139,55 +153,103 @@
   overflow: hidden;
 }
 
-.regionCard:hover,
-.regionCardFocused {
+.regionItem:hover,
+.regionItem:focus-visible {
   border-color: var(--color-atlas-accent);
   background: var(--color-atlas-row-hover);
 }
 
-.regionThumb {
+.regionItemSelected {
+  border-color: var(--color-atlas-accent);
+  background: var(--color-atlas-row-selected);
+}
+
+.regionItemThumb {
   aspect-ratio: 4 / 3;
   width: 100%;
   object-fit: cover;
   background: var(--color-atlas-control);
 }
 
-.regionThumbPlaceholder {
+.regionItemThumbPlaceholder {
   aspect-ratio: 4 / 3;
   width: 100%;
   background: linear-gradient(145deg, var(--color-atlas-control), var(--color-atlas-panel));
 }
 
-.regionMeta {
+.regionItemText {
   padding: 6px 8px 8px;
 }
 
-.regionName {
-  font-size: 16px;
-  line-height: 1.3;
+.regionItemName {
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
 }
 
-.regionCount {
-  font-size: 12px;
+.regionItemCount {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
   color: var(--color-atlas-muted);
 }
 
-.regionCardUngrouped {
-  grid-column: 1 / -1;
-  padding: 12px;
-  min-height: 44px;
-}
-
-.regionSub {
+.regionItemSub {
   display: block;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.35;
   color: var(--color-atlas-muted);
+}
+
+.crossLinkGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--color-atlas-border);
+}
+
+.crossLink {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-atlas-accent);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.crossLink:hover,
+.crossLink:focus-visible {
+  background: var(--color-atlas-row-hover);
+}
+
+.muscleColumn {
+  min-width: 0;
+}
+
+.muscleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 8px;
+}
+
+.groupHeader {
+  grid-column: 1 / -1;
+  padding: 8px 4px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-atlas-group-title);
 }
 
 .muscleCard {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: stretch;
   min-height: 44px;
   padding: 8px;
@@ -212,17 +274,17 @@
 }
 
 .muscleLabel {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   overflow: hidden;
 }
 
 .muscleRegionSub {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--color-atlas-muted);
 }
 
@@ -239,4 +301,23 @@
   padding: 16px 8px;
   color: var(--color-atlas-muted);
   font-size: 14px;
+}
+
+.srOnlyBack {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 960px) {
+  .panelIslandStack {
+    width: 300px;
+    min-width: 280px;
+  }
 }

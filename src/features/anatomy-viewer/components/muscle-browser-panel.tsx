@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { StructureId } from '../../../anatomy';
 import {
   buildRegionMuscleListItems,
@@ -11,15 +11,23 @@ import {
 import {
   type MuscleCatalogEntry,
   muscleCatalogEntries,
-  PANEL_REGION_ORDER,
   type PanelRegion,
 } from '../../../anatomy/terminology';
+import {
+  BROWSE_ENTRY_REGIONS,
+  type BrowseEntryId,
+  crossLinksForBrowseEntry,
+  PRIMARY_BROWSE_ENTRIES,
+  SECONDARY_BROWSE_ENTRIES,
+  searchResultRegionLine,
+} from '../browse-taxonomy';
 import { regionThumbnailSrc } from '../region-thumbnails';
 import { MUSCLE_SEARCH_INPUT_ID } from './muscle-list-sheet';
 import styles from './muscle-browser-panel.module.css';
 
 export interface MuscleBrowserPanelProps {
   query: string;
+  browseEntry: BrowseEntryId;
   activeRegion: PanelRegion | null;
   selectedId: StructureId | null;
   focusId: StructureId | null;
@@ -27,6 +35,7 @@ export interface MuscleBrowserPanelProps {
   panelId?: string;
   backButtonRef?: RefObject<HTMLButtonElement | null>;
   onQueryChange: (value: string) => void;
+  onBrowseEntryChange: (entry: BrowseEntryId) => void;
   onActiveRegionChange: (region: PanelRegion | null) => void;
   onSelect: (structureId: StructureId | null) => void;
   onFocusChange: (structureId: StructureId | null) => void;
@@ -36,8 +45,6 @@ export interface MuscleBrowserPanelProps {
   onEnterRegion: (region: PanelRegion) => void;
   onNavigateBack: () => void;
 }
-
-const NAVIGABLE_REGIONS = PANEL_REGION_ORDER.filter((region) => regionMuscleCount(region) > 0);
 
 function isSearching(query: string): boolean {
   return query.trim().length > 0;
@@ -60,10 +67,12 @@ function searchResults(query: string): MuscleCatalogEntry[] {
 
 export function MuscleBrowserPanel({
   query,
+  browseEntry,
   activeRegion,
   selectedId,
   focusId,
   onQueryChange,
+  onBrowseEntryChange,
   onActiveRegionChange,
   onSelect,
   onFocusChange,
@@ -77,12 +86,15 @@ export function MuscleBrowserPanel({
   backButtonRef,
 }: MuscleBrowserPanelProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const regionCardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const regionItemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const muscleCardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const [regionEnterTick, setRegionEnterTick] = useState(0);
+  const categoryRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const searching = isSearching(query);
   const searchRows = useMemo(() => searchResults(query), [query]);
+  const browseRegions = BROWSE_ENTRY_REGIONS[browseEntry];
+  const crossLinks = crossLinksForBrowseEntry(browseEntry);
+
   const regionItems = useMemo(
     () => (activeRegion ? buildRegionMuscleListItems(muscleCatalogEntries, activeRegion) : []),
     [activeRegion],
@@ -102,29 +114,26 @@ export function MuscleBrowserPanel({
     return [];
   }, [activeRegion, regionItems, searchRows, searching]);
 
-  const handleEnterRegion = (region: PanelRegion) => {
+  const handleSelectRegion = (region: PanelRegion) => {
+    if (region === activeRegion && !searching) {
+      return;
+    }
+
     onQueryChange('');
     onActiveRegionChange(region);
     onSelect(null);
     onFocusChange(null);
     onClearPreview();
     onEnterRegion(region);
-    setRegionEnterTick((tick) => tick + 1);
   };
 
-  useEffect(() => {
-    if (regionEnterTick === 0) {
-      return undefined;
+  const handleSelectBrowseEntry = (entry: BrowseEntryId) => {
+    if (entry === browseEntry && !searching) {
+      return;
     }
 
-    const frame = requestAnimationFrame(() => {
-      backButtonRef?.current?.focus();
-    });
-
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [backButtonRef, regionEnterTick]);
+    onBrowseEntryChange(entry);
+  };
 
   useEffect(() => {
     if (!selectedId || searching) {
@@ -134,14 +143,26 @@ export function MuscleBrowserPanel({
     muscleCardRefs.current.get(selectedId)?.scrollIntoView({ block: 'nearest' });
   }, [searching, selectedId]);
 
-  const moveFocusAmongRegions = (direction: 1 | -1, fromRegion?: PanelRegion) => {
-    const index = fromRegion ? NAVIGABLE_REGIONS.indexOf(fromRegion) : -1;
+  const moveFocusAmongCategories = (direction: 1 | -1, fromEntry?: BrowseEntryId) => {
+    const order = [...PRIMARY_BROWSE_ENTRIES, ...SECONDARY_BROWSE_ENTRIES];
+    const index = fromEntry ? order.indexOf(fromEntry) : -1;
     const base = index >= 0 ? index : 0;
-    const next = Math.min(NAVIGABLE_REGIONS.length - 1, Math.max(0, base + direction));
-    const target = NAVIGABLE_REGIONS[next];
+    const next = Math.min(order.length - 1, Math.max(0, base + direction));
+    const target = order[next];
 
     if (target) {
-      regionCardRefs.current.get(target)?.focus();
+      categoryRefs.current.get(target)?.focus();
+    }
+  };
+
+  const moveFocusAmongRegions = (direction: 1 | -1, fromRegion?: PanelRegion) => {
+    const index = fromRegion ? browseRegions.indexOf(fromRegion) : -1;
+    const base = index >= 0 ? index : 0;
+    const next = Math.min(browseRegions.length - 1, Math.max(0, base + direction));
+    const target = browseRegions[next];
+
+    if (target) {
+      regionItemRefs.current.get(target)?.focus();
     }
   };
 
@@ -166,9 +187,6 @@ export function MuscleBrowserPanel({
       muscleCardRefs.current.get(targetId)?.focus();
     }
   };
-
-  const backAriaLabel =
-    selectedId && activeRegion ? `返回${activeRegion}` : '返回全部部位';
 
   const renderMuscleCard = (entry: MuscleCatalogEntry, showRegionLine: boolean) => {
     const label = displayPrimaryLabel(entry);
@@ -204,115 +222,199 @@ export function MuscleBrowserPanel({
         }}
         onBlur={() => onClearPreview()}
         onClick={() => onSelect(entry.structureId)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+            moveFocusAmongMuscles(1, entry.structureId);
+            event.preventDefault();
+          }
+
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+            moveFocusAmongMuscles(-1, entry.structureId);
+            event.preventDefault();
+          }
+        }}
       >
         {corner ? <span className={styles.cornerSide}>{corner}</span> : null}
         <span className={styles.muscleLabel}>{label}</span>
-        {showRegionLine ? <span className={styles.muscleRegionSub}>{entry.panelRegion}</span> : null}
+        {showRegionLine ? (
+          <span className={styles.muscleRegionSub}>{searchResultRegionLine(entry)}</span>
+        ) : null}
       </button>
     );
   };
 
-  const listBody = (() => {
+  const renderCategoryButton = (entry: BrowseEntryId) => {
+    const active = entry === browseEntry && !searching;
+
+    return (
+      <button
+        key={entry}
+        type="button"
+        className={clsx(styles.categoryTab, active && styles.categoryTabActive)}
+        aria-pressed={active}
+        ref={(element) => {
+          if (element) {
+            categoryRefs.current.set(entry, element);
+          } else {
+            categoryRefs.current.delete(entry);
+          }
+        }}
+        onClick={() => handleSelectBrowseEntry(entry)}
+        onFocus={() => onClearPreview()}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') {
+            moveFocusAmongCategories(1, entry);
+            event.preventDefault();
+          }
+
+          if (event.key === 'ArrowLeft') {
+            moveFocusAmongCategories(-1, entry);
+            event.preventDefault();
+          }
+
+          if (event.key === 'Enter') {
+            handleSelectBrowseEntry(entry);
+            event.preventDefault();
+          }
+        }}
+      >
+        {entry}
+      </button>
+    );
+  };
+
+  const renderRegionItem = (region: PanelRegion) => {
+    const selected = region === activeRegion && !searching;
+    const thumb = regionThumbnailSrc(region);
+    const ungrouped = region === '未分组';
+
+    return (
+      <button
+        key={region}
+        type="button"
+        className={clsx(styles.regionItem, selected && styles.regionItemSelected)}
+        aria-pressed={selected}
+        ref={(element) => {
+          if (element) {
+            regionItemRefs.current.set(region, element);
+          } else {
+            regionItemRefs.current.delete(region);
+          }
+        }}
+        onClick={() => handleSelectRegion(region)}
+        onMouseEnter={() => onPreviewRegion(region)}
+        onMouseLeave={() => onClearPreview()}
+        onFocus={() => onPreviewRegion(region)}
+        onBlur={() => onClearPreview()}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') {
+            const firstMuscle = flatMuscleRows[0];
+
+            if (firstMuscle) {
+              muscleCardRefs.current.get(firstMuscle.structureId)?.focus();
+            }
+
+            event.preventDefault();
+          }
+
+          if (event.key === 'ArrowDown') {
+            moveFocusAmongRegions(1, region);
+            event.preventDefault();
+          }
+
+          if (event.key === 'ArrowUp') {
+            moveFocusAmongRegions(-1, region);
+            event.preventDefault();
+          }
+
+          if (event.key === 'Enter') {
+            handleSelectRegion(region);
+            event.preventDefault();
+          }
+        }}
+      >
+        {ungrouped ? (
+          <span className={styles.regionItemText}>
+            <span className={styles.regionItemName}>{region}</span>
+            <span className={styles.regionItemSub}>盆底相关，未单独成区</span>
+          </span>
+        ) : (
+          <>
+            {thumb ? (
+              <img
+                className={styles.regionItemThumb}
+                src={thumb}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.style.display = 'none';
+                }}
+              />
+            ) : (
+              <span className={styles.regionItemThumbPlaceholder} aria-hidden />
+            )}
+            <span className={styles.regionItemText}>
+              <span className={styles.regionItemName}>{region}</span>
+              <span className={styles.regionItemCount}>{regionMuscleCount(region)}</span>
+            </span>
+          </>
+        )}
+      </button>
+    );
+  };
+
+  const browseBody = (() => {
     if (searching) {
       if (searchRows.length === 0) {
         return <p className={styles.empty}>没有匹配的肌肉</p>;
       }
 
       return (
-        <div className={styles.muscleGrid} role="listbox" aria-label="搜索结果">
-          {searchRows.map((entry) => renderMuscleCard(entry, true))}
-        </div>
-      );
-    }
-
-    if (!activeRegion) {
-      return (
-        <div className={styles.regionGrid} role="listbox" aria-label="身体部位">
-          {NAVIGABLE_REGIONS.map((region) => {
-            const ungrouped = region === '未分组';
-            const thumb = regionThumbnailSrc(region);
-
-            return (
-              <button
-                key={region}
-                type="button"
-                className={clsx(styles.regionCard, ungrouped && styles.regionCardUngrouped)}
-                ref={(element) => {
-                  if (element) {
-                    regionCardRefs.current.set(region, element);
-                  } else {
-                    regionCardRefs.current.delete(region);
-                  }
-                }}
-                onClick={() => handleEnterRegion(region)}
-                onMouseEnter={() => onPreviewRegion(region)}
-                onMouseLeave={() => onClearPreview()}
-                onFocus={() => {
-                  onPreviewRegion(region);
-                }}
-                onBlur={() => onClearPreview()}
-                onKeyDown={(event) => {
-                  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-                    moveFocusAmongRegions(1, region);
-                    event.preventDefault();
-                  }
-
-                  if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-                    moveFocusAmongRegions(-1, region);
-                    event.preventDefault();
-                  }
-
-                  if (event.key === 'Enter') {
-                    handleEnterRegion(region);
-                    event.preventDefault();
-                  }
-                }}
-              >
-                {ungrouped ? (
-                  <>
-                    <span className={styles.regionName}>{region}</span>
-                    <span className={styles.regionSub}>盆底相关，未单独成区</span>
-                    <span className={styles.regionCount}>{regionMuscleCount(region)}</span>
-                  </>
-                ) : (
-                  <>
-                    {thumb ? (
-                      <img
-                        className={styles.regionThumb}
-                        src={thumb}
-                        alt=""
-                        onError={(event) => {
-                          event.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    ) : null}
-                    <div className={styles.regionThumbPlaceholder} aria-hidden />
-                    <span className={styles.regionMeta}>
-                      <span className={styles.regionName}>{region}</span>
-                      <span className={styles.regionCount}>{regionMuscleCount(region)}</span>
-                    </span>
-                  </>
-                )}
-              </button>
-            );
-          })}
+        <div className={styles.muscleColumn}>
+          <div className={styles.muscleGrid} role="listbox" aria-label="搜索结果">
+            {searchRows.map((entry) => renderMuscleCard(entry, true))}
+          </div>
         </div>
       );
     }
 
     return (
-      <div className={styles.muscleGrid} role="listbox" aria-label={`${activeRegion}肌肉`}>
-        {regionItems.map((item) => {
-          if (item.kind === 'group-header') {
-            return (
-              <div key={item.key} className={styles.groupHeader} role="presentation">
-                {item.title}
-              </div>
-            );
-          }
+      <div className={styles.browseColumns}>
+        <div className={styles.regionColumn}>
+          <div className={styles.regionList}>
+            {browseRegions.map((region) => renderRegionItem(region))}
+          </div>
+          {crossLinks.length > 0 ? (
+            <div className={styles.crossLinkGroup}>
+              {crossLinks.map((entry) => (
+                <button
+                  key={entry}
+                  type="button"
+                  className={styles.crossLink}
+                  onClick={() => handleSelectBrowseEntry(entry)}
+                >
+                  {entry}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <div className={styles.muscleColumn}>
+          {activeRegion ? (
+            <div className={styles.muscleGrid} role="listbox" aria-label={`${activeRegion}肌肉`}>
+              {regionItems.map((item) => {
+                if (item.kind === 'group-header') {
+                  return (
+                    <div key={item.key} className={styles.groupHeader} role="presentation">
+                      {item.title}
+                    </div>
+                  );
+                }
 
-          return renderMuscleCard(item.entry, false);
-        })}
+                return renderMuscleCard(item.entry, false);
+              })}
+            </div>
+          ) : null}
+        </div>
       </div>
     );
   })();
@@ -320,64 +422,62 @@ export function MuscleBrowserPanel({
   return (
     <aside
       id={panelId}
-      className={clsx(styles.panel, layout === 'sheet' && styles.panelSheet)}
+      className={clsx(
+        styles.panel,
+        layout === 'sheet' && styles.panelSheet,
+        layout === 'sidebar' && styles.panelIslandStack,
+      )}
     >
-      <div className={styles.search}>
-        <input
-          ref={searchInputRef}
-          id={layout === 'sheet' ? MUSCLE_SEARCH_INPUT_ID : undefined}
-          type="search"
-          value={query}
-          placeholder="搜索肌肉名称或结构 ID"
-          aria-label="搜索肌肉"
-          onChange={(event) => onQueryChange(event.target.value)}
-          onFocus={() => onClearPreview()}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowDown') {
-              if (searching || activeRegion) {
-                moveFocusAmongMuscles(1);
-              } else {
-                NAVIGABLE_REGIONS[0] && regionCardRefs.current.get(NAVIGABLE_REGIONS[0])?.focus();
-              }
-
-              event.preventDefault();
-            }
-
-            if (event.key === 'ArrowUp') {
-              if (searching || activeRegion) {
-                moveFocusAmongMuscles(-1);
-              }
-
-              event.preventDefault();
-            }
-          }}
-        />
-      </div>
-      {activeRegion && !searching ? (
-        <div className={styles.backBar}>
-          <button
-            type="button"
-            ref={backButtonRef}
-            className={styles.backButton}
-            aria-label={backAriaLabel}
-            onClick={onNavigateBack}
+      <div className={clsx(styles.island, styles.searchIsland)}>
+        <div className={styles.search}>
+          <input
+            ref={searchInputRef}
+            id={layout === 'sheet' ? MUSCLE_SEARCH_INPUT_ID : undefined}
+            type="search"
+            value={query}
+            placeholder="搜索肌肉名称或结构 ID"
+            aria-label="搜索肌肉"
+            onChange={(event) => onQueryChange(event.target.value)}
             onFocus={() => onClearPreview()}
             onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                onNavigateBack();
+                event.preventDefault();
+                return;
+              }
+
               if (event.key === 'ArrowDown') {
-                moveFocusAmongMuscles(1);
+                if (searching) {
+                  moveFocusAmongMuscles(1);
+                } else {
+                  browseRegions[0] && regionItemRefs.current.get(browseRegions[0])?.focus();
+                }
+
                 event.preventDefault();
               }
             }}
-          >
-            ←
-          </button>
-          <span className={styles.backTitle}>
-            {activeRegion}
-            <span className={styles.backCount}>{regionMuscleCount(activeRegion)} 块肌肉</span>
-          </span>
+          />
         </div>
-      ) : null}
-      <div className={styles.scroll}>{listBody}</div>
+        <div className={styles.categoryRows}>
+          <div className={styles.categoryRow} role="tablist" aria-label="身体大类">
+            {PRIMARY_BROWSE_ENTRIES.map((entry) => renderCategoryButton(entry))}
+          </div>
+          <div className={styles.categoryRow} role="tablist" aria-label="肩髋与未分组">
+            {SECONDARY_BROWSE_ENTRIES.map((entry) => renderCategoryButton(entry))}
+          </div>
+        </div>
+      </div>
+      <div className={clsx(styles.island, styles.browseIsland)}>
+        <button
+          type="button"
+          ref={backButtonRef}
+          className={styles.srOnlyBack}
+          tabIndex={-1}
+          aria-hidden
+          onClick={onNavigateBack}
+        />
+        <div className={styles.scroll}>{browseBody}</div>
+      </div>
     </aside>
   );
 }

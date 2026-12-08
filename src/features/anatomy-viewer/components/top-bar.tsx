@@ -24,7 +24,9 @@ export function TopBar({
       className={clsx(
         'flex shrink-0 items-center justify-between gap-3 border-b border-atlas-border bg-atlas-surface',
         'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]',
-        compact ? 'min-h-[52px] py-1.5 pt-[max(0.375rem,env(safe-area-inset-top))]' : 'h-12',
+        compact
+          ? 'min-h-[52px] border-b border-atlas-border py-1.5 pt-[max(0.375rem,env(safe-area-inset-top))]'
+          : 'h-12 border-0 bg-transparent',
       )}
     >
       <h1 className="m-0 min-w-0 truncate text-base font-semibold">肌肉图谱</h1>
@@ -41,28 +43,10 @@ export function TopBar({
             肌肉列表
           </button>
         ) : null}
-        <button type="button" className={actionClass} onClick={onReset}>
-          重置视角
-        </button>
-        {!compact ? (
-          <>
-            <button
-              type="button"
-              className="inline-flex min-h-11 min-w-11 cursor-not-allowed items-center justify-center rounded-lg border-0 bg-atlas-control px-3.5 font-[inherit] text-sm text-inherit opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
-              disabled
-              title="骨骼网格已加载并始终显示，本轮不可切换"
-            >
-              骨骼（常显）
-            </button>
-            <button
-              type="button"
-              className="inline-flex min-h-11 min-w-11 cursor-not-allowed items-center justify-center rounded-lg border-0 bg-atlas-control px-3.5 font-[inherit] text-sm text-inherit opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent"
-              disabled
-              title="本轮模型未分层，暂不可切换"
-            >
-              浅深层
-            </button>
-          </>
+        {compact ? (
+          <button type="button" className={actionClass} onClick={onReset}>
+            重置视角
+          </button>
         ) : null}
       </div>
     </header>

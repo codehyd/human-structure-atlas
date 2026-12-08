@@ -72,3 +72,10 @@
   flex-direction: column;
   overflow: hidden;
 }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet {
+    height: min(50dvh, 420px);
+    max-height: 50dvh;
+  }
+}
