@@ -1,10 +1,37 @@
 # 人体解剖图谱当前状态
 
 - **核对日期** 2026-12-08（北京时间）
-- **当前阶段** **CODE-25** 按身体部位浏览肌肉：**产品审核中**（**in_review**）。审核入口：草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) → base `agent/frontend/code-24-mobile-layout` @ `398458c`，head `agent/frontend/code-25-body-part-browse`。**12 月 6 日轮已审产品代码** `ceb91b52d785431a69520e7eb9ba67fc79fd1460`（`ceb91b5`）；审查与 QA 针对该提交。**12 月 8 日** 该轮最新版已发布 [GitHub Pages](https://codehyd.github.io/human-structure-atlas/)（发布构建 `9f267e1`，`gh-pages` `0d98eb9`，详见下表）。PR #3 仍在草稿审核流程；合并决策仍待产品负责人。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 决策不变。
-- **当前负责人** 产品负责人（审阅 PR #3、合并决策）。Pages 已按用户要求发布；交付负责人在 CODE-25 issue 已记录发布与审核入口。
-- **Multica 任务** **CODE-25**（`01a244f1-df8c-71ba-ad0d-ae365361c25b`，issue 状态 **in_review**）；**CODE-24**（`01a235eb-fdc6-7133-be5f-0bc8099d82cd`）；**CODE-16** / **CODE-15** 见下表。
+- **当前阶段** **CODE-26** 分栏分类浏览与离岛式布局：**待产品审核**（**in_review**）。产品代码验收锚点 **`94f0d30`**；开发分支 `agent/frontend/code-26-island-browse`，base 为 **CODE-25** `agent/frontend/code-25-body-part-browse` @ **`0e1fa12`**。四档路径与 3D 高亮、代码审查与 Web 3D 联动已在 `94f0d30` 收口；草稿 PR 待以 CODE-25 分支为 base 创建；公网 Pages 上线等产品负责人确认。**CODE-25** 部位浏览仍为 **产品审核中**：草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3)，已审产品代码 `ceb91b5`；**12 月 8 日** 已发布 [GitHub Pages](https://codehyd.github.io/human-structure-atlas/)（`9f267e1` / `gh-pages` `0d98eb9`）。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 决策不变。
+- **当前负责人** 产品负责人（CODE-26 与 CODE-25 审阅、合并与发布决策）。交付负责人在 CODE-26 issue 已将任务交产品审核。
+- **Multica 任务** **CODE-26**（`01a254c7-d99a-7f1c-81c5-af9fbbe2f52a`，**in_review**）；**CODE-25**（`01a244f1-df8c-71ba-ad0d-ae365361c25b`，**in_review**）；**CODE-24**（`01a235eb-fdc6-7133-be5f-0bc8099d82cd`）；**CODE-16** / **CODE-15** 见下表。
 - **记录维护** 项目文档与交接维护；阶段转换由交付负责人复核
+
+## CODE-26 离岛分栏浏览（待产品审核）
+
+| 项目 | 状态 | 接手依据 |
+| --- | --- | --- |
+| 开发分支 | 已推送 | `agent/frontend/code-26-island-browse`，自 **CODE-25** `agent/frontend/code-25-body-part-browse` @ **`0e1fa12`** |
+| 产品代码（验收锚点） | **`94f0d30`** | 顶部大类 + 左列部位 + 右列肌肉离岛布局；延续 CODE-25 部位高亮与单块肌肉选中 |
+| 草稿 PR | **待创建** | base 须为 `agent/frontend/code-25-body-part-browse`（非 `main`）；head 为本分支 |
+| 代码审查 | **通过** | issue 线程：针对 `94f0d30` |
+| Web 3D 联动 | **通过** | issue 线程：部位/肌肉高亮与 `94f0d30` 一致 |
+| 浏览器 QA | **通过**（四档复测） | 1440×900、390×844、320×568、844×390；路径与高亮复测 @ `94f0d30` |
+| GitHub Pages | **未发布** | 公网仍为 CODE-25（`ceb91b5`）；CODE-26 上线等产品负责人确认 |
+
+### 产品知悉（不挡验收）
+
+- 桌面键盘：**Escape** 关闭搜索后面板焦点若仍落在肌肉卡片上，3D **预览色**需焦点离开卡片后才回到当前部位高亮；交付负责人裁定不另开修复。
+
+### CODE-26 验收尖端
+
+```bash
+git fetch origin agent/frontend/code-26-island-browse
+git checkout agent/frontend/code-26-island-browse   # 产品代码 94f0d30
+npm ci
+npm test
+npm run build
+npm run preview   # 子路径与 glb 200 见 CODE-26 issue
+```
 
 ## CODE-25 部位浏览（产品审核中）
 
@@ -87,6 +114,8 @@ npm run preview   # 子路径与 glb 200 见 issue
 
 ## 运行与验证（接手用）
 
+**CODE-26** — 见上文「CODE-26 验收尖端」。
+
 **CODE-25** — 见上文「CODE-25 验收尖端」。
 
 **CODE-24 验收尖端**
@@ -110,8 +139,8 @@ npm ci && npm run dev && npm test && npm run build
 
 ## 下一件工作
 
-1. **产品负责人（2303885822）**：审阅草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3) 与 issue 证据；决定合并。
-2. **产品负责人**：CODE-24 PR #2、CODE-16 PR #1 合并决策（可与 CODE-25 分开）。
+1. **产品负责人（2303885822）**：审阅 **CODE-26** issue 证据与 `94f0d30` 预览；确认后开立/审阅以 CODE-25 为 base 的草稿 PR，并决定合并与 Pages 发布。
+2. **产品负责人**：审阅草稿 [PR #3](https://github.com/codehyd/human-structure-atlas/pull/3)（CODE-25）与 CODE-24 PR #2、CODE-16 PR #1 合并决策。
 3. 合并后更新本文件分支尖端；后续 Pages 发布变更时同步部署提交与源构建 SHA。
 
 ## 更新格式
