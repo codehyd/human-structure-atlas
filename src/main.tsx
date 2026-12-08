@@ -1,25 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StructureId } from './anatomy';
-import { muscleCatalogEntries } from './anatomy/terminology';
+import { muscleCatalogById } from './anatomy/terminology';
+import type { PanelRegion } from './anatomy/terminology';
+import { MuscleBrowserPanel } from './features/anatomy-viewer/components/muscle-browser-panel';
 import { MuscleListSheet } from './features/anatomy-viewer/components/muscle-list-sheet';
-import { NamePanel } from './features/anatomy-viewer/components/name-panel';
 import { TopBar } from './features/anatomy-viewer/components/top-bar';
 import { useCompactLayout } from './features/anatomy-viewer/components/use-compact-layout';
 import { ViewportStructureLabel } from './features/anatomy-viewer/components/viewport-structure-label';
 import { mountAnatomyScene, type AnatomyViewerHandle } from './features/anatomy-viewer/scene';
+import { viewerHighlightApi } from './features/anatomy-viewer/viewer-highlight-api';
 import './styles.css';
 
 export function App() {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<AnatomyViewerHandle | null>(null);
-  const [hoveredId, setHoveredId] = useState<StructureId | null>(null);
+  const activeRegionRef = useRef<PanelRegion | null>(null);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const [canvasHoveredId, setCanvasHoveredId] = useState<StructureId | null>(null);
   const [selectedId, setSelectedId] = useState<StructureId | null>(null);
   const [focusId, setFocusId] = useState<StructureId | null>(null);
   const [query, setQuery] = useState('');
+  const [activeRegion, setActiveRegion] = useState<PanelRegion | null>(null);
+  const [rememberedRegion, setRememberedRegion] = useState<PanelRegion | null>(null);
   const [muscleListOpen, setMuscleListOpen] = useState(false);
   const muscleListToggleRef = useRef<HTMLButtonElement>(null);
   const compact = useCompactLayout();
+
+  activeRegionRef.current = activeRegion;
+
+  const highlight = useCallback(() => viewerHighlightApi(viewerRef.current), []);
+
+  const rememberRegionForSelection = useCallback((structureId: StructureId | null) => {
+    if (!structureId) {
+      return;
+    }
+
+    const entry = muscleCatalogById.get(structureId);
+
+    if (entry) {
+      setRememberedRegion(entry.panelRegion);
+    }
+  }, []);
 
   const closeMuscleList = useCallback(() => {
     setMuscleListOpen(false);
@@ -29,8 +51,32 @@ export function App() {
   }, []);
 
   const toggleMuscleList = useCallback(() => {
-    setMuscleListOpen((open) => !open);
-  }, []);
+    setMuscleListOpen((open) => {
+      const next = !open;
+
+      if (next && selectedId) {
+        const entry = muscleCatalogById.get(selectedId);
+
+        if (entry) {
+          setActiveRegion(entry.panelRegion);
+          setQuery('');
+        }
+      }
+
+      return next;
+    });
+  }, [selectedId]);
+
+  const handleQueryChange = useCallback(
+    (value: string) => {
+      setQuery(value);
+
+      if (!value.trim() && rememberedRegion) {
+        setActiveRegion(rememberedRegion);
+      }
+    },
+    [rememberedRegion],
+  );
 
   useEffect(() => {
     const element = hostRef.current;
@@ -41,10 +87,35 @@ export function App() {
 
     const handle = mountAnatomyScene(element, {
       onHover: (structureId) => {
-        setHoveredId(structureId);
+        setCanvasHoveredId(structureId);
       },
       onSelect: (structureId) => {
         setSelectedId(structureId);
+        rememberRegionForSelection(structureId);
+
+        const api = viewerHighlightApi(viewerRef.current);
+        const region = activeRegionRef.current;
+
+        if (structureId) {
+          const entry = muscleCatalogById.get(structureId);
+
+          if (entry) {
+            setActiveRegion(entry.panelRegion);
+            api.setCommittedRegion(entry.panelRegion);
+            api.setCommittedStructure(structureId);
+          }
+
+          return;
+        }
+
+        if (region) {
+          api.setCommittedStructure(null);
+          api.setCommittedRegion(region);
+          return;
+        }
+
+        api.setCommittedRegion(null);
+        api.setCommittedStructure(null);
       },
     });
 
@@ -54,32 +125,76 @@ export function App() {
       handle.dispose();
       viewerRef.current = null;
     };
-  }, []);
+  }, [rememberRegionForSelection]);
 
-  const hoverFromPanel = (structureId: StructureId | null) => {
-    viewerRef.current?.setHoveredStructure(structureId);
-    setHoveredId(structureId);
-  };
+  const selectMuscle = useCallback(
+    (structureId: StructureId | null) => {
+      if (!structureId || structureId === selectedId) {
+        return;
+      }
 
-  const selectFromPanel = (structureId: StructureId | null) => {
-    viewerRef.current?.setSelectedStructure(structureId);
-    setSelectedId(structureId);
-    setFocusId(structureId);
-  };
+      highlight().setCommittedStructure(structureId);
+      viewerRef.current?.setSelectedStructure(structureId);
+      setSelectedId(structureId);
+      setFocusId(structureId);
+      rememberRegionForSelection(structureId);
+    },
+    [highlight, rememberRegionForSelection, selectedId],
+  );
 
-  const namePanel = (
-    <NamePanel
-      entries={muscleCatalogEntries}
+  const enterRegion = useCallback(
+    (region: PanelRegion) => {
+      const api = highlight();
+      api.clearPreview();
+      api.setCommittedStructure(null);
+      viewerRef.current?.setSelectedStructure(null);
+      setSelectedId(null);
+      api.setCommittedRegion(region);
+    },
+    [highlight],
+  );
+
+  const navigateBack = useCallback(() => {
+    const api = highlight();
+
+    if (selectedId && activeRegion) {
+      api.setCommittedStructure(null);
+      viewerRef.current?.setSelectedStructure(null);
+      setSelectedId(null);
+      api.setCommittedRegion(activeRegion);
+      return;
+    }
+
+    if (activeRegion) {
+      api.setCommittedRegion(null);
+      api.clearPreview();
+      setActiveRegion(null);
+      setQuery('');
+    }
+  }, [activeRegion, highlight, selectedId]);
+
+  const handleNavigateBack = useCallback(() => {
+    navigateBack();
+  }, [navigateBack]);
+
+  const musclePanel = (
+    <MuscleBrowserPanel
       query={query}
-      hoveredId={hoveredId}
+      activeRegion={activeRegion}
       selectedId={selectedId}
       focusId={focusId}
       layout={compact ? 'sheet' : 'sidebar'}
       panelId="muscle-list-panel"
-      onQueryChange={setQuery}
-      onHover={hoverFromPanel}
-      onSelect={selectFromPanel}
+      backButtonRef={backButtonRef}
+      onQueryChange={handleQueryChange}
+      onActiveRegionChange={setActiveRegion}
+      onSelect={selectMuscle}
       onFocusChange={setFocusId}
+      onPreviewRegion={(region) => highlight().setPreviewRegion(region)}
+      onPreviewMuscle={(id) => highlight().setPreviewStructure(id)}
+      onClearPreview={() => highlight().clearPreview()}
+      onEnterRegion={enterRegion}
+      onNavigateBack={handleNavigateBack}
     />
   );
 
@@ -96,30 +211,18 @@ export function App() {
           onToggleMuscleList={toggleMuscleList}
         />
         <div className="flex min-h-0 min-w-0 flex-1">
-          {!compact ? namePanel : null}
+          {!compact ? musclePanel : null}
           <main className="relative min-h-0 min-w-0 flex-1">
             <div ref={hostRef} className="absolute inset-0 [&_canvas]:block" />
-            <ViewportStructureLabel viewerRef={viewerRef} hoveredId={hoveredId} selectedId={selectedId} />
+            {!compact ? (
+              <ViewportStructureLabel viewerRef={viewerRef} hoveredId={canvasHoveredId} />
+            ) : null}
           </main>
         </div>
-        <footer
-          className={[
-            'shrink-0 border-t border-atlas-border py-2.5 text-xs leading-snug text-atlas-credit',
-            'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]',
-            'pb-[max(0.625rem,env(safe-area-inset-bottom))]',
-          ].join(' ')}
-        >
-          肌肉与骨骼网格来自 BodyParts3D / DBCLS（CC BY 4.0，见 LSDB 2026-11-26 通知）与 Z-Anatomy（Gauthier
-          Kervyn，CC BY-SA 4.0），经 Body Explorer cd2a6391 减面、对齐导出。
-          {' '}
-          <a className="text-inherit" href={`${import.meta.env.BASE_URL}model-attribution.txt`}>
-            模型署名详情
-          </a>
-        </footer>
       </div>
       {compact ? (
         <MuscleListSheet open={muscleListOpen} onClose={closeMuscleList}>
-          {namePanel}
+          {musclePanel}
         </MuscleListSheet>
       ) : null}
     </div>

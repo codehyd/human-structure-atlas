@@ -1,0 +1,25 @@
+.root {
+  flex-shrink: 0;
+  color: var(--color-atlas-muted);
+}
+
+.sm {
+  width: 48px;
+  height: 64px;
+}
+
+.lg {
+  width: 96px;
+  height: 128px;
+}
+
+.outline {
+  fill: var(--color-atlas-control);
+  stroke: var(--color-atlas-border);
+  stroke-width: 1;
+}
+
+.highlight {
+  fill: var(--color-atlas-accent);
+  opacity: 0.85;
+}

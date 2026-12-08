@@ -1,0 +1,242 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 30vw);
+  min-width: 280px;
+  border-right: 1px solid var(--color-atlas-border);
+  background: var(--color-atlas-panel);
+}
+
+.panelSheet {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 0;
+  background: transparent;
+}
+
+@media (max-width: 960px) {
+  .panel {
+    width: 280px;
+    min-width: 280px;
+  }
+}
+
+.panel.panelSheet {
+  width: 100%;
+  min-width: 0;
+}
+
+.search {
+  flex-shrink: 0;
+  padding: 8px 8px 4px;
+}
+
+.search input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-atlas-control);
+  border-radius: 8px;
+  background: var(--color-atlas-input);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+.panelSheet .search input {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.backBar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid var(--color-atlas-border);
+}
+
+.backButton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.backButton:hover,
+.backButton:focus-visible {
+  background: var(--color-atlas-row-hover);
+}
+
+.backTitle {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.backCount {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-atlas-muted);
+}
+
+.scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  padding: 8px;
+}
+
+.regionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.muscleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.groupHeader {
+  grid-column: 1 / -1;
+  padding: 8px 4px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-atlas-group-title);
+}
+
+.regionCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 10px;
+  background: var(--color-atlas-surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.regionCard:hover,
+.regionCardFocused {
+  border-color: var(--color-atlas-accent);
+  background: var(--color-atlas-row-hover);
+}
+
+.regionThumb {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+  background: var(--color-atlas-control);
+}
+
+.regionThumbPlaceholder {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: linear-gradient(145deg, var(--color-atlas-control), var(--color-atlas-panel));
+}
+
+.regionMeta {
+  padding: 6px 8px 8px;
+}
+
+.regionName {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.regionCount {
+  font-size: 12px;
+  color: var(--color-atlas-muted);
+}
+
+.regionCardUngrouped {
+  grid-column: 1 / -1;
+  padding: 12px;
+  min-height: 44px;
+}
+
+.regionSub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--color-atlas-muted);
+}
+
+.muscleCard {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--color-atlas-border);
+  border-left-width: 3px;
+  border-left-color: transparent;
+  border-radius: 8px;
+  background: var(--color-atlas-surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.muscleCard:hover,
+.muscleCardFocused {
+  background: var(--color-atlas-row-hover);
+}
+
+.muscleCardSelected {
+  border-left-color: var(--color-atlas-accent);
+  background: var(--color-atlas-row-selected);
+}
+
+.muscleLabel {
+  font-size: 14px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.muscleRegionSub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--color-atlas-muted);
+}
+
+.cornerSide {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 11px;
+  color: var(--color-atlas-muted);
+}
+
+.empty {
+  margin: 0;
+  padding: 16px 8px;
+  color: var(--color-atlas-muted);
+  font-size: 14px;
+}
