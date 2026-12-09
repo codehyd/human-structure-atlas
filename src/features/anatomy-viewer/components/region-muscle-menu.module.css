@@ -1,0 +1,149 @@
+.menu {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: calc(100% + 6px);
+  display: flex;
+  width: min(280px, 46vw);
+  max-height: min(70vh, 420px);
+  flex-direction: column;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 10px;
+  background: var(--color-atlas-panel);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 35%);
+}
+
+.menuSheet {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  max-height: min(45dvh, 320px);
+}
+
+.menuHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 6px;
+  border-bottom: 1px solid var(--color-atlas-border);
+}
+
+.menuTitle {
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.selectedSummary {
+  font-size: 12px;
+  color: var(--color-atlas-muted);
+}
+
+.menuClose {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-atlas-control);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.menuClose:focus-visible {
+  outline: 2px solid var(--color-atlas-accent);
+  outline-offset: 2px;
+}
+
+.selectedChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-atlas-border);
+}
+
+.selectedChip {
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 999px;
+  background: var(--color-atlas-row-selected);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+}
+
+.groupHeader {
+  padding: 8px 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-atlas-group-title);
+}
+
+.menuRow {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuRow:hover,
+.menuRow:focus-visible {
+  background: var(--color-atlas-row-hover);
+}
+
+.menuRow:focus-visible {
+  outline: 2px solid var(--color-atlas-accent);
+  outline-offset: 1px;
+}
+
+.menuRowChecked {
+  background: var(--color-atlas-row-selected);
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 4px;
+  background: var(--color-atlas-surface);
+}
+
+.checkboxChecked {
+  border-color: var(--color-atlas-accent);
+  background: var(--color-atlas-accent);
+  box-shadow: inset 0 0 0 2px var(--color-atlas-panel);
+}
+
+.menuLabel {
+  font-size: 13px;
+  line-height: 1.35;
+}

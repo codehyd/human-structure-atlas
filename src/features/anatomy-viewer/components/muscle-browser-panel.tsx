@@ -1,11 +1,9 @@
 import clsx from 'clsx';
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StructureId } from '../../../anatomy';
 import {
   buildRegionMuscleListItems,
   displayPrimaryLabel,
-  muscleGridCornerLabel,
-  type MuscleListItem,
   regionMuscleCount,
 } from '../../../anatomy/muscle-display';
 import {
@@ -14,37 +12,34 @@ import {
   type PanelRegion,
 } from '../../../anatomy/terminology';
 import {
+  BROWSE_ENTRY_ORDER,
   BROWSE_ENTRY_REGIONS,
   type BrowseEntryId,
-  crossLinksForBrowseEntry,
-  PRIMARY_BROWSE_ENTRIES,
-  SECONDARY_BROWSE_ENTRIES,
   searchResultRegionLine,
 } from '../browse-taxonomy';
 import { regionThumbnailSrc } from '../region-thumbnails';
 import { MUSCLE_SEARCH_INPUT_ID } from './muscle-list-sheet';
+import { RegionMuscleMenu } from './region-muscle-menu';
 import styles from './muscle-browser-panel.module.css';
 
 export interface MuscleBrowserPanelProps {
   query: string;
   browseEntry: BrowseEntryId;
-  activeRegion: PanelRegion | null;
-  selectedId: StructureId | null;
-  focusId: StructureId | null;
+  activeRegion: PanelRegion;
+  regionPreviewRegion: PanelRegion | null;
+  selectedIds: ReadonlySet<StructureId>;
   layout?: 'sidebar' | 'sheet';
   panelId?: string;
-  backButtonRef?: RefObject<HTMLButtonElement | null>;
+  onMenuOpenChange: (open: boolean) => void;
   onQueryChange: (value: string) => void;
+  onClearSearch: () => void;
   onBrowseEntryChange: (entry: BrowseEntryId) => void;
-  onActiveRegionChange: (region: PanelRegion | null) => void;
-  onSelect: (structureId: StructureId | null) => void;
-  onFocusChange: (structureId: StructureId | null) => void;
+  onActiveRegionChange: (region: PanelRegion) => void;
+  onCommitRegionPreview: (region: PanelRegion) => void;
+  onToggleMuscle: (structureId: StructureId) => void;
   onPreviewRegion: (region: PanelRegion | null) => void;
   onPreviewMuscle: (structureId: StructureId | null) => void;
   onClearPreview: () => void;
-  onEnterRegion: (region: PanelRegion) => void;
-  onNavigateBack: () => void;
-  onRepeatActiveRegion: () => void;
 }
 
 function isSearching(query: string): boolean {
@@ -70,373 +65,149 @@ export function MuscleBrowserPanel({
   query,
   browseEntry,
   activeRegion,
-  selectedId,
-  focusId,
+  regionPreviewRegion,
+  selectedIds,
   onQueryChange,
+  onClearSearch,
   onBrowseEntryChange,
   onActiveRegionChange,
-  onSelect,
-  onFocusChange,
+  onCommitRegionPreview,
+  onToggleMuscle,
   onPreviewRegion,
   onPreviewMuscle,
   onClearPreview,
-  onEnterRegion,
-  onNavigateBack,
-  onRepeatActiveRegion,
   layout = 'sidebar',
   panelId,
-  backButtonRef,
+  onMenuOpenChange,
 }: MuscleBrowserPanelProps) {
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const regionItemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const muscleCardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const categoryRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-
+  const browseRegions = BROWSE_ENTRY_REGIONS[browseEntry];
   const searching = isSearching(query);
   const searchRows = useMemo(() => searchResults(query), [query]);
-  const browseRegions = BROWSE_ENTRY_REGIONS[browseEntry];
-  const crossLinks = crossLinksForBrowseEntry(browseEntry);
+  const [openMenuRegion, setOpenMenuRegion] = useState<PanelRegion | null>(null);
+  const [menuPinned, setMenuPinned] = useState(false);
+  const menuItemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const hoverCloseTimer = useRef<number | null>(null);
 
-  const regionItems = useMemo(
-    () => (activeRegion ? buildRegionMuscleListItems(muscleCatalogEntries, activeRegion) : []),
-    [activeRegion],
-  );
+  const regionItemsFor = (region: PanelRegion) =>
+    buildRegionMuscleListItems(muscleCatalogEntries, region);
 
-  const flatMuscleRows = useMemo(() => {
-    if (searching) {
-      return searchRows;
+  const cancelHoverClose = () => {
+    if (hoverCloseTimer.current !== null) {
+      window.clearTimeout(hoverCloseTimer.current);
+      hoverCloseTimer.current = null;
     }
-
-    if (activeRegion) {
-      return regionItems
-        .filter((item): item is Extract<MuscleListItem, { kind: 'muscle' }> => item.kind === 'muscle')
-        .map((item) => item.entry);
-    }
-
-    return [];
-  }, [activeRegion, regionItems, searchRows, searching]);
-
-  const handleSelectRegion = (region: PanelRegion) => {
-    if (region === activeRegion) {
-      if (searching || selectedId) {
-        onRepeatActiveRegion();
-      }
-
-      return;
-    }
-
-    onQueryChange('');
-    onActiveRegionChange(region);
-    onSelect(null);
-    onFocusChange(null);
-    onClearPreview();
-    onEnterRegion(region);
   };
 
-  const handleSelectBrowseEntry = (entry: BrowseEntryId) => {
-    if (entry === browseEntry && !searching) {
-      return;
-    }
+  const closeMenu = () => {
+    cancelHoverClose();
+    setOpenMenuRegion(null);
+    setMenuPinned(false);
+    onMenuOpenChange(false);
+    onClearPreview();
+  };
 
-    onBrowseEntryChange(entry);
+  const openMenuFor = (region: PanelRegion, pinned: boolean) => {
+    cancelHoverClose();
+    onActiveRegionChange(region);
+    setOpenMenuRegion(region);
+    setMenuPinned(pinned);
+    onMenuOpenChange(true);
   };
 
   useEffect(() => {
-    if (!selectedId || searching) {
+    onMenuOpenChange(Boolean(openMenuRegion));
+  }, [onMenuOpenChange, openMenuRegion]);
+
+  useEffect(() => {
+    if (!menuPinned || !openMenuRegion) {
+      return undefined;
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+
+      if (!(target instanceof Node)) {
+        return;
+      }
+
+      const panel = document.getElementById(panelId ?? 'muscle-list-panel');
+
+      if (panel?.contains(target)) {
+        return;
+      }
+
+      closeMenu();
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [menuPinned, openMenuRegion, panelId]);
+
+  const handleRegionPointerEnter = (region: PanelRegion) => {
+    if (menuPinned) {
       return;
     }
 
-    muscleCardRefs.current.get(selectedId)?.scrollIntoView({ block: 'nearest' });
-  }, [searching, selectedId]);
-
-  const moveFocusAmongCategories = (direction: 1 | -1, fromEntry?: BrowseEntryId) => {
-    const order = [...PRIMARY_BROWSE_ENTRIES, ...SECONDARY_BROWSE_ENTRIES];
-    const index = fromEntry ? order.indexOf(fromEntry) : -1;
-    const base = index >= 0 ? index : 0;
-    const next = Math.min(order.length - 1, Math.max(0, base + direction));
-    const target = order[next];
-
-    if (target) {
-      categoryRefs.current.get(target)?.focus();
-    }
+    cancelHoverClose();
+    openMenuFor(region, false);
+    onPreviewRegion(region);
   };
 
-  const moveFocusAmongRegions = (direction: 1 | -1, fromRegion?: PanelRegion) => {
-    const index = fromRegion ? browseRegions.indexOf(fromRegion) : -1;
-    const base = index >= 0 ? index : 0;
-    const next = Math.min(browseRegions.length - 1, Math.max(0, base + direction));
-    const target = browseRegions[next];
-
-    if (target) {
-      regionItemRefs.current.get(target)?.focus();
-    }
-  };
-
-  const moveFocusAmongMuscles = (direction: 1 | -1, fromStructureId?: StructureId) => {
-    if (flatMuscleRows.length === 0) {
+  const handleRegionWrapLeave = () => {
+    if (menuPinned) {
       return;
     }
 
-    const anchor = fromStructureId ?? focusId;
-    const index = anchor ? flatMuscleRows.findIndex((row) => row.structureId === anchor) : -1;
-    const nextIndex =
-      index < 0
-        ? direction === 1
-          ? 0
-          : flatMuscleRows.length - 1
-        : Math.min(flatMuscleRows.length - 1, Math.max(0, index + direction));
-    const targetId = flatMuscleRows[nextIndex]?.structureId ?? null;
+    cancelHoverClose();
+    hoverCloseTimer.current = window.setTimeout(() => {
+      closeMenu();
+      onClearPreview();
+    }, 120);
+  };
 
-    onFocusChange(targetId);
+  const handleRegionClick = (region: PanelRegion) => {
+    openMenuFor(region, true);
 
-    if (targetId) {
-      muscleCardRefs.current.get(targetId)?.focus();
+    if (selectedIds.size === 0) {
+      onCommitRegionPreview(region);
     }
   };
 
-  const renderMuscleCard = (entry: MuscleCatalogEntry, showRegionLine: boolean) => {
+  const handleRegionKeyDown = (region: PanelRegion, event: React.KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      handleRegionClick(region);
+      event.preventDefault();
+
+      requestAnimationFrame(() => {
+        const first = regionItemsFor(region).find((item) => item.kind === 'muscle');
+        if (first && first.kind === 'muscle') {
+          menuItemRefs.current.get(first.entry.structureId)?.focus();
+        }
+      });
+    }
+  };
+
+  const renderSearchRow = (entry: MuscleCatalogEntry) => {
     const label = displayPrimaryLabel(entry);
-    const corner = muscleGridCornerLabel(entry.structureId, label);
-    const selected = entry.structureId === selectedId;
-    const focused = entry.structureId === focusId;
+    const checked = selectedIds.has(entry.structureId);
 
     return (
       <button
         key={entry.structureId}
         type="button"
-        role="option"
-        aria-selected={selected}
-        aria-label={label}
-        title={label}
-        className={clsx(
-          styles.muscleCard,
-          selected && styles.muscleCardSelected,
-          focused && styles.muscleCardFocused,
-        )}
-        ref={(element) => {
-          if (element) {
-            muscleCardRefs.current.set(entry.structureId, element);
-          } else {
-            muscleCardRefs.current.delete(entry.structureId);
-          }
-        }}
+        className={clsx(styles.searchRow, checked && styles.searchRowChecked)}
+        onClick={() => onToggleMuscle(entry.structureId)}
         onMouseEnter={() => onPreviewMuscle(entry.structureId)}
         onMouseLeave={() => onClearPreview()}
-        onFocus={() => {
-          onFocusChange(entry.structureId);
-          onPreviewMuscle(entry.structureId);
-        }}
-        onBlur={() => onClearPreview()}
-        onClick={() => onSelect(entry.structureId)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && (searching || selectedId)) {
-            onNavigateBack();
-            event.preventDefault();
-            return;
-          }
-
-          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-            moveFocusAmongMuscles(1, entry.structureId);
-            event.preventDefault();
-          }
-
-          if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-            moveFocusAmongMuscles(-1, entry.structureId);
-            event.preventDefault();
-          }
-        }}
       >
-        {corner ? <span className={styles.cornerSide}>{corner}</span> : null}
-        <span className={styles.muscleLabel}>{label}</span>
-        {showRegionLine ? (
-          <span className={styles.muscleRegionSub}>{searchResultRegionLine(entry)}</span>
-        ) : null}
+        <span className={clsx(styles.checkbox, checked && styles.checkboxChecked)} aria-hidden />
+        <span>
+          <span className={styles.searchLabel}>{label}</span>
+          <span className={styles.searchSub}>{searchResultRegionLine(entry)}</span>
+        </span>
       </button>
     );
   };
-
-  const renderCategoryButton = (entry: BrowseEntryId) => {
-    const active = entry === browseEntry && !searching;
-
-    return (
-      <button
-        key={entry}
-        type="button"
-        className={clsx(styles.categoryTab, active && styles.categoryTabActive)}
-        aria-pressed={active}
-        ref={(element) => {
-          if (element) {
-            categoryRefs.current.set(entry, element);
-          } else {
-            categoryRefs.current.delete(entry);
-          }
-        }}
-        onClick={() => handleSelectBrowseEntry(entry)}
-        onFocus={() => onClearPreview()}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') {
-            moveFocusAmongCategories(1, entry);
-            event.preventDefault();
-          }
-
-          if (event.key === 'ArrowLeft') {
-            moveFocusAmongCategories(-1, entry);
-            event.preventDefault();
-          }
-
-          if (event.key === 'Enter') {
-            handleSelectBrowseEntry(entry);
-            event.preventDefault();
-          }
-        }}
-      >
-        {entry}
-      </button>
-    );
-  };
-
-  const renderRegionItem = (region: PanelRegion) => {
-    const selected = region === activeRegion && !searching;
-    const thumb = regionThumbnailSrc(region);
-    const ungrouped = region === '未分组';
-
-    return (
-      <button
-        key={region}
-        type="button"
-        className={clsx(styles.regionItem, selected && styles.regionItemSelected)}
-        aria-pressed={selected}
-        ref={(element) => {
-          if (element) {
-            regionItemRefs.current.set(region, element);
-          } else {
-            regionItemRefs.current.delete(region);
-          }
-        }}
-        onClick={() => handleSelectRegion(region)}
-        onMouseEnter={() => onPreviewRegion(region)}
-        onMouseLeave={() => onClearPreview()}
-        onFocus={() => onPreviewRegion(region)}
-        onBlur={() => onClearPreview()}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') {
-            const firstMuscle = flatMuscleRows[0];
-
-            if (firstMuscle) {
-              muscleCardRefs.current.get(firstMuscle.structureId)?.focus();
-            }
-
-            event.preventDefault();
-          }
-
-          if (event.key === 'ArrowDown') {
-            moveFocusAmongRegions(1, region);
-            event.preventDefault();
-          }
-
-          if (event.key === 'ArrowUp') {
-            moveFocusAmongRegions(-1, region);
-            event.preventDefault();
-          }
-
-          if (event.key === 'Enter') {
-            handleSelectRegion(region);
-            event.preventDefault();
-          }
-        }}
-      >
-        {ungrouped ? (
-          <span className={styles.regionItemText}>
-            <span className={styles.regionItemName}>{region}</span>
-            <span className={styles.regionItemSub}>盆底相关，未单独成区</span>
-          </span>
-        ) : (
-          <>
-            {thumb ? (
-              <img
-                className={styles.regionItemThumb}
-                src={thumb}
-                alt=""
-                onError={(event) => {
-                  event.currentTarget.style.display = 'none';
-                }}
-              />
-            ) : (
-              <span className={styles.regionItemThumbPlaceholder} aria-hidden />
-            )}
-            <span className={styles.regionItemText}>
-              <span className={styles.regionItemName}>{region}</span>
-              <span className={styles.regionItemCount}>{regionMuscleCount(region)}</span>
-            </span>
-          </>
-        )}
-      </button>
-    );
-  };
-
-  const showBackBar = searching || Boolean(selectedId);
-  const backLabel = searching
-    ? '清除搜索'
-    : activeRegion
-      ? `返回${activeRegion}`
-      : '返回';
-
-  const browseBody = (() => {
-    if (searching) {
-      if (searchRows.length === 0) {
-        return <p className={styles.empty}>没有匹配的肌肉</p>;
-      }
-
-      return (
-        <div className={styles.muscleColumn}>
-          <div className={styles.muscleGrid} role="listbox" aria-label="搜索结果">
-            {searchRows.map((entry) => renderMuscleCard(entry, true))}
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <div className={styles.browseColumns}>
-        <div className={styles.regionColumn}>
-          <div className={styles.regionList}>
-            {browseRegions.map((region) => renderRegionItem(region))}
-          </div>
-          {crossLinks.length > 0 ? (
-            <div className={styles.crossLinkGroup}>
-              {crossLinks.map((entry) => (
-                <button
-                  key={entry}
-                  type="button"
-                  className={styles.crossLink}
-                  onClick={() => handleSelectBrowseEntry(entry)}
-                >
-                  {entry}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-        <div className={styles.muscleColumn}>
-          {activeRegion ? (
-            <div className={styles.muscleGrid} role="listbox" aria-label={`${activeRegion}肌肉`}>
-              {regionItems.map((item) => {
-                if (item.kind === 'group-header') {
-                  return (
-                    <div key={item.key} className={styles.groupHeader} role="presentation">
-                      {item.title}
-                    </div>
-                  );
-                }
-
-                return renderMuscleCard(item.entry, false);
-              })}
-            </div>
-          ) : null}
-        </div>
-      </div>
-    );
-  })();
 
   return (
     <aside
@@ -448,9 +219,8 @@ export function MuscleBrowserPanel({
       )}
     >
       <div className={clsx(styles.island, styles.searchIsland)}>
-        <div className={styles.search}>
+        <div className={styles.searchWrap}>
           <input
-            ref={searchInputRef}
             id={layout === 'sheet' ? MUSCLE_SEARCH_INPUT_ID : undefined}
             type="search"
             value={query}
@@ -458,49 +228,107 @@ export function MuscleBrowserPanel({
             aria-label="搜索肌肉"
             onChange={(event) => onQueryChange(event.target.value)}
             onFocus={() => onClearPreview()}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                onNavigateBack();
-                event.preventDefault();
-                return;
-              }
-
-              if (event.key === 'ArrowDown') {
-                if (searching) {
-                  moveFocusAmongMuscles(1);
-                } else {
-                  browseRegions[0] && regionItemRefs.current.get(browseRegions[0])?.focus();
-                }
-
-                event.preventDefault();
-              }
-            }}
           />
+          {query ? (
+            <button type="button" className={styles.searchClear} aria-label="清除搜索" onClick={onClearSearch}>
+              清除
+            </button>
+          ) : null}
         </div>
-        <div className={styles.categoryRows}>
-          <div className={styles.categoryRow} role="group" aria-label="身体大类">
-            {PRIMARY_BROWSE_ENTRIES.map((entry) => renderCategoryButton(entry))}
-          </div>
-          <div className={styles.categoryRow} role="group" aria-label="肩髋与未分组">
-            {SECONDARY_BROWSE_ENTRIES.map((entry) => renderCategoryButton(entry))}
+        <div className={styles.categoryScroll} role="group" aria-label="身体大类">
+          <div className={styles.categoryRow}>
+            {BROWSE_ENTRY_ORDER.map((entry) => {
+              const active = entry === browseEntry && !searching;
+
+              return (
+                <button
+                  key={entry}
+                  type="button"
+                  className={clsx(styles.categoryTab, active && styles.categoryTabActive)}
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (entry !== browseEntry) {
+                      onBrowseEntryChange(entry);
+                    }
+                  }}
+                >
+                  {entry}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
       <div className={clsx(styles.island, styles.browseIsland)}>
-        {showBackBar ? (
-          <div className={styles.backBar}>
-            <button
-              type="button"
-              ref={backButtonRef}
-              className={styles.backButton}
-              onClick={onNavigateBack}
-              onFocus={() => onClearPreview()}
-            >
-              {backLabel}
-            </button>
-          </div>
-        ) : null}
-        <div className={styles.scroll}>{browseBody}</div>
+        <div className={styles.scroll}>
+          {searching ? (
+            searchRows.length === 0 ? (
+              <p className={styles.empty}>没有匹配的肌肉</p>
+            ) : (
+              <div className={styles.searchList}>{searchRows.map((entry) => renderSearchRow(entry))}</div>
+            )
+          ) : (
+            <div className={styles.regionList}>
+              {browseRegions.map((region) => {
+                const thumb = regionThumbnailSrc(region);
+                const active =
+                  region === activeRegion ||
+                  region === regionPreviewRegion ||
+                  openMenuRegion === region;
+
+                return (
+                  <div
+                    key={region}
+                    className={styles.regionRowWrap}
+                    onMouseEnter={() => cancelHoverClose()}
+                    onMouseLeave={handleRegionWrapLeave}
+                  >
+                    <button
+                      type="button"
+                      className={clsx(styles.compactRegion, active && styles.compactRegionActive)}
+                      onPointerEnter={() => handleRegionPointerEnter(region)}
+                      onClick={() => handleRegionClick(region)}
+                      onKeyDown={(event) => handleRegionKeyDown(region, event)}
+                      onFocus={() => onPreviewRegion(region)}
+                      onBlur={() => onClearPreview()}
+                    >
+                      {region === '未分组' ? (
+                        <span className={styles.compactMeta}>
+                          <span className={styles.compactName}>{region}</span>
+                          <span className={styles.compactSub}>盆底相关，未单独成区</span>
+                        </span>
+                      ) : (
+                        <>
+                          {thumb ? (
+                            <img className={styles.compactThumb} src={thumb} alt="" />
+                          ) : (
+                            <span className={styles.compactThumbPlaceholder} aria-hidden />
+                          )}
+                          <span className={styles.compactMeta}>
+                            <span className={styles.compactName}>{region}</span>
+                            <span className={styles.compactCount}>{regionMuscleCount(region)}</span>
+                          </span>
+                        </>
+                      )}
+                    </button>
+                    {openMenuRegion === region ? (
+                      <RegionMuscleMenu
+                        region={region}
+                        items={regionItemsFor(region)}
+                        selectedIds={selectedIds}
+                        layout={layout}
+                        menuItemRefs={menuItemRefs}
+                        onToggleMuscle={onToggleMuscle}
+                        onPreviewMuscle={onPreviewMuscle}
+                        onClose={closeMenu}
+                      />
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </aside>
   );

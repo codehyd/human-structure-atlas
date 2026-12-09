@@ -55,8 +55,11 @@ export function MuscleListSheet({
         event.preventDefault();
         event.stopImmediatePropagation();
 
-        if (!allowEscapeCloseRef.current && onNavigateBackRef.current) {
-          onNavigateBackRef.current();
+        if (!allowEscapeCloseRef.current) {
+          if (onNavigateBackRef.current) {
+            onNavigateBackRef.current();
+          }
+
           return;
         }
 
