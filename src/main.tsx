@@ -24,7 +24,7 @@ function syncCommittedHighlight(
   viewerRef: RefObject<AnatomyViewerHandle | null>,
   selectedIds: ReadonlySet<StructureId>,
   regionPreviewRegion: PanelRegion | null,
-): 'region' | 'single' | 'multi-blocked' {
+): 'region' | 'single' | 'multi' {
   const api = viewerHighlightApi(viewerRef.current);
   const ids = [...selectedIds];
 
@@ -48,7 +48,10 @@ function syncCommittedHighlight(
     return 'single';
   }
 
-  return 'multi-blocked';
+  api.setCommittedRegion(null);
+  api.setCommittedStructures(ids);
+  viewerRef.current?.setSelectedStructure(null);
+  return 'multi';
 }
 
 export function App() {
