@@ -8,6 +8,8 @@ export interface ViewerHighlightApi {
   setPreviewStructure(structureId: StructureId | null): void;
   setCommittedRegion(region: PanelRegion | null): void;
   setCommittedStructure(structureId: StructureId | null): void;
+  /** 一次提交多块并保持高亮。空数组清空。 */
+  setCommittedStructures(structureIds: readonly StructureId[]): void;
   clearPreview(): void;
 }
 
@@ -17,6 +19,7 @@ type ExtendedHandle = AnatomyViewerHandle &
     setPreviewStructure: (structureId: StructureId | null) => void;
     setCommittedRegion: (region: PanelRegion | null) => void;
     setCommittedStructure: (structureId: StructureId | null) => void;
+    setCommittedStructures: (structureIds: readonly StructureId[]) => void;
     clearPreview: () => void;
   }>;
 
@@ -47,6 +50,25 @@ export function viewerHighlightApi(handle: AnatomyViewerHandle | null): ViewerHi
       }
     },
     setCommittedStructure(structureId) {
+      if (extended?.setCommittedStructure) {
+        extended.setCommittedStructure(structureId);
+        return;
+      }
+
+      extended?.setSelectedStructure(structureId);
+    },
+    setCommittedStructures(structureIds) {
+      if (extended?.setCommittedStructures) {
+        extended.setCommittedStructures(structureIds);
+        return;
+      }
+
+      if (structureIds.length > 1) {
+        return;
+      }
+
+      const structureId = structureIds[0] ?? null;
+
       if (extended?.setCommittedStructure) {
         extended.setCommittedStructure(structureId);
         return;

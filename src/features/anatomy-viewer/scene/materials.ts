@@ -11,6 +11,8 @@ export interface AnatomyMaterials {
   bone: MeshStandardMaterial;
   hover: MeshStandardMaterial;
   outline: MeshBasicMaterial;
+  /** 选中块的穿透层。不参与深度测试，深层肌肉才能在正面构图里露出来。 */
+  reveal: MeshBasicMaterial;
   ground: ShadowMaterial;
   forSurface: (role: SurfaceRole) => MeshStandardMaterial;
   dispose: () => void;
@@ -41,6 +43,14 @@ export function createAnatomyMaterials(): AnatomyMaterials {
     color: '#E8C98A',
     side: BackSide,
   });
+  const reveal = new MeshBasicMaterial({
+    color: '#E08B78',
+    transparent: true,
+    opacity: 1,
+    depthTest: false,
+    depthWrite: false,
+    side: DoubleSide,
+  });
   const ground = new ShadowMaterial({ opacity: 0.38 });
   const surfaces: Record<SurfaceRole, MeshStandardMaterial> = { muscle, tendon, ligament, fascia };
 
@@ -52,6 +62,7 @@ export function createAnatomyMaterials(): AnatomyMaterials {
     bone,
     hover,
     outline,
+    reveal,
     ground,
     forSurface: (role) => surfaces[role],
     dispose: () => {
@@ -62,6 +73,7 @@ export function createAnatomyMaterials(): AnatomyMaterials {
       bone.dispose();
       hover.dispose();
       outline.dispose();
+      reveal.dispose();
       ground.dispose();
     },
   };

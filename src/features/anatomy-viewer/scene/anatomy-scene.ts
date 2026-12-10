@@ -88,10 +88,15 @@ export interface AnatomyViewerHandle {
   /** 进入部位后保持这一区的肌肉高亮。`null` 熄灭区域高亮。 */
   setCommittedRegion: (region: PanelRegion | null) => void;
   /**
-   * 选中单块。有值时区域高亮让开，只留这一块的选中描边。
+   * 选中单块。有值时区域高亮让开，这一块保持高亮并穿透浅层。
    * `null` 取消单块；若已提交部位，区域高亮回来。
    */
   setCommittedStructure: (structureId: StructureId | null) => void;
+  /**
+   * 一次提交多块。每一块都保持高亮并穿透浅层，互不顶掉。
+   * 空数组清空。不在网格表里的 ID 忽略。不触发画布 `onSelect`。
+   */
+  setCommittedStructures: (structureIds: readonly StructureId[]) => void;
   /**
    * 结构包围盒中心在画布上的位置，供名称标注摆放。
    *
@@ -130,6 +135,7 @@ export function mountAnatomyScene(container: HTMLElement, options: AnatomyViewer
       clearPreview: () => undefined,
       setCommittedRegion: () => undefined,
       setCommittedStructure: () => undefined,
+      setCommittedStructures: () => undefined,
       getStructureScreenPoint: () => null,
       dispose: () => undefined,
     };
@@ -164,9 +170,11 @@ class AnatomyScene implements AnatomyViewerHandle {
   private previewRegion: PanelRegion | null = null;
   private previewStructureId: string | null = null;
   private committedRegion: PanelRegion | null = null;
+  private committedStructureIds: string[] = [];
   private meshesBound = false;
   private pendingHover: string | null | undefined;
   private pendingSelection: string | null | undefined;
+  private pendingCommitted = false;
   private pendingPreview = false;
   private pendingRegion = false;
   private frontSign: 1 | -1 = -1;
@@ -257,7 +265,18 @@ class AnatomyScene implements AnatomyViewerHandle {
   }
 
   setCommittedStructure(structureId: StructureId | null): void {
-    this.setSelectedStructure(structureId);
+    this.setCommittedStructures(structureId ? [structureId] : []);
+  }
+
+  setCommittedStructures(structureIds: readonly StructureId[]): void {
+    this.committedStructureIds = [...structureIds];
+
+    if (!this.meshesBound) {
+      this.pendingCommitted = true;
+      return;
+    }
+
+    this.applyCommittedStructures();
   }
 
   getStructureScreenPoint(structureId: StructureId): StructureScreenPoint | null {
@@ -717,6 +736,11 @@ class AnatomyScene implements AnatomyViewerHandle {
       this.applyHover(structureId);
     }
 
+    if (this.pendingCommitted) {
+      this.pendingCommitted = false;
+      this.applyCommittedStructures();
+    }
+
     if (this.pendingSelection !== undefined) {
       const structureId = this.pendingSelection;
       this.pendingSelection = undefined;
@@ -802,7 +826,10 @@ class AnatomyScene implements AnatomyViewerHandle {
   }
 
   private applySelection(structureId: string | null): void {
-    if (structureId === this.selectedId) {
+    const sameCommitted =
+      structureId === this.selectedId && (structureId !== null || this.committedStructureIds.length === 0);
+
+    if (sameCommitted) {
       return;
     }
 
@@ -811,8 +838,29 @@ class AnatomyScene implements AnatomyViewerHandle {
     }
 
     this.selectedId = structureId;
+    this.committedStructureIds = structureId ? [structureId] : [];
     this.highlight.setSelected(structureId ? (this.meshById.get(structureId) ?? null) : null);
     this.options.onSelect?.(structureId);
+  }
+
+  /** 提交高亮，不回调 `onSelect`，避免和面板的选择状态来回翻转。 */
+  private applyCommittedStructures(): void {
+    const meshes: Mesh[] = [];
+    const resolved: string[] = [];
+
+    for (const structureId of this.committedStructureIds) {
+      const mesh = this.meshById.get(structureId);
+
+      if (!mesh) {
+        continue;
+      }
+
+      meshes.push(mesh);
+      resolved.push(structureId);
+    }
+
+    this.highlight.setSelectedMeshes(meshes);
+    this.selectedId = resolved.length === 1 ? resolved[0] : null;
   }
 
   private orbitBy(yawDeg: number, pitchDeg: number): void {

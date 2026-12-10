@@ -1,4 +1,4 @@
-import { BoxGeometry, Mesh } from 'three';
+import { BoxGeometry, Mesh, type MeshBasicMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { HighlightController } from './highlight';
 import { createAnatomyMaterials } from './materials';
@@ -26,7 +26,7 @@ describe('HighlightController', () => {
     materials.dispose();
   });
 
-  it('选中保持描边，悬停另一片时不把两片都涂成悬停色', () => {
+  it('选中块保持高亮和穿透层，悬停另一片不再给它穿透层', () => {
     const materials = createAnatomyMaterials();
     const selected = new Mesh(new BoxGeometry());
     const hovered = new Mesh(new BoxGeometry());
@@ -38,9 +38,12 @@ describe('HighlightController', () => {
     highlight.setHovered(hovered);
 
     expect(hovered.material).toBe(materials.hover);
-    expect(selected.material).toBe(materials.muscle);
+    expect(selected.material).toBe(materials.hover);
     expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(true);
+    expect(revealOf(selected)?.material).toBe(materials.reveal);
+    expect((revealOf(selected)?.material as MeshBasicMaterial).depthTest).toBe(false);
     expect(hovered.children.some((child) => child.name === 'selection-shell')).toBe(false);
+    expect(revealOf(hovered)).toBeUndefined();
 
     highlight.dispose();
     selected.geometry.dispose();
@@ -65,11 +68,16 @@ describe('HighlightController', () => {
     expect(selected.material).toBe(materials.muscle);
     expect(other.material).toBe(materials.muscle);
     expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(false);
+    expect(revealOf(selected)).toBeUndefined();
+    expect(revealOf(preview)?.material).toBe(materials.reveal);
 
     highlight.setPreviewMeshes([]);
 
     expect(preview.material).toBe(materials.muscle);
+    expect(revealOf(preview)).toBeUndefined();
+    expect(selected.material).toBe(materials.hover);
     expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(true);
+    expect(revealOf(selected)?.material).toBe(materials.reveal);
 
     highlight.dispose();
     selected.geometry.dispose();
@@ -96,14 +104,16 @@ describe('HighlightController', () => {
 
     highlight.setSelected(chest);
 
-    expect(chest.material).toBe(materials.muscle);
+    expect(chest.material).toBe(materials.hover);
     expect(otherChest.material).toBe(materials.muscle);
     expect(chest.children.some((child) => child.name === 'selection-shell')).toBe(true);
+    expect(revealOf(chest)?.material).toBe(materials.reveal);
 
     highlight.setSelected(null);
 
     expect(chest.material).toBe(materials.hover);
     expect(otherChest.material).toBe(materials.hover);
+    expect(revealOf(chest)).toBeUndefined();
 
     highlight.dispose();
     chest.geometry.dispose();
@@ -111,4 +121,41 @@ describe('HighlightController', () => {
     shoulder.geometry.dispose();
     materials.dispose();
   });
+
+  it('一次提交两块都保持高亮和穿透层，清空后回到基底材质', () => {
+    const materials = createAnatomyMaterials();
+    const clavicular = new Mesh(new BoxGeometry());
+    const sternocostal = new Mesh(new BoxGeometry());
+    const other = new Mesh(new BoxGeometry());
+    const highlight = new HighlightController(materials);
+    highlight.register(clavicular, 'muscle');
+    highlight.register(sternocostal, 'muscle');
+    highlight.register(other, 'muscle');
+
+    highlight.setSelectedMeshes([clavicular, sternocostal]);
+
+    expect(clavicular.material).toBe(materials.hover);
+    expect(sternocostal.material).toBe(materials.hover);
+    expect(other.material).toBe(materials.muscle);
+    expect((revealOf(clavicular)?.material as MeshBasicMaterial).depthTest).toBe(false);
+    expect((revealOf(sternocostal)?.material as MeshBasicMaterial).depthWrite).toBe(false);
+    expect(revealOf(other)).toBeUndefined();
+
+    highlight.setSelectedMeshes([]);
+
+    expect(clavicular.material).toBe(materials.muscle);
+    expect(sternocostal.material).toBe(materials.muscle);
+    expect(revealOf(clavicular)).toBeUndefined();
+    expect(revealOf(sternocostal)).toBeUndefined();
+
+    highlight.dispose();
+    clavicular.geometry.dispose();
+    sternocostal.geometry.dispose();
+    other.geometry.dispose();
+    materials.dispose();
+  });
 });
+
+function revealOf(mesh: Mesh): Mesh | undefined {
+  return mesh.children.find((child) => child.name === 'selection-reveal') as Mesh | undefined;
+}
