@@ -50,7 +50,6 @@ function syncCommittedHighlight(
 
   api.setCommittedRegion(null);
   api.setCommittedStructures(ids);
-  viewerRef.current?.setSelectedStructure(null);
   return 'multi';
 }
 
