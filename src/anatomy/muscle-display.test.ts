@@ -22,14 +22,11 @@ describe('muscle display helpers', () => {
     expect(precisionFor(row!)).toBe('部分');
   });
 
-  it('胸大肌组标题按左右连续区间各插一次', () => {
+  it('胸部列表只包含可选肌肉，保留分部和原有顺序', () => {
     const items = buildRegionMuscleListItems(muscleCatalogEntries, '胸');
-    const pecHeaders = items.filter(
-      (item): item is Extract<typeof item, { kind: 'group-header' }> =>
-        item.kind === 'group-header' && item.title.includes('胸大肌'),
-    );
 
-    expect(pecHeaders).toHaveLength(2);
+    expect(items.some((entry) => entry.structureId === 'bp3d:BP5582')).toBe(true);
+    expect(items).toEqual(muscleCatalogEntries.filter((entry) => entry.panelRegion === '胸'));
   });
 
   it('腰横突间肌两条用目视后的界面覆盖', () => {

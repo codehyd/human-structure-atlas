@@ -7,10 +7,11 @@ import {
 } from './background-opacity';
 
 describe('clampBackgroundOpacity', () => {
-  it('实是 1，透约 8%，默认约一半', () => {
+  it('实是 1，透约 8%，默认不透明', () => {
     expect(clampBackgroundOpacity(1)).toBe(BACKGROUND_OPACITY_SOLID);
     expect(clampBackgroundOpacity(0.08)).toBe(BACKGROUND_OPACITY_GHOST);
-    expect(clampBackgroundOpacity(0.5)).toBe(BACKGROUND_OPACITY_DEFAULT);
+    expect(BACKGROUND_OPACITY_DEFAULT).toBe(1);
+    expect(clampBackgroundOpacity(0.5)).toBe(0.5);
   });
 
   it('超出两端时夹在实和透之间', () => {

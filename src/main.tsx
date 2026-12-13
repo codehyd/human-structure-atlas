@@ -1,15 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StructureId } from './anatomy';
-import { muscleCatalogById } from './anatomy/terminology';
 import type { PanelRegion } from './anatomy/terminology';
-import {
-  browseEntryForPanelRegion,
-  type BrowseEntryId,
-  DEFAULT_BROWSE_ENTRY,
-  DEFAULT_PANEL_REGION,
-  firstRegionForBrowseEntry,
-} from './features/anatomy-viewer/browse-taxonomy';
 import { MuscleBrowserPanel } from './features/anatomy-viewer/components/muscle-browser-panel';
 import { MuscleListSheet } from './features/anatomy-viewer/components/muscle-list-sheet';
 import { TopBar } from './features/anatomy-viewer/components/top-bar';
@@ -20,62 +12,34 @@ import { mountAnatomyScene, type AnatomyViewerHandle } from './features/anatomy-
 import { viewerHighlightApi } from './features/anatomy-viewer/viewer-highlight-api';
 import './styles.css';
 
-function syncCommittedHighlight(
-  viewerRef: RefObject<AnatomyViewerHandle | null>,
-  selectedIds: ReadonlySet<StructureId>,
-  regionPreviewRegion: PanelRegion | null,
-): 'region' | 'single' | 'multi' {
-  const api = viewerHighlightApi(viewerRef.current);
-  const ids = [...selectedIds];
-
-  if (ids.length === 0) {
-    api.setCommittedStructure(null);
-    viewerRef.current?.setSelectedStructure(null);
-
-    if (regionPreviewRegion) {
-      api.setCommittedRegion(regionPreviewRegion);
-    } else {
-      api.setCommittedRegion(null);
-    }
-
-    return 'region';
-  }
-
-  if (ids.length === 1) {
-    api.setCommittedRegion(null);
-    api.setCommittedStructure(ids[0]);
-    viewerRef.current?.setSelectedStructure(ids[0]);
-    return 'single';
-  }
-
-  api.setCommittedRegion(null);
-  api.setCommittedStructures(ids);
-  return 'multi';
-}
-
 export function App() {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<AnatomyViewerHandle | null>(null);
-  const activeRegionRef = useRef<PanelRegion>(DEFAULT_PANEL_REGION);
-  const initialRegionAppliedRef = useRef(false);
   const [canvasHoveredId, setCanvasHoveredId] = useState<StructureId | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<StructureId>>(() => new Set());
-  const [query, setQuery] = useState('');
-  const [browseEntry, setBrowseEntry] = useState<BrowseEntryId>(DEFAULT_BROWSE_ENTRY);
-  const [activeRegion, setActiveRegion] = useState<PanelRegion>(DEFAULT_PANEL_REGION);
-  const [regionPreviewRegion, setRegionPreviewRegion] = useState<PanelRegion | null>(DEFAULT_PANEL_REGION);
+  const [previewRegion, setPreviewRegion] = useState<PanelRegion | null>(null);
   const [muscleListOpen, setMuscleListOpen] = useState(false);
   const [muscleMenuOpen, setMuscleMenuOpen] = useState(false);
   const muscleListToggleRef = useRef<HTMLButtonElement>(null);
   const compact = useCompactLayout();
 
-  activeRegionRef.current = activeRegion;
-
   const highlight = useCallback(() => viewerHighlightApi(viewerRef.current), []);
 
   useEffect(() => {
-    syncCommittedHighlight(viewerRef, selectedIds, regionPreviewRegion);
-  }, [selectedIds, regionPreviewRegion]);
+    highlight().setCommittedStructures([...selectedIds]);
+  }, [highlight, selectedIds]);
+
+  useEffect(() => {
+    highlight().setCommittedRegion(previewRegion);
+  }, [highlight, previewRegion]);
+
+  const handleMenuChange = useCallback((open: boolean) => {
+    setMuscleMenuOpen(open);
+    if (!open) {
+      setPreviewRegion(null);
+      highlight().clearPreview();
+    }
+  }, [highlight]);
 
   const closeMuscleList = useCallback(() => {
     setMuscleListOpen(false);
@@ -88,27 +52,17 @@ export function App() {
     setMuscleListOpen((open) => !open);
   }, []);
 
-  const applyBrowseEntry = useCallback((entry: BrowseEntryId) => {
-    const region = firstRegionForBrowseEntry(entry);
-    setBrowseEntry(entry);
-    setQuery('');
-    setActiveRegion(region);
-
+  const commitRegionPreview = (region: PanelRegion) => {
     if (selectedIds.size === 0) {
-      setRegionPreviewRegion(region);
+      setPreviewRegion(region);
     }
-  }, [selectedIds.size]);
-
-  const commitRegionPreview = useCallback((region: PanelRegion) => {
-    setActiveRegion(region);
-
-    if (selectedIds.size === 0) {
-      setRegionPreviewRegion(region);
-    }
-  }, [selectedIds.size]);
+  };
 
   const toggleMuscle = useCallback(
     (structureId: StructureId) => {
+      // 勾选和取消都结束部位预览，空集合表示没有任何选中项。
+      setPreviewRegion(null);
+      highlight().clearPreview();
       setSelectedIds((previous) => {
         const next = new Set(previous);
 
@@ -118,19 +72,11 @@ export function App() {
           next.add(structureId);
         }
 
-        if (next.size === 0) {
-          setRegionPreviewRegion(activeRegionRef.current);
-        }
-
         return next;
       });
     },
-    [],
+    [highlight],
   );
-
-  const clearSearch = useCallback(() => {
-    setQuery('');
-  }, []);
 
   useEffect(() => {
     const element = hostRef.current;
@@ -144,34 +90,17 @@ export function App() {
         setCanvasHoveredId(structureId);
       },
       onSelect: (structureId) => {
-        const region = activeRegionRef.current;
-
+        setPreviewRegion(null);
         if (structureId) {
-          const entry = muscleCatalogById.get(structureId);
-
-          if (entry) {
-            setBrowseEntry(browseEntryForPanelRegion(entry.panelRegion));
-            setActiveRegion(entry.panelRegion);
-          }
-
           toggleMuscle(structureId);
           return;
         }
 
         setSelectedIds(new Set());
-
-        if (region) {
-          setRegionPreviewRegion(region);
-        }
       },
     });
 
     viewerRef.current = handle;
-
-    if (!initialRegionAppliedRef.current) {
-      initialRegionAppliedRef.current = true;
-      syncCommittedHighlight(viewerRef, new Set(), DEFAULT_PANEL_REGION);
-    }
 
     return () => {
       handle.dispose();
@@ -181,16 +110,10 @@ export function App() {
 
   const musclePanel = (
     <MuscleBrowserPanel
-      query={query}
-      browseEntry={browseEntry}
-      activeRegion={activeRegion}
       selectedIds={selectedIds}
       layout={compact ? 'sheet' : 'sidebar'}
       panelId="muscle-list-panel"
-      onMenuOpenChange={setMuscleMenuOpen}
-      onQueryChange={setQuery}
-      onClearSearch={clearSearch}
-      onBrowseEntryChange={applyBrowseEntry}
+      onMenuOpenChange={handleMenuChange}
       onCommitRegionPreview={commitRegionPreview}
       onToggleMuscle={toggleMuscle}
       onPreviewRegion={(region) => {
@@ -246,8 +169,7 @@ export function App() {
         <MuscleListSheet
           open={muscleListOpen}
           onClose={closeMuscleList}
-          onNavigateBack={clearSearch}
-          allowEscapeClose={!query.trim() && !muscleMenuOpen}
+          allowEscapeClose={!muscleMenuOpen}
         >
           {musclePanel}
         </MuscleListSheet>

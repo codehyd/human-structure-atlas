@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import type { StructureId } from '../../../anatomy';
-import { displayPrimaryLabel, type MuscleListItem } from '../../../anatomy/muscle-display';
+import { displayPrimaryLabel } from '../../../anatomy/muscle-display';
 import type { MuscleCatalogEntry } from '../../../anatomy/terminology';
 import type { PanelRegion } from '../../../anatomy/terminology';
 import { muscleCatalogById } from '../../../anatomy/terminology';
@@ -10,7 +10,7 @@ import styles from './region-muscle-menu.module.css';
 export interface RegionMuscleMenuProps {
   id: string;
   region: PanelRegion;
-  items: MuscleListItem[];
+  items: MuscleCatalogEntry[];
   selectedIds: ReadonlySet<StructureId>;
   layout: 'sidebar' | 'sheet';
   anchor: HTMLButtonElement | null;
@@ -34,7 +34,6 @@ export function RegionMuscleMenu({
 }: RegionMuscleMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const selectedList = [...selectedIds];
-  const muscleCount = items.filter((item) => item.kind === 'muscle').length;
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
@@ -99,7 +98,7 @@ export function RegionMuscleMenu({
     >
       <header className={styles.menuHeader}>
         <span className={styles.menuTitle}>{region}肌肉</span>
-        <span className={styles.menuCount}>{muscleCount} 项</span>
+        <span className={styles.menuCount}>{items.length} 项</span>
         {selectedIds.size > 0 ? (
           <span className={styles.selectedSummary}>已选 {selectedIds.size}</span>
         ) : null}
@@ -136,27 +135,17 @@ export function RegionMuscleMenu({
         role="group"
         aria-label={`${region}肌肉列表`}
       >
-        {items.map((item) => {
-          if (item.kind === 'group-header') {
-            return (
-              <div key={item.key} className={styles.groupHeader} role="presentation">
-                {item.title}
-              </div>
-            );
-          }
-
-          return (
-            <MuscleMenuRow
-              key={item.entry.structureId}
-              entry={item.entry}
-              checked={selectedIds.has(item.entry.structureId)}
-              menuItemRefs={menuItemRefs}
-              onToggle={() => onToggleMuscle(item.entry.structureId)}
-              onPreview={() => onPreviewMuscle(item.entry.structureId)}
-              onClearPreview={() => onPreviewMuscle(null)}
-            />
-          );
-        })}
+        {items.map((entry) => (
+          <MuscleMenuRow
+            key={entry.structureId}
+            entry={entry}
+            checked={selectedIds.has(entry.structureId)}
+            menuItemRefs={menuItemRefs}
+            onToggle={() => onToggleMuscle(entry.structureId)}
+            onPreview={() => onPreviewMuscle(entry.structureId)}
+            onClearPreview={() => onPreviewMuscle(null)}
+          />
+        ))}
       </div>
     </div>
   );

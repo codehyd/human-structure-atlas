@@ -16,7 +16,6 @@ function focusableElements(root: HTMLElement): HTMLElement[] {
 interface MuscleListSheetProps {
   open: boolean;
   onClose: () => void;
-  onNavigateBack?: () => void;
   allowEscapeClose?: boolean;
   children: ReactNode;
 }
@@ -24,17 +23,14 @@ interface MuscleListSheetProps {
 export function MuscleListSheet({
   open,
   onClose,
-  onNavigateBack,
   allowEscapeClose = true,
   children,
 }: MuscleListSheetProps) {
   const sheetRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
-  const onNavigateBackRef = useRef(onNavigateBack);
   const allowEscapeCloseRef = useRef(allowEscapeClose);
 
   onCloseRef.current = onClose;
-  onNavigateBackRef.current = onNavigateBack;
   allowEscapeCloseRef.current = allowEscapeClose;
 
   useEffect(() => {
@@ -43,7 +39,7 @@ export function MuscleListSheet({
     }
 
     const frame = requestAnimationFrame(() => {
-      document.getElementById(MUSCLE_SEARCH_INPUT_ID)?.focus();
+      sheetRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
     });
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -56,10 +52,6 @@ export function MuscleListSheet({
         event.stopImmediatePropagation();
 
         if (!allowEscapeCloseRef.current) {
-          if (onNavigateBackRef.current) {
-            onNavigateBackRef.current();
-          }
-
           return;
         }
 
@@ -121,7 +113,7 @@ export function MuscleListSheet({
         className={styles.sheet}
         role="dialog"
         aria-modal="true"
-        aria-label="肌肉列表"
+        aria-label="身体部位"
       >
         <header className={styles.header}>
           <h2 className={styles.title}>肌肉列表</h2>

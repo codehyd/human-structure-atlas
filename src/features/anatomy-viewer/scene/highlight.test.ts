@@ -1,4 +1,4 @@
-import { BoxGeometry, Mesh, type MeshBasicMaterial } from 'three';
+import { BoxGeometry, Mesh, type MeshStandardMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { HighlightController } from './highlight';
 import { createAnatomyMaterials } from './materials';
@@ -37,11 +37,11 @@ describe('HighlightController', () => {
     highlight.setSelected(selected);
     highlight.setHovered(hovered);
 
-    expect(hovered.material).toBe(materials.preview);
+    expect(hovered.material).toBe(materials.hover);
     expect(selected.material).toBe(materials.hover);
     expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(true);
     expect(revealOf(selected)?.material).toBe(materials.reveal);
-    expect((revealOf(selected)?.material as MeshBasicMaterial).depthTest).toBe(false);
+    expect((revealOf(selected)?.material as MeshStandardMaterial).depthTest).toBe(false);
     expect(hovered.children.some((child) => child.name === 'selection-shell')).toBe(false);
     expect(revealOf(hovered)).toBeUndefined();
 
@@ -64,13 +64,17 @@ describe('HighlightController', () => {
     highlight.setSelected(selected);
     highlight.setPreviewMeshes([preview]);
 
-    expect(preview.material).toBe(materials.preview);
-    expect(preview.material).not.toBe(materials.hover);
+    expect(preview.material).toBe(materials.hover);
+    expect(materials.hover.color.equals(materials.reveal.color)).toBe(true);
+    expect(materials.hover.color.equals(materials.outline.color)).toBe(true);
+    expect(materials.hover.isMeshStandardMaterial).toBe(true);
+    expect(materials.reveal.isMeshStandardMaterial).toBe(true);
+    expect(materials.reveal.roughness).toBe(materials.hover.roughness);
     expect(selected.material).toBe(materials.hover);
     expect(other.material).toBe(materials.muscle);
     expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(true);
     expect(revealOf(selected)?.material).toBe(materials.reveal);
-    expect((revealOf(selected)?.material as MeshBasicMaterial).depthTest).toBe(false);
+    expect((revealOf(selected)?.material as MeshStandardMaterial).depthTest).toBe(false);
     expect(revealOf(preview)).toBeUndefined();
     expect(preview.children.some((child) => child.name === 'selection-shell')).toBe(false);
 
@@ -89,7 +93,7 @@ describe('HighlightController', () => {
     materials.dispose();
   });
 
-  it('悬停的就是已选项时保持暖橙金，不叠第二套预览', () => {
+  it('悬停的就是已选项时保持统一高亮，不叠第二套预览', () => {
     const materials = createAnatomyMaterials();
     const selected = new Mesh(new BoxGeometry());
     const highlight = new HighlightController(materials);
@@ -159,8 +163,8 @@ describe('HighlightController', () => {
     expect(clavicular.material).toBe(materials.hover);
     expect(sternocostal.material).toBe(materials.hover);
     expect(other.material).toBe(materials.muscle);
-    expect((revealOf(clavicular)?.material as MeshBasicMaterial).depthTest).toBe(false);
-    expect((revealOf(sternocostal)?.material as MeshBasicMaterial).depthWrite).toBe(false);
+    expect((revealOf(clavicular)?.material as MeshStandardMaterial).depthTest).toBe(false);
+    expect((revealOf(sternocostal)?.material as MeshStandardMaterial).depthWrite).toBe(false);
     expect(revealOf(other)).toBeUndefined();
 
     highlight.setSelectedMeshes([]);
@@ -177,7 +181,7 @@ describe('HighlightController', () => {
     materials.dispose();
   });
 
-  it('选中后其他肌肉约一半透明，实为不透明，透约 8%，骨骼不参与', () => {
+  it('选中后其他肌肉默认不透明，实为不透明，透约 8%，骨骼不参与', () => {
     const materials = createAnatomyMaterials();
     const selected = new Mesh(new BoxGeometry());
     const other = new Mesh(new BoxGeometry());
@@ -186,7 +190,8 @@ describe('HighlightController', () => {
     highlight.register(other, 'tendon');
 
     highlight.setSelected(selected);
-    expect(materials.muscle.opacity).toBeCloseTo(0.5);
+    expect(materials.muscle.opacity).toBe(1);
+    expect(materials.muscle.transparent).toBe(false);
     highlight.setSelected(null);
     highlight.setBackgroundOpacity(0.08);
     expect(materials.muscle.opacity).toBe(1);
@@ -253,7 +258,7 @@ describe('HighlightController', () => {
     highlight.setSelected(deep);
 
     expect(revealOf(deep)?.material).toBe(materials.reveal);
-    expect((revealOf(deep)?.material as MeshBasicMaterial).depthTest).toBe(false);
+    expect((revealOf(deep)?.material as MeshStandardMaterial).depthTest).toBe(false);
     expect(highlight.getPositionHint()).toBe('xray');
 
     highlight.dispose();
@@ -279,7 +284,7 @@ describe('HighlightController', () => {
     materials.dispose();
   });
 
-  it('独立查看不叠平坦穿透色', () => {
+  it('独立查看不叠穿透提示', () => {
     const materials = createAnatomyMaterials();
     const deep = new Mesh(new BoxGeometry());
     const highlight = new HighlightController(materials);

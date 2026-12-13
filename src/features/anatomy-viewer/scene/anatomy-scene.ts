@@ -204,6 +204,7 @@ class AnatomyScene implements AnatomyViewerHandle {
   private userMoved = false;
   private disposed = false;
   private generation = 0;
+  private dismissedHoverId: StructureId | null = null;
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
   private previewRegion: PanelRegion | null = null;
@@ -718,6 +719,7 @@ class AnatomyScene implements AnatomyViewerHandle {
   };
 
   private readonly onPointerLeave = (): void => {
+    this.dismissedHoverId = null;
     this.applyHover(null);
   };
 
@@ -878,13 +880,39 @@ class AnatomyScene implements AnatomyViewerHandle {
   };
 
   private hoverAt(clientX: number, clientY: number): void {
-    this.applyHover(this.pickStructure(clientX, clientY));
+    const hit = this.pickStructure(clientX, clientY);
+
+    // 取消后，指针离开该肌肉再进入时才恢复悬停色。
+    if (hit !== null && hit === this.dismissedHoverId) {
+      return;
+    }
+
+    this.dismissedHoverId = null;
+    this.applyHover(hit);
   }
 
   /** 普通点选不改镜头。聚焦只走 `focusSelection`。 */
   private selectAt(clientX: number, clientY: number): void {
-    this.applySelection(this.pickStructure(clientX, clientY));
-    this.hoverAt(clientX, clientY);
+    const structureId = this.pickStructure(clientX, clientY);
+
+    this.dismissedHoverId = null;
+    if (structureId === null) {
+      this.applyHover(null);
+      return;
+    }
+
+    const removing = this.committedStructureIds.includes(structureId);
+    if (removing) {
+      this.dismissedHoverId = structureId;
+    }
+    this.applyHover(removing ? null : structureId);
+
+    // 每次命中都交给页面切换，保留多选中的其他项。
+    if (this.options.onSelect) {
+      this.options.onSelect(structureId);
+    } else {
+      this.applySelection(removing ? null : structureId);
+    }
   }
 
   private pickStructure(clientX: number, clientY: number): string | null {
@@ -1257,7 +1285,6 @@ function disposeStaleMaterials(materials: Set<Material>, current: AnatomyMateria
     current.fascia,
     current.bone,
     current.hover,
-    current.preview,
     current.outline,
     current.reveal,
   ]);

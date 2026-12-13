@@ -1,5 +1,13 @@
 # 人体解剖图谱当前状态
 
+- 2026-12-13 产品负责人指定以本地审核版为准，源码使用 main，静态站点使用 gh-pages。旧版交付和派工记录仅供追溯。
+- 已取消图谱项目未结束的 Multica 任务 CODE-15、16、24–41。没有继续派工。
+- 本版直接列出身体部位，支持子肌肉多选、再次点击取消和空白处保留已选项。高亮使用受光肉红色，周围组织保持不透明。聚焦、独立查看和透明度控件尚未接入。
+- 发布前已通过 80 项测试与 Pages 子路径构建。
+
+## 历史记录
+
+
 - **核对日期** 2026-12-13（北京时间）
 - **当前交付** 产品已确认肌肉工具栏与部位浮层方案。**CODE-27** 跟踪正式实现的审查与验收，交付负责人协调，产品代码为 **`1122fd2`**。
 - **当前阶段** **CODE-26** 分栏分类浏览与离岛式布局：**R2 待产品审核**（**in_review**）。**12/9 体验反馈轮（R2）** 验收尖端 **`6841373`**（壳层 `3f09830`、场景 `656369e`，多块接线修复后 QA 已通过）。**已发布** [GitHub Pages](https://codehyd.github.io/human-structure-atlas/) 产品代码锚点仍为 **`94f0d30`**（见下表，不因 R2 改写）。开发分支 `agent/frontend/code-26-island-browse`，base **CODE-25** @ **`0e1fa12`**。R1 四档路径与审查/Web 3D 锚点 `94f0d30`；草稿 PR 仍待以 CODE-25 为 base 创建。**CODE-25** 仍为 **产品审核中**（[PR #3](https://github.com/codehyd/human-structure-atlas/pull/3)）。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 决策不变。

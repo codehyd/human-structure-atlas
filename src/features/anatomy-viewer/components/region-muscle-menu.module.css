@@ -172,17 +172,21 @@
 
 .selectedChips {
   display: flex;
+  box-sizing: border-box;
+  flex: none;
   flex-wrap: wrap;
   gap: 4px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--color-atlas-border);
-  max-height: 76px;
+  max-height: 81px;
+  overscroll-behavior: contain;
   overflow: auto;
 }
 
 .selectedChip {
+  box-sizing: border-box;
   max-width: 100%;
-  min-height: 32px;
+  height: 32px;
   padding: 4px 8px;
   border: 1px solid var(--color-atlas-border);
   border-radius: 999px;
@@ -203,15 +207,6 @@
   padding: 6px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-}
-
-.groupHeader {
-  padding: 10px 8px 5px;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: var(--color-atlas-group-title);
 }
 
 .menuRow {

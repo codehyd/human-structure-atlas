@@ -177,79 +177,12 @@ export function sideLabelForId(structureId: StructureId): string | null {
   return row ? sideLabelFor(row) : null;
 }
 
-export interface MuscleListGroupHeader {
-  kind: 'group-header';
-  key: string;
-  title: string;
-}
-
-export interface MuscleListRow {
-  kind: 'muscle';
-  entry: MuscleCatalogEntry;
-}
-
-export type MuscleListItem = MuscleListGroupHeader | MuscleListRow;
-
-function wholeMuscleGroupTitle(notes: string): string | null {
-  const muscle = muscleNameFromWholeNote(notes);
-
-  if (!muscle) {
-    return null;
-  }
-
-  return `${muscle} · 没有整块，下面是可点选的部分`;
-}
-
-function groupTitleForEntry(entry: MuscleCatalogEntry): string | null {
-  const row = terminologyById().get(entry.structureId);
-  const notes = row?.notes ?? '';
-
-  if (!WHOLE_MUSCLE_NOTE.test(notes)) {
-    return null;
-  }
-
-  return wholeMuscleGroupTitle(notes);
-}
-
-/** 部位内列表：无整块备注的连续区间前各插一次组标题，不重排条目。 */
+/** 保留目录顺序，只返回可选的肌肉。 */
 export function buildRegionMuscleListItems(
   entries: readonly MuscleCatalogEntry[],
   region: PanelRegion,
-): MuscleListItem[] {
-  const inRegion = entries.filter((entry) => entry.panelRegion === region);
-  const items: MuscleListItem[] = [];
-  let index = 0;
-
-  while (index < inRegion.length) {
-    const entry = inRegion[index];
-    const title = groupTitleForEntry(entry);
-
-    if (!title) {
-      items.push({ kind: 'muscle', entry });
-      index += 1;
-      continue;
-    }
-
-    let end = index + 1;
-
-    while (end < inRegion.length && groupTitleForEntry(inRegion[end]) === title) {
-      end += 1;
-    }
-
-    const runLength = end - index;
-
-    if (runLength >= 2) {
-      items.push({ kind: 'group-header', key: `group-${title}-${index}`, title });
-    }
-
-    for (let offset = index; offset < end; offset += 1) {
-      items.push({ kind: 'muscle', entry: inRegion[offset] });
-    }
-
-    index = end;
-  }
-
-  return items;
+): MuscleCatalogEntry[] {
+  return entries.filter((entry) => entry.panelRegion === region);
 }
 
 const regionCounts = new Map(

@@ -1,7 +1,8 @@
-import { BackSide, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, ShadowMaterial } from 'three';
+import { BackSide, DoubleSide, FrontSide, MeshBasicMaterial, MeshStandardMaterial, ShadowMaterial } from 'three';
 import type { SurfaceRole } from '../../../anatomy';
 
 const ENV_INTENSITY = 0.28;
+const MUSCLE_RED = '#AF3933';
 
 export interface AnatomyMaterials {
   muscle: MeshStandardMaterial;
@@ -10,11 +11,9 @@ export interface AnatomyMaterials {
   fascia: MeshStandardMaterial;
   bone: MeshStandardMaterial;
   hover: MeshStandardMaterial;
-  /** 悬停或预览另一块时的浅金。比已选的暖橙金更淡，不代替选中色。 */
-  preview: MeshStandardMaterial;
   outline: MeshBasicMaterial;
-  /** 位置提示。平坦穿透色，不参与深度测试，只说明深层目标在哪。 */
-  reveal: MeshBasicMaterial;
+  /** 位置提示。深层目标沿用表面光照，跳过前方组织的深度遮挡。 */
+  reveal: MeshStandardMaterial;
   ground: ShadowMaterial;
   forSurface: (role: SurfaceRole) => MeshStandardMaterial;
   dispose: () => void;
@@ -32,36 +31,20 @@ export function createAnatomyMaterials(): AnatomyMaterials {
   const ligament = standard('#DDD4C8', 0.66);
   const fascia = standard('#CFC6B8', 0.8);
   const bone = standard('#E7E1D6', 0.48);
-  const hover = new MeshStandardMaterial({
-    color: '#E08B78',
-    emissive: '#E08B78',
-    emissiveIntensity: 0.22,
-    roughness: 0.48,
-    metalness: 0,
-    envMapIntensity: ENV_INTENSITY,
-    side: DoubleSide,
-  });
-  const preview = new MeshStandardMaterial({
-    color: '#F4E4BC',
-    emissive: '#E8C98A',
-    emissiveIntensity: 0.1,
-    roughness: 0.52,
-    metalness: 0,
-    envMapIntensity: ENV_INTENSITY,
-    side: DoubleSide,
-  });
+  const hover = standard(MUSCLE_RED, 0.51);
+  hover.emissive.set('#681B17');
+  hover.emissiveIntensity = 0.12;
+
   const outline = new MeshBasicMaterial({
-    color: '#E8C98A',
+    color: MUSCLE_RED,
     side: BackSide,
   });
-  const reveal = new MeshBasicMaterial({
-    color: '#E08B78',
-    transparent: true,
-    opacity: 1,
-    depthTest: false,
-    depthWrite: false,
-    side: DoubleSide,
-  });
+  // 保留肌腹受光起伏，穿透显示时避免背面覆盖正面。
+  const reveal = hover.clone();
+  reveal.side = FrontSide;
+  reveal.transparent = true;
+  reveal.depthTest = false;
+  reveal.depthWrite = false;
   const ground = new ShadowMaterial({ opacity: 0.38 });
   const surfaces: Record<SurfaceRole, MeshStandardMaterial> = { muscle, tendon, ligament, fascia };
 
@@ -72,7 +55,6 @@ export function createAnatomyMaterials(): AnatomyMaterials {
     fascia,
     bone,
     hover,
-    preview,
     outline,
     reveal,
     ground,
@@ -84,7 +66,6 @@ export function createAnatomyMaterials(): AnatomyMaterials {
       fascia.dispose();
       bone.dispose();
       hover.dispose();
-      preview.dispose();
       outline.dispose();
       reveal.dispose();
       ground.dispose();

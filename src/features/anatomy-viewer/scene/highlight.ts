@@ -16,13 +16,7 @@ const REVEAL_NAME = 'selection-reveal';
 const SHELL_SCALE = 1.02;
 const REVEAL_ORDER = 5;
 
-/**
- * 悬停另一块时用更淡的浅金。已选保持暖橙金、描边，并在需要时保留位置提示。
- *
- * 位置提示是不写深度的平坦穿透色，只说明深层目标在哪。
- * 未选肌肉变透后能看见真实明暗时撤掉；只剩骨骼挡住时留下。
- * 预览不会把描边和穿透层从已选上挪走。
- */
+/** 悬停、预览和选中共用同一颜色。被遮挡的选中项另加同色位置提示。 */
 export class HighlightController {
   private readonly baseMaterials = new Map<Mesh, MeshStandardMaterial>();
   private readonly previewMeshes = new Set<Mesh>();
@@ -78,10 +72,7 @@ export class HighlightController {
     this.apply();
   }
 
-  /**
-   * 卡片预览。浅金落在这些片上，不改已提交的集合。
-   * 已选仍保留暖橙金、描边和自己的位置提示。
-   */
+  /** 卡片预览不改已提交的集合。 */
   setPreviewMeshes(meshes: readonly Mesh[]): void {
     this.previewMeshes.clear();
 
@@ -120,7 +111,7 @@ export class HighlightController {
     return this.backgroundOpacity;
   }
 
-  /** 独立查看时撤掉平坦穿透色，留下受光表面。可见性由场景负责。 */
+  /** 独立查看时撤掉穿透提示，留下受光表面。可见性由场景负责。 */
   setIsolated(isolated: boolean): void {
     this.isolated = isolated;
     this.apply();
@@ -176,19 +167,13 @@ export class HighlightController {
     const showRegion = !previewing && !hasSelection;
 
     for (const [mesh, material] of this.baseMaterials) {
-      const selected = hasSelection && this.selectedMeshes.has(mesh);
-      const pale =
-        !selected && (this.previewMeshes.has(mesh) || (!previewing && hasSelection && mesh === this.hovered));
-      const inRegion = showRegion && this.regionMeshes.has(mesh);
-      const inCanvasHover = !previewing && !hasSelection && mesh === this.hovered;
+      const highlighted =
+        this.selectedMeshes.has(mesh) ||
+        this.previewMeshes.has(mesh) ||
+        (showRegion && this.regionMeshes.has(mesh)) ||
+        (!previewing && mesh === this.hovered);
 
-      if (selected || inRegion || inCanvasHover) {
-        mesh.material = this.materials.hover;
-      } else if (pale) {
-        mesh.material = this.materials.preview;
-      } else {
-        mesh.material = material;
-      }
+      mesh.material = highlighted ? this.materials.hover : material;
     }
 
     this.syncLayer(this.shells, [...this.selectedMeshes], (mesh) => this.createShell(mesh));
