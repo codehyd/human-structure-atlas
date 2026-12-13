@@ -1,10 +1,18 @@
 # 人体解剖图谱当前状态
 
-- **核对日期** 2026-12-10（北京时间）
+- **核对日期** 2026-12-13（北京时间）
+- **当前交付** 产品已确认肌肉工具栏与部位浮层方案。**CODE-27** 跟踪正式实现的审查与验收，交付负责人协调，产品代码为 **`1122fd2`**。
 - **当前阶段** **CODE-26** 分栏分类浏览与离岛式布局：**R2 待产品审核**（**in_review**）。**12/9 体验反馈轮（R2）** 验收尖端 **`6841373`**（壳层 `3f09830`、场景 `656369e`，多块接线修复后 QA 已通过）。**已发布** [GitHub Pages](https://codehyd.github.io/human-structure-atlas/) 产品代码锚点仍为 **`94f0d30`**（见下表，不因 R2 改写）。开发分支 `agent/frontend/code-26-island-browse`，base **CODE-25** @ **`0e1fa12`**。R1 四档路径与审查/Web 3D 锚点 `94f0d30`；草稿 PR 仍待以 CODE-25 为 base 创建。**CODE-25** 仍为 **产品审核中**（[PR #3](https://github.com/codehyd/human-structure-atlas/pull/3)）。**CODE-24** [PR #2](https://github.com/codehyd/human-structure-atlas/pull/2)、**CODE-16** [PR #1](https://github.com/codehyd/human-structure-atlas/pull/1) 决策不变。
 - **当前负责人** 产品负责人（CODE-26 与 CODE-25 审阅、合并与发布决策）。交付负责人在 CODE-26 issue 已将任务交产品审核。
 - **Multica 任务** **CODE-26**（`01a254c7-d99a-7f1c-81c5-af9fbbe2f52a`，**in_review**）；**CODE-25**（`01a244f1-df8c-71ba-ad0d-ae365361c25b`，**in_review**）；**CODE-24**（`01a235eb-fdc6-7133-be5f-0bc8099d82cd`）；**CODE-16** / **CODE-15** 见下表。
 - **记录维护** 项目文档与交接维护；阶段转换由交付负责人复核
+
+## CODE-27 肌肉工具栏与部位浮层
+
+- **开发分支** `agent/frontend/code-26-muscle-toolbar`，产品代码 **`1122fd2`**，基于 CODE-26 分支的 **`0597295`**。[查看变更](https://github.com/codehyd/human-structure-atlas/compare/agent/frontend/code-26-island-browse...agent/frontend/code-26-muscle-toolbar)
+- **产品确认** 右侧保留独立的 3D 主场景，桌面宽度下约占页面八成。左侧窄工具栏显示大类、部位与肌肉数量。悬停部位可展开浮层，点击可固定，选择具体肌肉会联动 3D 高亮。
+- **已验证** `npm test` 通过 55 项，`VITE_BASE=/human-structure-atlas/ npm run build` 通过。本地生产预览的两份 GLB 均返回 HTTP 200。
+- **待验收** 代码审查与桌面、窄窗、手机宽度回归。重点复测鼠标和键盘操作、胸区双选、全局搜索和 3D 场景手势。窄预览窗的浮层可能覆盖部分模型。
 
 ## CODE-26 离岛分栏浏览（R2 待产品审核）
 
