@@ -4,6 +4,7 @@
   container-type: size;
   overflow: hidden;
   background: radial-gradient(ellipse 42% 64% at 50% 45%, #414044, transparent), var(--color-atlas-canvas);
+  transition: opacity 220ms ease-out;
   --gold: var(--color-atlas-accent);
   --sweep: 360ms cubic-bezier(.22, .65, .3, 1);
 }
@@ -148,13 +149,12 @@
 
 .stage[data-phase='ready'] {
   pointer-events: none;
-  animation: reveal 280ms ease-out forwards;
+  opacity: 0;
 }
 
-.stage[data-phase='ready'] .figure {
-  top: 50%;
-  height: min(86cqh, 175cqw);
-  transition: height 280ms ease-out, top 280ms ease-out;
+/* 临近阈值完成时，从当前透明度自然退场。 */
+@starting-style {
+  .stage[data-phase='loading'] { opacity: 0; }
 }
 
 @keyframes breathe {
@@ -162,14 +162,9 @@
   to { opacity: 1; transform: scaleY(1); }
 }
 
-@keyframes reveal {
-  to { opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .stage *, .stage[data-phase='ready'] .figure {
+  .stage, .stage * {
     transition: none;
     animation: none;
   }
-  .stage[data-phase='ready'] { animation-duration: 1ms; }
 }

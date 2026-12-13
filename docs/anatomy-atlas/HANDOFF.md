@@ -1,27 +1,7 @@
-# 人体解剖图谱交接与迁移
+# 换机与交接
 
-## 日常进度怎么跟
-
-1. 开工先读 [接手入口](START-HERE.md)、[当前状态](STATUS.md) 和当前 Multica issue。核对任务实际分派和可用的 Git 分支。已经存在的交付物从当前版本继续。
-2. 成员在原 issue 留下有意义的变更和证据，包括交付物、分支或 PR、验证结果及剩余项。改动应在可获取的分支或 PR 上留痕，未合并的工作也提供可恢复的提交或由团队授权的备份。
-3. 文档维护者在阶段交接、阻塞变化、合并或发布后更新 `STATUS.md`，让下一人看完就能接着做。已有变更通过原任务的工作分支或单独文档 PR 交付，由队长复核。普通进度留在原任务。阶段交接或确需产品负责人介入时，由既定负责人发送成员提及。
-4. 涉及资产、界面取舍或项目范围的决定，写进任务讨论并在状态中留决策和依据。团队角色、长期指令或模型实际变更后，更新 `team.json`。完成状态依据实际验收证据。
-
-## 同一个 Multica 服务端换电脑或切换执行环境
-
-1. 在旧环境确认代码、资产、状态和未合并成果都能从新环境取得。记录正在执行的任务和最后一个可恢复提交。确认旧运行已完成、已移交或按平台流程停止后，再在新环境重新启动该任务。
-2. 在目标电脑安装并登录 Cursor Agent，通过 Multica 使用同一服务端和工作区。确认 daemon 已连通、目标 Cursor runtime 在线且能实际使用团队模型。登录和令牌通过当地认证流程处理。 [Multica 运行环境](https://multica.ai/docs/daemon-runtimes)
-3. 获取项目仓库及所需的私有参考，绑定项目目录或仓库资源。按需将小队智能体切换到目标 runtime，核对模型和成员指令。工作区、issue 和讨论仍从同一服务端读取。 [Multica 项目资源](https://multica.ai/docs/project-resources)
-4. 从 `STATUS.md` 核对当前 issue 和提交，挑一条小任务验证检出、读取资料、执行和回写。在旧运行尚未结束时先解决重复执行问题。已排队的运行绑定原 runtime，迁移后通过对应 issue 在新环境按需重新派发。 [Multica 运行分配](https://multica.ai/docs/assigning-issues#execution-after-assignment)
-
-## 切换到另一套 Multica 服务端
-
-1. 先从 Git 和私有交接渠道取到仓库、规则、必要资产、`STATUS.md` 和 `team.json`。如果需要完整旧历史，由服务端管理员按部署方式备份或迁移数据库及所需上传数据。仓库中的状态是继续工作用的摘要。 [Multica 自托管备份说明](https://multica.ai/docs/self-host-quickstart)
-2. 在目标服务选择工作区，重新注册目标电脑的 Cursor runtime。根据 `team.json`，按角色名查重，先创建或复用队长，再创建其他智能体并加入小队。保持各角色的模型和值班权限，权限以目标工作区的实际授权为准。
-3. 把清单中的 `{{OWNER_MENTION}}`、`{{LEADER_MENTION}}`、`{{SQUAD_MENTION}}` 替换为目标服务实际的 Multica 结构化提及。成员用目标服务的用户 ID，智能体和小队用新查到的 ID。完成后回读小队及各角色配置。 [Multica 提及语法](https://github.com/multica-ai/multica-cli/blob/main/skills/multica-cli/SKILL.md)
-4. 在目标项目接续尚未完成的工作，把原任务的标题、验收、完成部分、阻塞、分支和验证证据带过去。在 `STATUS.md` 记录旧任务与新任务对应关系。从最后可恢复提交继续，清楚注明历史记录存放位置。
-5. 验证新 runtime 上的一次短运行和回写，再让其他成员接续。若缺少权限、参考资产或旧成果，由队长判定是否需要产品负责人介入。
-
-## 仓库与私有交接资料
-
-随项目仓库保留本目录和两份代码规则。团队清单仅含角色、模型和协作指令。账号凭据、内网连接资料、专用参考图和含内部数据的日志由相应私有渠道保管。发布到 GitHub Pages 前检查构建产物和拟公开提交的资料。
+1. 旧电脑用 `git status -sb` 核对变更。在 STATUS.md 记录任务、已做内容、验证、阻塞、下一步和发布状态。只把需要迁移的源码、资源与文档纳入提交。换机前确认目标提交已推送至获授权的分支，或通过私有渠道转移完整项目。未提交的编辑和对话不会随 clone 迁移。
+2. 新电脑可用 `git clone https://github.com/codehyd/human-structure-atlas.git` 取得 main。如需未合并版本，切换到对应分支并核对提交。打开仓库根目录，运行 `npm run context`。没有命令执行能力时从 AGENTS.md 开始读。无需连接 Multica，archive 仅用于追溯。
+3. 使用 Node.js 24，首次运行 `npm ci`，再用 `npm run dev` 预览。依赖和构建目录在本机生成。不要迁移令牌或个人 AI 配置。
+4. 运行 `npm test` 和 `npm run build`。界面变更还要在浏览器验收。首屏分别检查缓存命中、慢下载、失败重试与首帧交互。选择功能检查列表和画布双向同步、重复点击和空白处保留。
+5. 用户要求发布时，核对目标 GitHub 仓库与分支。main 保存源码，gh-pages 保存构建产物。用 `VITE_BASE=/human-structure-atlas/ npm run build` 构建（PowerShell 先设置 `$env:VITE_BASE='/human-structure-atlas/'`）。核对 dist 中入口、图片、GLB 与许可文件后再部署。验证线上资源和模型，分别记录源码与站点结果。

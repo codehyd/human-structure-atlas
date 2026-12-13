@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "models": "node scripts/pack-models.mjs"
+    "models": "node scripts/pack-models.mjs",
+    "context": "node scripts/context.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

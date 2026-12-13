@@ -1,28 +1,19 @@
 # 人体结构图谱
 
-面向锻炼者和解剖学习者的交互式 3D 人体图谱。首版计划展示全身骨骼肌和骨骼，支持旋转、缩放、中文区域标签、悬停高亮和骨骼层切换。
+面向锻炼者的中文 3D 肌肉图谱。支持按身体部位浏览、点击模型和多选肌肉高亮。[在线查看](https://codehyd.github.io/human-structure-atlas/)
 
-## 开发方向
+## 换电脑或换 AI
 
-- 使用 React、TypeScript 和 Three.js 构建静态前端。先用肩胸区域验证模型覆盖和交互，再扩展全身。
-- 后续加入 3D 训练动作库，按动作变式查看相关肌群。目标设备上的播放流畅度纳入验收。
-- 预留扩展血管、循环系统等人体结构的空间，发布目标为 GitHub Pages。
+打开包含本文件和 package.json 的仓库根目录。项目指令集中在 [AGENTS.md](AGENTS.md)，Claude 和 Gemini 的入口引用同一份规则。若工具未自动读取，发一句「先按 AGENTS.md 接手，再继续当前任务」即可。
 
-## 开发与交接
+使用 Node.js 24 和 npm。在新电脑上获取所需分支后执行下列命令。第一条无需安装项目依赖。
 
-- [项目接手入口](docs/anatomy-atlas/START-HERE.md)
-- [当前状态和下一项工作](docs/anatomy-atlas/STATUS.md)
-- [换机和 Multica 迁移手册](docs/anatomy-atlas/HANDOFF.md)
-- [前端架构规则](.cursor/rules/anatomy-atlas-architecture.mdc)和[注释规则](.cursor/rules/anatomy-atlas-comments.mdc)
-
-当前实现分支加载 Body Explorer `cd2a6391` 的肌肉和骨骼网格。名称面板和完整工具链仍由前端在同一分支上继续。
-
-## 本地运行
-
-```bash
-npm install
-npm test
+```sh
+npm run context
+npm ci
 npm run dev
 ```
 
-`npm run dev` 打开全身站立场景。重置视角回到垂直视野 32°、身高约占视口 85% 的正面机位。悬停只点亮命中的那一片网格。
+打开终端显示的本地地址。浏览器需支持 WebGL 2。日常开发直接使用仓库中的模型。
+
+[项目地图](docs/anatomy-atlas/START-HERE.md) · [当前状态](docs/anatomy-atlas/STATUS.md) · [测试、迁移和发布](docs/anatomy-atlas/HANDOFF.md)

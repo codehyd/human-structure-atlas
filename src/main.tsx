@@ -25,6 +25,7 @@ export function App() {
   const muscleListToggleRef = useRef<HTMLButtonElement>(null);
   const compact = useCompactLayout();
   const [showPreview, setShowPreview] = useState(true);
+  const hidePreview = useCallback(() => setShowPreview(false), []);
   const [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -181,7 +182,8 @@ export function App() {
               <ModelLoading
                 phase={phase}
                 progress={progress}
-                onExit={() => setShowPreview(false)}
+                key={attempt}
+                onExit={hidePreview}
                 onRetry={() => {
                   setShowPreview(true);
                   setProgress(0);
