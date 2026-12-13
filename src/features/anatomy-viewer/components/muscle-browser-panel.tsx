@@ -1,5 +1,12 @@
 import clsx from 'clsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import type { StructureId } from '../../../anatomy';
 import {
   buildRegionMuscleListItems,
@@ -26,7 +33,6 @@ export interface MuscleBrowserPanelProps {
   query: string;
   browseEntry: BrowseEntryId;
   activeRegion: PanelRegion;
-  regionPreviewRegion: PanelRegion | null;
   selectedIds: ReadonlySet<StructureId>;
   layout?: 'sidebar' | 'sheet';
   panelId?: string;
@@ -34,7 +40,6 @@ export interface MuscleBrowserPanelProps {
   onQueryChange: (value: string) => void;
   onClearSearch: () => void;
   onBrowseEntryChange: (entry: BrowseEntryId) => void;
-  onActiveRegionChange: (region: PanelRegion) => void;
   onCommitRegionPreview: (region: PanelRegion) => void;
   onToggleMuscle: (structureId: StructureId) => void;
   onPreviewRegion: (region: PanelRegion | null) => void;
@@ -65,12 +70,10 @@ export function MuscleBrowserPanel({
   query,
   browseEntry,
   activeRegion,
-  regionPreviewRegion,
   selectedIds,
   onQueryChange,
   onClearSearch,
   onBrowseEntryChange,
-  onActiveRegionChange,
   onCommitRegionPreview,
   onToggleMuscle,
   onPreviewRegion,
@@ -85,6 +88,7 @@ export function MuscleBrowserPanel({
   const searchRows = useMemo(() => searchResults(query), [query]);
   const [openMenuRegion, setOpenMenuRegion] = useState<PanelRegion | null>(null);
   const [menuPinned, setMenuPinned] = useState(false);
+  const menuAnchorRef = useRef<HTMLButtonElement | null>(null);
   const menuItemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const hoverCloseTimer = useRef<number | null>(null);
 
@@ -98,25 +102,34 @@ export function MuscleBrowserPanel({
     }
   };
 
-  const closeMenu = () => {
+  const closeMenu = (restoreFocus = false) => {
     cancelHoverClose();
     setOpenMenuRegion(null);
     setMenuPinned(false);
-    onMenuOpenChange(false);
+
+    if (restoreFocus) {
+      menuAnchorRef.current?.focus();
+    }
+
     onClearPreview();
   };
 
-  const openMenuFor = (region: PanelRegion, pinned: boolean) => {
+  const openMenuFor = (region: PanelRegion, anchor: HTMLButtonElement, pinned: boolean) => {
     cancelHoverClose();
-    onActiveRegionChange(region);
+    menuAnchorRef.current = anchor;
     setOpenMenuRegion(region);
     setMenuPinned(pinned);
-    onMenuOpenChange(true);
   };
 
   useEffect(() => {
     onMenuOpenChange(Boolean(openMenuRegion));
   }, [onMenuOpenChange, openMenuRegion]);
+
+  useEffect(() => () => {
+    if (hoverCloseTimer.current !== null) {
+      window.clearTimeout(hoverCloseTimer.current);
+    }
+  }, []);
 
   useEffect(() => {
     if (!menuPinned || !openMenuRegion) {
@@ -143,13 +156,12 @@ export function MuscleBrowserPanel({
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [menuPinned, openMenuRegion, panelId]);
 
-  const handleRegionPointerEnter = (region: PanelRegion) => {
-    if (menuPinned) {
+  const handleRegionPointerEnter = (region: PanelRegion, event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (layout !== 'sidebar' || event.pointerType !== 'mouse' || menuPinned) {
       return;
     }
 
-    cancelHoverClose();
-    openMenuFor(region, false);
+    openMenuFor(region, event.currentTarget, false);
     onPreviewRegion(region);
   };
 
@@ -159,32 +171,35 @@ export function MuscleBrowserPanel({
     }
 
     cancelHoverClose();
-    hoverCloseTimer.current = window.setTimeout(() => {
+    hoverCloseTimer.current = window.setTimeout(() => closeMenu(), 180);
+  };
+
+  const handleRegionClick = (region: PanelRegion, anchor: HTMLButtonElement) => {
+    if (menuPinned && openMenuRegion === region) {
       closeMenu();
-      onClearPreview();
-    }, 120);
+      return;
+    }
+
+    openMenuFor(region, anchor, true);
+    onCommitRegionPreview(region);
   };
 
-  const handleRegionClick = (region: PanelRegion) => {
-    openMenuFor(region, true);
-
-    if (selectedIds.size === 0) {
-      onCommitRegionPreview(region);
+  const handleRegionKeyDown = (region: PanelRegion, event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ArrowRight') {
+      return;
     }
-  };
 
-  const handleRegionKeyDown = (region: PanelRegion, event: React.KeyboardEvent) => {
-    if (event.key === 'Enter') {
-      handleRegionClick(region);
-      event.preventDefault();
-
-      requestAnimationFrame(() => {
-        const first = regionItemsFor(region).find((item) => item.kind === 'muscle');
-        if (first && first.kind === 'muscle') {
-          menuItemRefs.current.get(first.entry.structureId)?.focus();
-        }
-      });
+    event.preventDefault();
+    if (!menuPinned || openMenuRegion !== region) {
+      handleRegionClick(region, event.currentTarget);
     }
+
+    requestAnimationFrame(() => {
+      const first = regionItemsFor(region).find((item) => item.kind === 'muscle');
+      if (first?.kind === 'muscle') {
+        menuItemRefs.current.get(first.entry.structureId)?.focus();
+      }
+    });
   };
 
   const renderSearchRow = (entry: MuscleCatalogEntry) => {
@@ -196,6 +211,7 @@ export function MuscleBrowserPanel({
         key={entry.structureId}
         type="button"
         className={clsx(styles.searchRow, checked && styles.searchRowChecked)}
+        aria-pressed={checked}
         onClick={() => onToggleMuscle(entry.structureId)}
         onMouseEnter={() => onPreviewMuscle(entry.structureId)}
         onMouseLeave={() => onClearPreview()}
@@ -212,6 +228,7 @@ export function MuscleBrowserPanel({
   return (
     <aside
       id={panelId}
+      aria-label="肌肉列表"
       className={clsx(
         styles.panel,
         layout === 'sheet' && styles.panelSheet,
@@ -219,14 +236,20 @@ export function MuscleBrowserPanel({
       )}
     >
       <div className={clsx(styles.island, styles.searchIsland)}>
+        {layout === 'sidebar' ? <h2 className={styles.panelTitle}>肌肉列表</h2> : null}
         <div className={styles.searchWrap}>
           <input
             id={layout === 'sheet' ? MUSCLE_SEARCH_INPUT_ID : undefined}
             type="search"
             value={query}
-            placeholder="搜索肌肉名称或结构 ID"
+            placeholder="搜索肌肉"
             aria-label="搜索肌肉"
-            onChange={(event) => onQueryChange(event.target.value)}
+            onChange={(event) => {
+              if (openMenuRegion) {
+                closeMenu();
+              }
+              onQueryChange(event.target.value);
+            }}
             onFocus={() => onClearPreview()}
           />
           {query ? (
@@ -247,7 +270,10 @@ export function MuscleBrowserPanel({
                   className={clsx(styles.categoryTab, active && styles.categoryTabActive)}
                   aria-pressed={active}
                   onClick={() => {
-                    if (entry !== browseEntry) {
+                    if (openMenuRegion) {
+                      closeMenu();
+                    }
+                    if (!active) {
                       onBrowseEntryChange(entry);
                     }
                   }}
@@ -260,7 +286,17 @@ export function MuscleBrowserPanel({
         </div>
       </div>
       <div className={clsx(styles.island, styles.browseIsland)}>
-        <div className={styles.scroll}>
+        {layout === 'sidebar' && !searching ? (
+          <h3 className={styles.browseTitle}>身体部位</h3>
+        ) : null}
+        <div
+          className={styles.scroll}
+          onScroll={() => {
+            if (layout === 'sidebar' && openMenuRegion) {
+              closeMenu();
+            }
+          }}
+        >
           {searching ? (
             searchRows.length === 0 ? (
               <p className={styles.empty}>没有匹配的肌肉</p>
@@ -271,56 +307,49 @@ export function MuscleBrowserPanel({
             <div className={styles.regionList}>
               {browseRegions.map((region) => {
                 const thumb = regionThumbnailSrc(region);
-                const active =
-                  region === activeRegion ||
-                  region === regionPreviewRegion ||
-                  openMenuRegion === region;
+                const menuOpen = openMenuRegion === region;
+                const active = region === (openMenuRegion ?? activeRegion);
+                const menuId = `${panelId ?? 'muscle-list-panel'}-region-menu-${region}`;
 
                 return (
                   <div
                     key={region}
                     className={styles.regionRowWrap}
-                    onMouseEnter={() => cancelHoverClose()}
-                    onMouseLeave={handleRegionWrapLeave}
+                    onMouseEnter={layout === 'sidebar' ? cancelHoverClose : undefined}
+                    onMouseLeave={layout === 'sidebar' ? handleRegionWrapLeave : undefined}
                   >
                     <button
                       type="button"
                       className={clsx(styles.compactRegion, active && styles.compactRegionActive)}
-                      onPointerEnter={() => handleRegionPointerEnter(region)}
-                      onClick={() => handleRegionClick(region)}
+                      aria-expanded={menuOpen}
+                      aria-controls={menuOpen ? menuId : undefined}
+                      onPointerEnter={(event) => handleRegionPointerEnter(region, event)}
+                      onClick={(event) => handleRegionClick(region, event.currentTarget)}
                       onKeyDown={(event) => handleRegionKeyDown(region, event)}
                       onFocus={() => onPreviewRegion(region)}
                       onBlur={() => onClearPreview()}
                     >
-                      {region === '未分组' ? (
-                        <span className={styles.compactMeta}>
-                          <span className={styles.compactName}>{region}</span>
-                          <span className={styles.compactSub}>盆底相关，未单独成区</span>
-                        </span>
+                      {thumb ? (
+                        <img className={styles.compactThumb} src={thumb} alt="" />
                       ) : (
-                        <>
-                          {thumb ? (
-                            <img className={styles.compactThumb} src={thumb} alt="" />
-                          ) : (
-                            <span className={styles.compactThumbPlaceholder} aria-hidden />
-                          )}
-                          <span className={styles.compactMeta}>
-                            <span className={styles.compactName}>{region}</span>
-                            <span className={styles.compactCount}>{regionMuscleCount(region)}</span>
-                          </span>
-                        </>
+                        <span className={styles.compactThumbPlaceholder} aria-hidden />
                       )}
+                      <span className={styles.compactName}>{region}</span>
+                      <span className={styles.compactCount}>{regionMuscleCount(region)}</span>
+                      <span className={styles.chevron} aria-hidden />
                     </button>
-                    {openMenuRegion === region ? (
+                    {menuOpen ? (
                       <RegionMuscleMenu
+                        id={menuId}
                         region={region}
                         items={regionItemsFor(region)}
                         selectedIds={selectedIds}
                         layout={layout}
+                        anchor={menuAnchorRef.current}
                         menuItemRefs={menuItemRefs}
                         onToggleMuscle={onToggleMuscle}
                         onPreviewMuscle={onPreviewMuscle}
-                        onClose={closeMenu}
+                        onClose={() => closeMenu(true)}
                       />
                     ) : null}
                   </div>

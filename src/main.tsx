@@ -184,7 +184,6 @@ export function App() {
       query={query}
       browseEntry={browseEntry}
       activeRegion={activeRegion}
-      regionPreviewRegion={regionPreviewRegion}
       selectedIds={selectedIds}
       layout={compact ? 'sheet' : 'sidebar'}
       panelId="muscle-list-panel"
@@ -192,7 +191,6 @@ export function App() {
       onQueryChange={setQuery}
       onClearSearch={clearSearch}
       onBrowseEntryChange={applyBrowseEntry}
-      onActiveRegionChange={setActiveRegion}
       onCommitRegionPreview={commitRegionPreview}
       onToggleMuscle={toggleMuscle}
       onPreviewRegion={(region) => {
@@ -231,7 +229,7 @@ export function App() {
             className={
               compact
                 ? 'relative min-h-0 min-w-0 flex-1'
-                : 'relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[14px] border border-atlas-border'
+                : 'relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-atlas-border'
             }
           >
             <div ref={hostRef} className="absolute inset-0 [&_canvas]:block" />

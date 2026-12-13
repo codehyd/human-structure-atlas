@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 /** 窄屏或横屏矮视口：侧栏改为可关闭底部面板，模型占主区域 */
 export function isCompactLayoutViewport(width: number, height: number): boolean {
-  if (width < 768) {
+  if (width < 560) {
     return true;
   }
 

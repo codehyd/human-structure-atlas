@@ -96,11 +96,11 @@ export function MuscleListSheet({
       }
     };
 
-    window.addEventListener('keydown', onKeyDown, { capture: true });
+    window.addEventListener('keydown', onKeyDown);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('keydown', onKeyDown, { capture: true });
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
 

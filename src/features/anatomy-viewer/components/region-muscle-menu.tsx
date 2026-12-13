@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useEffect, useRef, type MutableRefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import type { StructureId } from '../../../anatomy';
 import { displayPrimaryLabel, type MuscleListItem } from '../../../anatomy/muscle-display';
 import type { MuscleCatalogEntry } from '../../../anatomy/terminology';
@@ -8,10 +8,12 @@ import { muscleCatalogById } from '../../../anatomy/terminology';
 import styles from './region-muscle-menu.module.css';
 
 export interface RegionMuscleMenuProps {
+  id: string;
   region: PanelRegion;
   items: MuscleListItem[];
   selectedIds: ReadonlySet<StructureId>;
   layout: 'sidebar' | 'sheet';
+  anchor: HTMLButtonElement | null;
   onToggleMuscle: (structureId: StructureId) => void;
   onPreviewMuscle: (structureId: StructureId | null) => void;
   onClose: () => void;
@@ -19,10 +21,12 @@ export interface RegionMuscleMenuProps {
 }
 
 export function RegionMuscleMenu({
+  id,
   region,
   items,
   selectedIds,
   layout,
+  anchor,
   onToggleMuscle,
   onPreviewMuscle,
   onClose,
@@ -30,6 +34,38 @@ export function RegionMuscleMenu({
 }: RegionMuscleMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const selectedList = [...selectedIds];
+  const muscleCount = items.filter((item) => item.kind === 'muscle').length;
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !anchor) {
+      return undefined;
+    }
+
+    if (layout === 'sheet') {
+      anchor.scrollIntoView({ block: 'start' });
+      return undefined;
+    }
+
+    const positionMenu = () => {
+      const anchorBounds = anchor.getBoundingClientRect();
+      const top = Math.max(12, Math.min(anchorBounds.top, window.innerHeight - panel.offsetHeight - 12));
+
+      panel.style.top = `${top}px`;
+      panel.style.left = `${anchorBounds.right + 12}px`;
+    };
+
+    // 固定定位让菜单越过工具栏的滚动裁剪，并在视口底部向上收齐。
+    positionMenu();
+    const observer = new ResizeObserver(positionMenu);
+    observer.observe(panel);
+    window.addEventListener('resize', positionMenu);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', positionMenu);
+    };
+  }, [anchor, layout]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -37,7 +73,7 @@ export function RegionMuscleMenu({
         return;
       }
 
-      if (!panelRef.current) {
+      if (!panelRef.current || event.defaultPrevented) {
         return;
       }
 
@@ -52,13 +88,15 @@ export function RegionMuscleMenu({
 
   return (
     <div
+      id={id}
       ref={panelRef}
       className={clsx(styles.menu, layout === 'sheet' && styles.menuSheet)}
       role="dialog"
       aria-label={`${region}肌肉`}
     >
       <header className={styles.menuHeader}>
-        <span className={styles.menuTitle}>{region}</span>
+        <span className={styles.menuTitle}>{region}肌肉</span>
+        <span className={styles.menuCount}>{muscleCount} 项</span>
         {selectedIds.size > 0 ? (
           <span className={styles.selectedSummary}>已选 {selectedIds.size}</span>
         ) : null}
@@ -90,7 +128,11 @@ export function RegionMuscleMenu({
           })}
         </div>
       ) : null}
-      <div className={styles.menuScroll} role="listbox" aria-label={`${region}肌肉列表`}>
+      <div
+        className={styles.menuScroll}
+        role="group"
+        aria-label={`${region}肌肉列表`}
+      >
         {items.map((item) => {
           if (item.kind === 'group-header') {
             return (
@@ -137,8 +179,7 @@ function MuscleMenuRow({
   return (
     <button
       type="button"
-      role="option"
-      aria-selected={checked}
+      aria-pressed={checked}
       className={clsx(styles.menuRow, checked && styles.menuRowChecked)}
       ref={(element) => {
         if (!menuItemRefs) {

@@ -1,24 +1,30 @@
 .menu {
-  position: absolute;
+  position: fixed;
   z-index: 20;
-  top: 0;
-  left: calc(100% + 6px);
+  box-sizing: border-box;
   display: flex;
-  width: min(280px, 46vw);
-  max-height: min(70vh, 420px);
+  width: min(312px, 36vw);
+  max-height: min(72dvh, 460px);
   flex-direction: column;
-  border: 1px solid var(--color-atlas-border);
+  border: 1px solid #555158;
   border-radius: 10px;
-  background: var(--color-atlas-panel);
-  box-shadow: 0 8px 28px rgb(0 0 0 / 35%);
+  background: #2b2b30;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 45%);
+}
+
+.menu:not(.menuSheet)::before {
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: 13px;
+  content: '';
 }
 
 .menuSheet {
-  top: auto;
-  bottom: calc(100% + 6px);
-  left: 0;
+  position: relative;
   width: 100%;
-  max-height: min(45dvh, 320px);
+  max-height: none;
+  margin-top: 5px;
+  box-shadow: none;
 }
 
 .menuHeader {
@@ -26,7 +32,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px 6px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--color-atlas-border);
 }
 
@@ -37,22 +43,38 @@
   font-weight: 600;
 }
 
+.menuCount {
+  color: var(--color-atlas-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .selectedSummary {
   font-size: 12px;
   color: var(--color-atlas-muted);
 }
 
 .menuClose {
+  min-height: 32px;
+  min-width: 36px;
+  padding: 0 6px;
+  border: 1px solid var(--color-atlas-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-atlas-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.menuClose:hover {
+  background: var(--color-atlas-row-hover);
+  color: var(--color-atlas-text);
+}
+
+.menuSheet .menuClose {
   min-height: 44px;
   min-width: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--color-atlas-control);
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
 }
 
 .menuClose:focus-visible {
@@ -66,6 +88,8 @@
   gap: 4px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--color-atlas-border);
+  max-height: 76px;
+  overflow: auto;
 }
 
 .selectedChip {
@@ -89,6 +113,8 @@
   min-height: 0;
   overflow: auto;
   padding: 4px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .groupHeader {
@@ -101,8 +127,8 @@
 .menuRow {
   display: flex;
   width: 100%;
-  min-height: 44px;
-  align-items: flex-start;
+  min-height: 36px;
+  align-items: center;
   gap: 8px;
   padding: 8px;
   border: 0;
@@ -111,6 +137,10 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.menuSheet .menuRow {
+  min-height: 44px;
 }
 
 .menuRow:hover,
@@ -129,9 +159,8 @@
 
 .checkbox {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
+  width: 14px;
+  height: 14px;
   border: 1px solid var(--color-atlas-border);
   border-radius: 4px;
   background: var(--color-atlas-surface);
