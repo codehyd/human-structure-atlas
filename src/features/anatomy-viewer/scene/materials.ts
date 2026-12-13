@@ -10,8 +10,10 @@ export interface AnatomyMaterials {
   fascia: MeshStandardMaterial;
   bone: MeshStandardMaterial;
   hover: MeshStandardMaterial;
+  /** 悬停或预览另一块时的浅金。比已选的暖橙金更淡，不代替选中色。 */
+  preview: MeshStandardMaterial;
   outline: MeshBasicMaterial;
-  /** 选中块的穿透层。不参与深度测试，深层肌肉才能在正面构图里露出来。 */
+  /** 位置提示。平坦穿透色，不参与深度测试，只说明深层目标在哪。 */
   reveal: MeshBasicMaterial;
   ground: ShadowMaterial;
   forSurface: (role: SurfaceRole) => MeshStandardMaterial;
@@ -39,6 +41,15 @@ export function createAnatomyMaterials(): AnatomyMaterials {
     envMapIntensity: ENV_INTENSITY,
     side: DoubleSide,
   });
+  const preview = new MeshStandardMaterial({
+    color: '#F4E4BC',
+    emissive: '#E8C98A',
+    emissiveIntensity: 0.1,
+    roughness: 0.52,
+    metalness: 0,
+    envMapIntensity: ENV_INTENSITY,
+    side: DoubleSide,
+  });
   const outline = new MeshBasicMaterial({
     color: '#E8C98A',
     side: BackSide,
@@ -61,6 +72,7 @@ export function createAnatomyMaterials(): AnatomyMaterials {
     fascia,
     bone,
     hover,
+    preview,
     outline,
     reveal,
     ground,
@@ -72,6 +84,7 @@ export function createAnatomyMaterials(): AnatomyMaterials {
       fascia.dispose();
       bone.dispose();
       hover.dispose();
+      preview.dispose();
       outline.dispose();
       reveal.dispose();
       ground.dispose();

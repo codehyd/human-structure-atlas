@@ -1,7 +1,15 @@
 import { Mesh, Vector3, type MeshStandardMaterial } from 'three';
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
 import type { SurfaceRole } from '../../../anatomy';
+import { BACKGROUND_OPACITY_DEFAULT, clampBackgroundOpacity } from './background-opacity';
 import type { AnatomyMaterials } from './materials';
+import {
+  positionHintForMesh,
+  positionHintState,
+  type MeshOcclusion,
+  type PositionHint,
+  type PositionHintState,
+} from './position-hint';
 
 const SHELL_NAME = 'selection-shell';
 const REVEAL_NAME = 'selection-reveal';
@@ -9,10 +17,11 @@ const SHELL_SCALE = 1.02;
 const REVEAL_ORDER = 5;
 
 /**
- * 悬停只改命中的那一片。已提交的结构保持高亮色，并各带一层不写深度的穿透色。
+ * 悬停另一块时用更淡的浅金。已选保持暖橙金、描边，并在需要时保留位置提示。
  *
- * 穿透层关掉深度测试，锁骨下肌这类被胸肌挡住的选中块才能在正面构图里看见。
- * 材质是共享的。预览进行时，已提交的高亮先让开；预览清空后回来。
+ * 位置提示是不写深度的平坦穿透色，只说明深层目标在哪。
+ * 未选肌肉变透后能看见真实明暗时撤掉；只剩骨骼挡住时留下。
+ * 预览不会把描边和穿透层从已选上挪走。
  */
 export class HighlightController {
   private readonly baseMaterials = new Map<Mesh, MeshStandardMaterial>();
@@ -21,9 +30,15 @@ export class HighlightController {
   private readonly selectedMeshes = new Set<Mesh>();
   private readonly shells = new Map<Mesh, Mesh>();
   private readonly reveals = new Map<Mesh, Mesh>();
+  private readonly occlusion = new Map<Mesh, MeshOcclusion>();
+  private readonly surfaceMaterials: MeshStandardMaterial[];
   private hovered: Mesh | null = null;
+  private backgroundOpacity = BACKGROUND_OPACITY_DEFAULT;
+  private isolated = false;
 
-  constructor(private readonly materials: AnatomyMaterials) {}
+  constructor(private readonly materials: AnatomyMaterials) {
+    this.surfaceMaterials = [materials.muscle, materials.tendon, materials.ligament, materials.fascia];
+  }
 
   /** 登记可拾取网格，并给它建射线加速结构。 */
   register(mesh: Mesh, role: SurfaceRole): void {
@@ -32,7 +47,7 @@ export class HighlightController {
     this.baseMaterials.set(mesh, material);
   }
 
-  /** 骨骼参与遮挡，不进入悬停材质。 */
+  /** 骨骼参与遮挡，不进入悬停材质，也不参与背景透明度。 */
   registerOccluder(mesh: Mesh): void {
     this.prepare(mesh, this.materials.bone);
   }
@@ -49,7 +64,7 @@ export class HighlightController {
 
   /**
    * 一次提交多块。未登记的网格忽略。空数组清空。
-   * 每一块都保持高亮，并加上穿透层，互不顶掉。
+   * 每一块都保持高亮和描边。位置提示按遮挡和背景透明度决定，互不顶掉。
    */
   setSelectedMeshes(meshes: readonly Mesh[]): void {
     this.selectedMeshes.clear();
@@ -64,8 +79,8 @@ export class HighlightController {
   }
 
   /**
-   * 卡片预览。非空时只亮这几片，区域色和已提交高亮先让开，不改已提交的集合。
-   * 只预览一块时也加穿透层，方便在正面看到深层肌肉。
+   * 卡片预览。浅金落在这些片上，不改已提交的集合。
+   * 已选仍保留暖橙金、描边和自己的位置提示。
    */
   setPreviewMeshes(meshes: readonly Mesh[]): void {
     this.previewMeshes.clear();
@@ -92,14 +107,59 @@ export class HighlightController {
     this.apply();
   }
 
+  /**
+   * 未选肌肉的不透明度。`1` 为实，约 `0.08` 为透到只留轮廓。
+   * 没有选中时画面仍是不透明的，这里记下的是下一次选中要用的值。
+   */
+  setBackgroundOpacity(opacity: number): void {
+    this.backgroundOpacity = clampBackgroundOpacity(opacity);
+    this.apply();
+  }
+
+  getBackgroundOpacity(): number {
+    return this.backgroundOpacity;
+  }
+
+  /** 独立查看时撤掉平坦穿透色，留下受光表面。可见性由场景负责。 */
+  setIsolated(isolated: boolean): void {
+    this.isolated = isolated;
+    this.apply();
+  }
+
+  /** 相机或选中变化后写入遮挡。不立刻重画，交给随后的选中或 `refreshAppearance`。 */
+  setMeshOcclusion(mesh: Mesh, occlusion: MeshOcclusion | null): void {
+    if (occlusion) {
+      this.occlusion.set(mesh, occlusion);
+      return;
+    }
+
+    this.occlusion.delete(mesh);
+  }
+
+  /** 遮挡变化后重算位置提示。 */
+  refreshAppearance(): void {
+    this.apply();
+  }
+
+  getPositionHint(): PositionHintState {
+    if (this.selectedMeshes.size === 0) {
+      return 'none';
+    }
+
+    return positionHintState([...this.selectedMeshes].map((mesh) => this.hintFor(mesh)));
+  }
+
   dispose(): void {
+    this.applySurfaceOpacity(1);
     this.syncLayer(this.shells, []);
     this.syncLayer(this.reveals, []);
     this.baseMaterials.clear();
     this.previewMeshes.clear();
     this.regionMeshes.clear();
     this.selectedMeshes.clear();
+    this.occlusion.clear();
     this.hovered = null;
+    this.isolated = false;
   }
 
   private prepare(mesh: Mesh, material: MeshStandardMaterial): void {
@@ -112,25 +172,71 @@ export class HighlightController {
 
   private apply(): void {
     const previewing = this.previewMeshes.size > 0;
-    const showRegion = !previewing && this.selectedMeshes.size === 0;
+    const hasSelection = this.selectedMeshes.size > 0;
+    const showRegion = !previewing && !hasSelection;
 
     for (const [mesh, material] of this.baseMaterials) {
-      const inPreview = previewing && this.previewMeshes.has(mesh);
-      const inCanvasHover = !previewing && mesh === this.hovered;
+      const selected = hasSelection && this.selectedMeshes.has(mesh);
+      const pale =
+        !selected && (this.previewMeshes.has(mesh) || (!previewing && hasSelection && mesh === this.hovered));
       const inRegion = showRegion && this.regionMeshes.has(mesh);
-      const inSelected = !previewing && this.selectedMeshes.has(mesh);
-      mesh.material = inPreview || inCanvasHover || inRegion || inSelected ? this.materials.hover : material;
+      const inCanvasHover = !previewing && !hasSelection && mesh === this.hovered;
+
+      if (selected || inRegion || inCanvasHover) {
+        mesh.material = this.materials.hover;
+      } else if (pale) {
+        mesh.material = this.materials.preview;
+      } else {
+        mesh.material = material;
+      }
     }
 
-    const shellHosts = previewing ? [] : [...this.selectedMeshes];
-    const revealHosts = previewing
-      ? this.previewMeshes.size === 1
-        ? [...this.previewMeshes]
-        : []
-      : [...this.selectedMeshes];
+    this.syncLayer(this.shells, [...this.selectedMeshes], (mesh) => this.createShell(mesh));
+    this.syncLayer(this.reveals, this.revealHosts(), (mesh) => this.createReveal(mesh));
+    this.applySurfaceOpacity(this.surfaceOpacity());
+  }
 
-    this.syncLayer(this.shells, shellHosts, (mesh) => this.createShell(mesh));
-    this.syncLayer(this.reveals, revealHosts, (mesh) => this.createReveal(mesh));
+  private surfaceOpacity(): number {
+    if (this.isolated || this.selectedMeshes.size === 0) {
+      return 1;
+    }
+
+    return this.backgroundOpacity;
+  }
+
+  private applySurfaceOpacity(opacity: number): void {
+    const transparent = opacity < 1;
+
+    for (const material of this.surfaceMaterials) {
+      if (material.opacity === opacity && material.transparent === transparent && material.depthWrite === !transparent) {
+        continue;
+      }
+
+      material.opacity = opacity;
+      material.transparent = transparent;
+      material.depthWrite = !transparent;
+      material.needsUpdate = true;
+    }
+  }
+
+  private hintFor(mesh: Mesh): PositionHint {
+    return positionHintForMesh({
+      isolated: this.isolated,
+      backgroundOpacity: this.backgroundOpacity,
+      occlusion: this.occlusion.get(mesh) ?? null,
+    });
+  }
+
+  private revealHosts(): Mesh[] {
+    if (this.selectedMeshes.size > 0) {
+      return [...this.selectedMeshes].filter((mesh) => this.hintFor(mesh) === 'xray');
+    }
+
+    if (this.previewMeshes.size === 1) {
+      return [...this.previewMeshes];
+    }
+
+    return [];
   }
 
   private createShell(mesh: Mesh): Mesh | null {
