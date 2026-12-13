@@ -37,7 +37,7 @@ describe('HighlightController', () => {
     highlight.setSelected(selected);
     highlight.setHovered(hovered);
 
-    expect(hovered.material).toBe(materials.hover);
+    expect(hovered.material).toBe(materials.preview);
     expect(selected.material).toBe(materials.hover);
     expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(true);
     expect(revealOf(selected)?.material).toBe(materials.reveal);
@@ -51,7 +51,7 @@ describe('HighlightController', () => {
     materials.dispose();
   });
 
-  it('预览只亮指定的几片，并让开选中描边；清空后描边回来', () => {
+  it('已选后再预览另一块，已选高亮仍在', () => {
     const materials = createAnatomyMaterials();
     const selected = new Mesh(new BoxGeometry());
     const preview = new Mesh(new BoxGeometry());
@@ -64,12 +64,15 @@ describe('HighlightController', () => {
     highlight.setSelected(selected);
     highlight.setPreviewMeshes([preview]);
 
-    expect(preview.material).toBe(materials.hover);
-    expect(selected.material).toBe(materials.muscle);
+    expect(preview.material).toBe(materials.preview);
+    expect(preview.material).not.toBe(materials.hover);
+    expect(selected.material).toBe(materials.hover);
     expect(other.material).toBe(materials.muscle);
-    expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(false);
-    expect(revealOf(selected)).toBeUndefined();
-    expect(revealOf(preview)?.material).toBe(materials.reveal);
+    expect(selected.children.some((child) => child.name === 'selection-shell')).toBe(true);
+    expect(revealOf(selected)?.material).toBe(materials.reveal);
+    expect((revealOf(selected)?.material as MeshBasicMaterial).depthTest).toBe(false);
+    expect(revealOf(preview)).toBeUndefined();
+    expect(preview.children.some((child) => child.name === 'selection-shell')).toBe(false);
 
     highlight.setPreviewMeshes([]);
 
@@ -83,6 +86,25 @@ describe('HighlightController', () => {
     selected.geometry.dispose();
     preview.geometry.dispose();
     other.geometry.dispose();
+    materials.dispose();
+  });
+
+  it('悬停的就是已选项时保持暖橙金，不叠第二套预览', () => {
+    const materials = createAnatomyMaterials();
+    const selected = new Mesh(new BoxGeometry());
+    const highlight = new HighlightController(materials);
+    highlight.register(selected, 'muscle');
+
+    highlight.setSelected(selected);
+    highlight.setHovered(selected);
+    highlight.setPreviewMeshes([selected]);
+
+    expect(selected.material).toBe(materials.hover);
+    expect(selected.children.filter((child) => child.name === 'selection-shell')).toHaveLength(1);
+    expect(selected.children.filter((child) => child.name === 'selection-reveal')).toHaveLength(1);
+
+    highlight.dispose();
+    selected.geometry.dispose();
     materials.dispose();
   });
 
@@ -152,6 +174,128 @@ describe('HighlightController', () => {
     clavicular.geometry.dispose();
     sternocostal.geometry.dispose();
     other.geometry.dispose();
+    materials.dispose();
+  });
+
+  it('选中后其他肌肉约一半透明，实为不透明，透约 8%，骨骼不参与', () => {
+    const materials = createAnatomyMaterials();
+    const selected = new Mesh(new BoxGeometry());
+    const other = new Mesh(new BoxGeometry());
+    const highlight = new HighlightController(materials);
+    highlight.register(selected, 'muscle');
+    highlight.register(other, 'tendon');
+
+    highlight.setSelected(selected);
+    expect(materials.muscle.opacity).toBeCloseTo(0.5);
+    highlight.setSelected(null);
+    highlight.setBackgroundOpacity(0.08);
+    expect(materials.muscle.opacity).toBe(1);
+
+    highlight.setSelected(selected);
+
+    expect(materials.muscle.opacity).toBeCloseTo(0.08);
+    expect(materials.muscle.transparent).toBe(true);
+    expect(materials.tendon.opacity).toBeCloseTo(0.08);
+    expect(materials.bone.opacity).toBe(1);
+    expect(materials.bone.transparent).toBe(false);
+    expect(materials.hover.opacity).toBe(1);
+    expect(selected.material).toBe(materials.hover);
+
+    highlight.setBackgroundOpacity(1);
+
+    expect(materials.muscle.opacity).toBe(1);
+    expect(materials.muscle.transparent).toBe(false);
+    expect(materials.bone.opacity).toBe(1);
+
+    highlight.setBackgroundOpacity(0.5);
+    highlight.setSelected(null);
+
+    expect(materials.muscle.opacity).toBe(1);
+    expect(highlight.getBackgroundOpacity()).toBeCloseTo(0.5);
+
+    highlight.dispose();
+    selected.geometry.dispose();
+    other.geometry.dispose();
+    materials.dispose();
+  });
+
+  it('肌肉挡住时保留位置提示，变透后撤掉，只留受光表面和描边', () => {
+    const materials = createAnatomyMaterials();
+    const deep = new Mesh(new BoxGeometry());
+    const highlight = new HighlightController(materials);
+    highlight.register(deep, 'muscle');
+    highlight.setMeshOcclusion(deep, { bone: false, muscle: true });
+
+    highlight.setSelected(deep);
+
+    expect(revealOf(deep)?.material).toBe(materials.reveal);
+    expect(highlight.getPositionHint()).toBe('xray');
+
+    highlight.setBackgroundOpacity(0.08);
+
+    expect(revealOf(deep)).toBeUndefined();
+    expect(deep.material).toBe(materials.hover);
+    expect(deep.children.some((child) => child.name === 'selection-shell')).toBe(true);
+    expect(highlight.getPositionHint()).toBe('lit');
+
+    highlight.dispose();
+    deep.geometry.dispose();
+    materials.dispose();
+  });
+
+  it('只剩骨骼挡住时位置提示保留', () => {
+    const materials = createAnatomyMaterials();
+    const deep = new Mesh(new BoxGeometry());
+    const highlight = new HighlightController(materials);
+    highlight.register(deep, 'muscle');
+    highlight.setMeshOcclusion(deep, { bone: true, muscle: false });
+    highlight.setBackgroundOpacity(0.08);
+    highlight.setSelected(deep);
+
+    expect(revealOf(deep)?.material).toBe(materials.reveal);
+    expect((revealOf(deep)?.material as MeshBasicMaterial).depthTest).toBe(false);
+    expect(highlight.getPositionHint()).toBe('xray');
+
+    highlight.dispose();
+    deep.geometry.dispose();
+    materials.dispose();
+  });
+
+  it('没有挡住时不叠位置提示', () => {
+    const materials = createAnatomyMaterials();
+    const surface = new Mesh(new BoxGeometry());
+    const highlight = new HighlightController(materials);
+    highlight.register(surface, 'muscle');
+    highlight.setMeshOcclusion(surface, { bone: false, muscle: false });
+    highlight.setSelected(surface);
+
+    expect(revealOf(surface)).toBeUndefined();
+    expect(surface.material).toBe(materials.hover);
+    expect(surface.children.some((child) => child.name === 'selection-shell')).toBe(true);
+    expect(highlight.getPositionHint()).toBe('lit');
+
+    highlight.dispose();
+    surface.geometry.dispose();
+    materials.dispose();
+  });
+
+  it('独立查看不叠平坦穿透色', () => {
+    const materials = createAnatomyMaterials();
+    const deep = new Mesh(new BoxGeometry());
+    const highlight = new HighlightController(materials);
+    highlight.register(deep, 'muscle');
+    highlight.setMeshOcclusion(deep, { bone: true, muscle: true });
+    highlight.setSelected(deep);
+    highlight.setIsolated(true);
+
+    expect(revealOf(deep)).toBeUndefined();
+    expect(deep.material).toBe(materials.hover);
+    expect(deep.children.some((child) => child.name === 'selection-shell')).toBe(true);
+    expect(materials.muscle.opacity).toBe(1);
+    expect(highlight.getPositionHint()).toBe('lit');
+
+    highlight.dispose();
+    deep.geometry.dispose();
     materials.dispose();
   });
 });

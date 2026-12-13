@@ -45,6 +45,12 @@ describe('cameraActionForGesture', () => {
     expect(cameraActionForGesture('pinch')).toBe('keep');
     expect(cameraActionForGesture('cancelled')).toBe('restore');
   });
+
+  it('只有 tap 才选中，旋转和捏合结束不清除', () => {
+    expect(cameraActionForGesture('tap')).toBe('select');
+    expect(cameraActionForGesture('rotate')).toBe('keep');
+    expect(cameraActionForGesture('pinch')).toBe('keep');
+  });
 });
 
 describe('createPointerGestureTracker', () => {

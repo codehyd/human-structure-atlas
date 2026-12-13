@@ -24,7 +24,18 @@ import { createViewport, disposeObjectTree, loadGltf, pickClosestObject, type Vi
 import type { ArmpitGap } from './armpit';
 import { frontAxisLabel } from './armpit';
 import { frameStandingPose } from './framing';
+import {
+  FOCUS_SAFE_INSETS,
+  focusEase,
+  focusFlightDuration,
+  focusFlightShouldCancel,
+  frameFocusedSelection,
+} from './focus-frame';
 import { HighlightController } from './highlight';
+import { captureIsolateRecord, visibilityWhileIsolated, type IsolateRecord } from './isolate-view';
+import { catalogStructureIdFromHit } from './pick-structure';
+import { occlusionBetween } from './position-hint';
+import type { PositionHintState } from './position-hint';
 import { structureIdsForRegion } from './region-highlight';
 import { createStudioLights, type StudioLights } from './lighting';
 import { createAnatomyMaterials, type AnatomyMaterials } from './materials';
@@ -98,6 +109,28 @@ export interface AnatomyViewerHandle {
    */
   setCommittedStructures: (structureIds: readonly StructureId[]) => void;
   /**
+   * 平滑移到当前选中肌肉或多选范围。普通点选不会改镜头。
+   * 留在当前观看的那一面，取景让开侧栏一侧和右下工具区。
+   * 拖动、捏合或再次聚焦会打断；减少动态效果时直接到位。
+   */
+  focusSelection: () => void;
+  /**
+   * 只显示选中肌肉，骨骼仍在。进入时记下可见性和背景透明度。
+   * 退出、Esc 或勾选被清空时恢复。期间改勾选只改变显示谁。
+   */
+  setIsolateView: (active: boolean) => void;
+  isIsolateView: () => boolean;
+  /**
+   * 未选肌肉的不透明度。`1` 为实，约 `0.08` 为透到只留轮廓。骨骼不参与。
+   * 滑块由界面阶段放置。没有选中时画面保持不透明。
+   */
+  setBackgroundOpacity: (opacity: number) => void;
+  getBackgroundOpacity: () => number;
+  /**
+   * 深层选中的位置提示。`xray` 是平坦穿透色，`lit` 是受光表面加描边，`none` 是没有选中。
+   */
+  getPositionHint: () => PositionHintState;
+  /**
    * 结构包围盒中心在画布上的位置，供名称标注摆放。
    *
    * `x`、`y` 是相对画布左上角的 CSS 像素，锚点是包围盒中心。
@@ -136,6 +169,12 @@ export function mountAnatomyScene(container: HTMLElement, options: AnatomyViewer
       setCommittedRegion: () => undefined,
       setCommittedStructure: () => undefined,
       setCommittedStructures: () => undefined,
+      focusSelection: () => undefined,
+      setIsolateView: () => undefined,
+      isIsolateView: () => false,
+      setBackgroundOpacity: () => undefined,
+      getBackgroundOpacity: () => 1,
+      getPositionHint: () => 'none',
       getStructureScreenPoint: () => null,
       dispose: () => undefined,
     };
@@ -177,6 +216,22 @@ class AnatomyScene implements AnatomyViewerHandle {
   private pendingCommitted = false;
   private pendingPreview = false;
   private pendingRegion = false;
+  private pendingIsolate = false;
+  private readonly muscleMeshes: Mesh[] = [];
+  private readonly bones: Mesh[] = [];
+  private isolateRecord: IsolateRecord<Mesh> | null = null;
+  private isolated = false;
+  private focusFlight: {
+    fromPosition: Vector3;
+    toPosition: Vector3;
+    fromTarget: Vector3;
+    toTarget: Vector3;
+    started: number;
+    duration: number;
+  } | null = null;
+  private readonly occlusionCamera = new Vector3();
+  private readonly occlusionTarget = new Vector3();
+  private occlusionReady = false;
   private frontSign: 1 | -1 = -1;
   private frameBounds: {
     minX: number;
@@ -211,6 +266,7 @@ class AnatomyScene implements AnatomyViewerHandle {
   }
 
   resetCamera(): void {
+    this.cancelFocusFlight('reset');
     this.userMoved = false;
     this.applyDefaultPose();
   }
@@ -279,6 +335,109 @@ class AnatomyScene implements AnatomyViewerHandle {
     this.applyCommittedStructures();
   }
 
+  focusSelection(): void {
+    const meshes = this.selectedMeshes();
+
+    if (meshes.length === 0) {
+      return;
+    }
+
+    const box = new Box3();
+
+    for (const mesh of meshes) {
+      box.expandByObject(mesh);
+    }
+
+    if (box.isEmpty()) {
+      return;
+    }
+
+    const canvas = this.viewport.renderer.domElement;
+    const width = canvas.clientWidth || this.viewport.resize().width;
+    const height = canvas.clientHeight || this.viewport.resize().height;
+    const pose = frameFocusedSelection({
+      selection: {
+        minX: box.min.x,
+        maxX: box.max.x,
+        minY: box.min.y,
+        maxY: box.max.y,
+        minZ: box.min.z,
+        maxZ: box.max.z,
+      },
+      camera: { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
+      target: { x: this.controls.target.x, y: this.controls.target.y, z: this.controls.target.z },
+      viewportWidth: width,
+      viewportHeight: height,
+      fovDeg: this.camera.fov,
+      insets: FOCUS_SAFE_INSETS,
+    });
+
+    if (!pose) {
+      return;
+    }
+
+    const toTarget = new Vector3(pose.target.x, pose.target.y, pose.target.z);
+    const toPosition = new Vector3(pose.position.x, pose.position.y, pose.position.z);
+    const offset = toPosition.clone().sub(toTarget);
+    const distance = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, offset.length()));
+
+    if (offset.length() > 1e-5) {
+      offset.setLength(distance);
+      toPosition.copy(toTarget).add(offset);
+    }
+
+    this.cancelFocusFlight('refocus');
+    this.userMoved = true;
+    const duration = focusFlightDuration(prefersReducedMotion());
+
+    if (duration <= 0) {
+      this.focusFlight = null;
+      this.camera.position.copy(toPosition);
+      this.controls.target.copy(toTarget);
+      this.controls.update();
+      return;
+    }
+
+    this.focusFlight = {
+      fromPosition: this.camera.position.clone(),
+      toPosition,
+      fromTarget: this.controls.target.clone(),
+      toTarget,
+      started: performance.now(),
+      duration,
+    };
+  }
+
+  setIsolateView(active: boolean): void {
+    if (!this.meshesBound) {
+      this.pendingIsolate = active;
+      return;
+    }
+
+    if (active) {
+      this.enterIsolate();
+      return;
+    }
+
+    this.exitIsolate();
+  }
+
+  isIsolateView(): boolean {
+    return this.isolated;
+  }
+
+  setBackgroundOpacity(opacity: number): void {
+    this.highlight.setBackgroundOpacity(opacity);
+  }
+
+  getBackgroundOpacity(): number {
+    return this.highlight.getBackgroundOpacity();
+  }
+
+  getPositionHint(): PositionHintState {
+    return this.highlight.getPositionHint();
+  }
+
   getStructureScreenPoint(structureId: StructureId): StructureScreenPoint | null {
     const mesh = this.meshById.get(structureId);
 
@@ -300,6 +459,7 @@ class AnatomyScene implements AnatomyViewerHandle {
 
     this.disposed = true;
     this.generation += 1;
+    this.focusFlight = null;
     cancelAnimationFrame(this.frameId);
     this.resizeObserver?.disconnect();
     this.unbindInput();
@@ -337,7 +497,6 @@ class AnatomyScene implements AnatomyViewerHandle {
       const staleMaterials = collectMaterials([...collectMeshes(muscles.scene), ...collectMeshes(skeleton.scene)]);
       const report = this.bindMeshes(muscles.scene, skeleton.scene, catalog.byMeshName);
       this.meshesBound = true;
-      this.flushPendingStructure();
       disposeStaleMaterials(staleMaterials, this.materials);
 
       const pose = measureLoadedPose(this.body, report.named);
@@ -354,6 +513,7 @@ class AnatomyScene implements AnatomyViewerHandle {
       this.placeLights(pose.bounds);
       this.placeGround();
       const framed = this.applyDefaultPose();
+      this.flushPendingStructure();
 
       this.options.onReady?.({
         selectableCount: this.meshById.size,
@@ -406,6 +566,8 @@ class AnatomyScene implements AnatomyViewerHandle {
       const record = byMeshName.get(name);
       named.push({ name, mesh });
 
+      this.muscleMeshes.push(mesh);
+
       if (!record) {
         unmappedMeshes.push(name);
         mesh.material = this.materials.muscle;
@@ -436,6 +598,7 @@ class AnatomyScene implements AnatomyViewerHandle {
 
       boneIds.add(structureId);
       mesh.userData.structureId = structureId;
+      this.bones.push(mesh);
       this.occluders.push(mesh);
       this.highlight.registerOccluder(mesh);
     }
@@ -508,6 +671,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     canvas.addEventListener('pointercancel', this.onPointerCancel, canvasPointerListener);
     canvas.addEventListener('pointerleave', this.onPointerLeave);
     canvas.addEventListener('contextmenu', this.onContextMenu);
+    canvas.addEventListener('wheel', this.onWheel, { capture: true, passive: true });
     window.addEventListener('keydown', this.onKeyDown);
     this.resizeObserver = new ResizeObserver(() => {
       const size = this.viewport.resize();
@@ -529,6 +693,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     canvas.removeEventListener('pointercancel', this.onPointerCancel, canvasPointerListener);
     canvas.removeEventListener('pointerleave', this.onPointerLeave);
     canvas.removeEventListener('contextmenu', this.onContextMenu);
+    canvas.removeEventListener('wheel', this.onWheel, canvasPointerListener);
     window.removeEventListener('keydown', this.onKeyDown);
   }
 
@@ -559,6 +724,12 @@ class AnatomyScene implements AnatomyViewerHandle {
   private readonly onPointerMove = (event: PointerEvent): void => {
     const motion = this.gestures.pointerMove(toGesturePointer(event));
 
+    if (motion?.kind === 'rotate') {
+      this.cancelFocusFlight('drag');
+    } else if (motion?.kind === 'pinch') {
+      this.cancelFocusFlight('pinch');
+    }
+
     if (event.pointerType === 'touch') {
       claimTouchGesture(event);
       this.applyTouchMotion(motion);
@@ -570,6 +741,10 @@ class AnatomyScene implements AnatomyViewerHandle {
     }
 
     this.hoverAt(event.clientX, event.clientY);
+  };
+
+  private readonly onWheel = (): void => {
+    this.cancelFocusFlight('pinch');
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
@@ -630,11 +805,13 @@ class AnatomyScene implements AnatomyViewerHandle {
     if (action === 'select') {
       this.restoreGestureCamera(snapshot);
       this.selectAt(end.x, end.y);
+      this.stepFocusFlight(performance.now());
       return;
     }
 
     if (action === 'restore') {
       this.restoreGestureCamera(snapshot);
+      this.stepFocusFlight(performance.now());
       return;
     }
 
@@ -690,6 +867,7 @@ class AnatomyScene implements AnatomyViewerHandle {
         this.resetCamera();
         break;
       case 'Escape':
+        this.exitIsolate();
         this.applySelection(null);
         break;
       default:
@@ -703,6 +881,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     this.applyHover(this.pickStructure(clientX, clientY));
   }
 
+  /** 普通点选不改镜头。聚焦只走 `focusSelection`。 */
   private selectAt(clientX: number, clientY: number): void {
     this.applySelection(this.pickStructure(clientX, clientY));
     this.hoverAt(clientX, clientY);
@@ -714,15 +893,15 @@ class AnatomyScene implements AnatomyViewerHandle {
       clientY,
       this.camera,
       this.viewport.renderer.domElement,
-      this.occluders,
+      this.occluders.filter((mesh) => mesh.visible),
       this.raycaster,
     );
 
-    if (!hit) {
+    if (!hit || !(hit as Mesh).isMesh) {
       return null;
     }
 
-    return this.idByMesh.get(hit as Mesh) ?? null;
+    return catalogStructureIdFromHit(hit as Mesh, this.idByMesh);
   }
 
   private flushPendingStructure(): void {
@@ -751,6 +930,11 @@ class AnatomyScene implements AnatomyViewerHandle {
     if (this.pendingRegion) {
       this.pendingRegion = false;
       this.syncRegion();
+    }
+
+    if (this.pendingIsolate) {
+      this.pendingIsolate = false;
+      this.enterIsolate();
     }
   }
 
@@ -835,6 +1019,8 @@ class AnatomyScene implements AnatomyViewerHandle {
 
     this.selectedId = structureId;
     this.committedStructureIds = structureId ? [structureId] : [];
+    this.syncIsolateToSelection();
+    this.syncOcclusion();
     this.highlight.setSelected(structureId ? (this.meshById.get(structureId) ?? null) : null);
     this.options.onSelect?.(structureId);
   }
@@ -855,11 +1041,14 @@ class AnatomyScene implements AnatomyViewerHandle {
       resolved.push(structureId);
     }
 
+    this.selectedId = resolved.length === 1 ? (resolved[0] ?? null) : null;
+    this.syncIsolateToSelection();
+    this.syncOcclusion();
     this.highlight.setSelectedMeshes(meshes);
-    this.selectedId = resolved.length === 1 ? resolved[0] : null;
   }
 
   private orbitBy(yawDeg: number, pitchDeg: number): void {
+    this.cancelFocusFlight('drag');
     const offset = this.camera.position.clone().sub(this.controls.target);
     const spherical = new Spherical().setFromVector3(offset);
     spherical.theta -= (yawDeg * Math.PI) / 180;
@@ -873,6 +1062,7 @@ class AnatomyScene implements AnatomyViewerHandle {
   }
 
   private dollyBy(factor: number): void {
+    this.cancelFocusFlight('pinch');
     const offset = this.camera.position.clone().sub(this.controls.target);
     const distance = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, offset.length() * factor));
     offset.setLength(distance);
@@ -887,9 +1077,150 @@ class AnatomyScene implements AnatomyViewerHandle {
     }
 
     this.frameId = requestAnimationFrame(this.renderFrame);
+    this.stepFocusFlight(performance.now());
     this.controls.update();
+    this.refreshOcclusionIfCameraMoved();
     this.viewport.renderer.render(this.scene, this.camera);
   };
+
+  private selectedMeshes(): Mesh[] {
+    const meshes: Mesh[] = [];
+
+    for (const structureId of this.committedStructureIds) {
+      const mesh = this.meshById.get(structureId);
+
+      if (mesh) {
+        meshes.push(mesh);
+      }
+    }
+
+    return meshes;
+  }
+
+  private enterIsolate(): void {
+    if (this.isolated || this.selectedMeshes().length === 0) {
+      return;
+    }
+
+    this.isolateRecord = captureIsolateRecord(
+      this.muscleMeshes,
+      (mesh) => mesh.visible,
+      this.highlight.getBackgroundOpacity(),
+    );
+    this.isolated = true;
+    this.applyIsolateVisibility();
+    this.highlight.setIsolated(true);
+  }
+
+  private exitIsolate(): void {
+    if (!this.isolated && !this.isolateRecord) {
+      return;
+    }
+
+    const opacity = this.isolateRecord?.opacity;
+
+    if (this.isolateRecord) {
+      for (const [mesh, visible] of this.isolateRecord.visibility) {
+        mesh.visible = visible;
+      }
+    }
+
+    this.isolateRecord = null;
+    this.isolated = false;
+    this.syncOcclusion();
+    this.highlight.setIsolated(false);
+
+    if (opacity !== undefined) {
+      this.highlight.setBackgroundOpacity(opacity);
+    }
+  }
+
+  private syncIsolateToSelection(): void {
+    if (!this.isolated) {
+      return;
+    }
+
+    if (this.selectedMeshes().length === 0) {
+      this.exitIsolate();
+      return;
+    }
+
+    this.applyIsolateVisibility();
+  }
+
+  private applyIsolateVisibility(): void {
+    const record = this.isolateRecord;
+
+    if (!record) {
+      return;
+    }
+
+    const next = visibilityWhileIsolated(record, new Set(this.selectedMeshes()));
+
+    for (const [mesh, visible] of next) {
+      mesh.visible = visible;
+    }
+  }
+
+  private syncOcclusion(): void {
+    this.occlusionCamera.copy(this.camera.position);
+    this.occlusionTarget.copy(this.controls.target);
+    this.occlusionReady = true;
+
+    if (this.isolated) {
+      return;
+    }
+
+    for (const mesh of this.selectedMeshes()) {
+      this.highlight.setMeshOcclusion(
+        mesh,
+        occlusionBetween(this.camera.position, mesh, this.bones, this.muscleMeshes, this.raycaster),
+      );
+    }
+  }
+
+  private refreshOcclusionIfCameraMoved(): void {
+    if (this.committedStructureIds.length === 0 || this.isolated) {
+      return;
+    }
+
+    const moved =
+      !this.occlusionReady ||
+      this.camera.position.distanceToSquared(this.occlusionCamera) > 1e-8 ||
+      this.controls.target.distanceToSquared(this.occlusionTarget) > 1e-8;
+
+    if (!moved) {
+      return;
+    }
+
+    this.syncOcclusion();
+    this.highlight.refreshAppearance();
+  }
+
+  private cancelFocusFlight(reason: 'drag' | 'pinch' | 'refocus' | 'reset' | 'tap'): void {
+    if (focusFlightShouldCancel(reason)) {
+      this.focusFlight = null;
+    }
+  }
+
+  private stepFocusFlight(now: number): void {
+    const flight = this.focusFlight;
+
+    if (!flight || this.gestureCamera) {
+      return;
+    }
+
+    const t = flight.duration <= 0 ? 1 : Math.min(1, (now - flight.started) / flight.duration);
+    const eased = focusEase(t);
+    this.camera.position.lerpVectors(flight.fromPosition, flight.toPosition, eased);
+    this.controls.target.lerpVectors(flight.fromTarget, flight.toTarget, eased);
+
+    if (t >= 1) {
+      this.focusFlight = null;
+    }
+
+    this.controls.update();
+  }
 }
 
 function collectMeshes(root: Object3D): Mesh[] {
@@ -926,7 +1257,9 @@ function disposeStaleMaterials(materials: Set<Material>, current: AnatomyMateria
     current.fascia,
     current.bone,
     current.hover,
+    current.preview,
     current.outline,
+    current.reveal,
   ]);
 
   for (const material of materials) {
@@ -953,6 +1286,10 @@ async function readJson(url: string): Promise<unknown> {
   }
 
   return (await response.json()) as unknown;
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 function toGesturePointer(event: PointerEvent): GesturePointer {
