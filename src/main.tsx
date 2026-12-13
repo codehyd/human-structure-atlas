@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StructureId } from './anatomy';
 import type { PanelRegion } from './anatomy/terminology';
-import { MuscleBrowserPanel } from './features/anatomy-viewer/components/muscle-browser-panel';
+import { MuscleBrowserPanel, type BodySex } from './features/anatomy-viewer/components/muscle-browser-panel';
 import { MuscleListSheet } from './features/anatomy-viewer/components/muscle-list-sheet';
 import { TopBar } from './features/anatomy-viewer/components/top-bar';
 import { useCompactLayout } from './features/anatomy-viewer/components/use-compact-layout';
 import { ViewportControlsIsland } from './features/anatomy-viewer/components/viewport-controls-island';
 import { ViewportStructureLabel } from './features/anatomy-viewer/components/viewport-structure-label';
-import { mountAnatomyScene, type AnatomyViewerHandle } from './features/anatomy-viewer/scene';
+import type { AnatomyViewerHandle } from './features/anatomy-viewer/scene';
 import { viewerHighlightApi } from './features/anatomy-viewer/viewer-highlight-api';
 import './styles.css';
 
@@ -16,22 +16,27 @@ export function App() {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<AnatomyViewerHandle | null>(null);
   const [canvasHoveredId, setCanvasHoveredId] = useState<StructureId | null>(null);
+  const [bodySex, setBodySex] = useState<BodySex>('男');
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<StructureId>>(() => new Set());
   const [previewRegion, setPreviewRegion] = useState<PanelRegion | null>(null);
   const [muscleListOpen, setMuscleListOpen] = useState(false);
   const [muscleMenuOpen, setMuscleMenuOpen] = useState(false);
   const muscleListToggleRef = useRef<HTMLButtonElement>(null);
   const compact = useCompactLayout();
+  const [attempt, setAttempt] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [detail, setDetail] = useState<'lite' | 'loading' | 'full' | 'failed'>('lite');
 
   const highlight = useCallback(() => viewerHighlightApi(viewerRef.current), []);
 
   useEffect(() => {
     highlight().setCommittedStructures([...selectedIds]);
-  }, [highlight, selectedIds]);
+  }, [highlight, selectedIds, phase]);
 
   useEffect(() => {
     highlight().setCommittedRegion(previewRegion);
-  }, [highlight, previewRegion]);
+  }, [highlight, previewRegion, phase]);
 
   const handleMenuChange = useCallback((open: boolean) => {
     setMuscleMenuOpen(open);
@@ -85,31 +90,45 @@ export function App() {
       return undefined;
     }
 
-    const handle = mountAnatomyScene(element, {
-      onHover: (structureId) => {
-        setCanvasHoveredId(structureId);
-      },
-      onSelect: (structureId) => {
-        setPreviewRegion(null);
-        if (structureId) {
-          toggleMuscle(structureId);
-          return;
-        }
+    let cancelled = false;
+    const fail = (error: unknown) => {
+      if (!cancelled) {
+        console.error(error);
+        setPhase('error');
+      }
+    };
 
-        setSelectedIds(new Set());
-      },
-    });
-
-    viewerRef.current = handle;
+    // 列表和预览先显示，Three.js 独立下载。
+    void import('./features/anatomy-viewer/scene').then(({ mountAnatomyScene }) => {
+      if (cancelled) return;
+      viewerRef.current = mountAnatomyScene(element, {
+        onProgress: setProgress,
+        onReady: () => setPhase('ready'),
+        onError: fail,
+        onDetail: setDetail,
+        onHover: setCanvasHoveredId,
+        onSelect: (structureId) => {
+          setPreviewRegion(null);
+          if (structureId) {
+            toggleMuscle(structureId);
+          } else {
+            setSelectedIds(new Set());
+          }
+        },
+      });
+    }).catch(fail);
 
     return () => {
-      handle.dispose();
+      cancelled = true;
+      viewerRef.current?.dispose();
       viewerRef.current = null;
     };
-  }, [toggleMuscle]);
+  }, [toggleMuscle, attempt]);
 
   const musclePanel = (
     <MuscleBrowserPanel
+      bodySex={bodySex}
+      onBodySexChange={setBodySex}
       selectedIds={selectedIds}
       layout={compact ? 'sheet' : 'sidebar'}
       panelId="muscle-list-panel"
@@ -156,7 +175,32 @@ export function App() {
             }
           >
             <div ref={hostRef} className="absolute inset-0 [&_canvas]:block" />
-            {!compact ? (
+            {phase !== 'ready' ? (
+              <div className="model-loading" role="status">
+                <img src={import.meta.env.BASE_URL + 'standing-preview.png'} alt="人体正面预览" />
+                {phase === 'error' ? (
+                  <div className="model-status">
+                    3D 加载失败，请检查网络或 WebGL 支持
+                    <button onClick={() => {
+                      setProgress(0);
+                      setPhase('loading');
+                      setAttempt(value => value + 1);
+                    }}>重试</button>
+                  </div>
+                ) : (
+                  <div className="model-status">
+                    {progress === 100 ? '正在绘制模型' : progress ? `正在加载模型 ${progress}%` : '正在准备模型'}
+                    <progress max={100} value={progress || undefined} aria-label="模型下载进度" />
+                  </div>
+                )}
+              </div>
+            ) : detail !== 'full' ? (
+              <button className="model-quality" disabled={detail === 'loading'}
+                onClick={() => viewerRef.current?.loadDetail()}>
+                {detail === 'loading' ? '高清加载中' : detail === 'failed' ? '重试高清' : '加载高清'}
+              </button>
+            ) : null}
+            {!compact && phase === 'ready' ? (
               <>
                 <ViewportControlsIsland onReset={() => viewerRef.current?.resetCamera()} />
                 <ViewportStructureLabel viewerRef={viewerRef} hoveredId={canvasHoveredId} />

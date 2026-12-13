@@ -30,11 +30,11 @@ export class HighlightController {
   private backgroundOpacity = BACKGROUND_OPACITY_DEFAULT;
   private isolated = false;
 
-  constructor(private readonly materials: AnatomyMaterials) {
+  constructor(private readonly materials: AnatomyMaterials, private readonly invalidate = () => {}) {
     this.surfaceMaterials = [materials.muscle, materials.tendon, materials.ligament, materials.fascia];
   }
 
-  /** 登记可拾取网格，并给它建射线加速结构。 */
+  /** 登记可拾取网格，索引延后建立。 */
   register(mesh: Mesh, role: SurfaceRole): void {
     const material = this.materials.forSurface(role);
     this.prepare(mesh, material);
@@ -158,10 +158,17 @@ export class HighlightController {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.raycast = acceleratedRaycast;
-    mesh.geometry.boundsTree = new MeshBVH(mesh.geometry);
+  }
+
+  /** 替换几何后重建依赖原网格的轮廓和深层提示。 */
+  refreshGeometry(): void {
+    this.syncLayer(this.shells, []);
+    this.syncLayer(this.reveals, []);
+    this.apply();
   }
 
   private apply(): void {
+    this.invalidate();
     const previewing = this.previewMeshes.size > 0;
     const hasSelection = this.selectedMeshes.size > 0;
     const showRegion = !previewing && !hasSelection;
@@ -287,4 +294,29 @@ export class HighlightController {
       current.set(mesh, child);
     }
   }
+}
+
+
+/** 初始阶段 acceleratedRaycast 回退到普通拾取，空闲时优先加速复杂网格。 */
+export function scheduleBoundsTrees(meshes: Mesh[]): () => void {
+  const queue = [...new Set(meshes.map(mesh => mesh.geometry))]
+    .sort((a, b) => a.attributes.position.count - b.attributes.position.count);
+  let timer = 0;
+  const idle = typeof window.requestIdleCallback === 'function';
+  const run = (deadline?: IdleDeadline) => {
+    const start = performance.now();
+    do {
+      const geometry = queue.pop();
+      if (!geometry) return;
+      if (!geometry.boundsTree) {
+        geometry.boundsTree = new MeshBVH(geometry);
+      }
+    } while (performance.now() - start < 5 && (!deadline || deadline.timeRemaining() > 1));
+    schedule();
+  };
+  const schedule = () => {
+    timer = idle ? window.requestIdleCallback(run, { timeout: 300 }) : window.setTimeout(run, 16);
+  };
+  schedule();
+  return () => idle ? window.cancelIdleCallback(timer) : window.clearTimeout(timer);
 }

@@ -14,4 +14,6 @@ Z-Anatomy 及含其数据的组合肌肉模型按 CC BY-SA 4.0 International 分
 https://github.com/Z-Anatomy/Models-of-human-anatomy
 https://creativecommons.org/licenses/by-sa/4.0/
 
-Body Explorer 对原始网格做了减面、对齐和 GLB 导出。本图谱使用这些 GLB 文件，并在浏览器中提供中文名称、搜索和高亮。
+Body Explorer 对原始网格做了减面、对齐和 GLB 导出。本图谱使用这些 GLB 文件，并在浏览器中提供中文名称和高亮。
+
+models/ 中的轻量版和高清版由上述 GLB 经 gltfpack 量化和 Meshopt 压缩生成。轻量版另经逐网格简化。standing-preview.png 是原模型正面渲染图。组合模型衍生资源沿用 CC BY-SA 4.0。

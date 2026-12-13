@@ -3,18 +3,27 @@ import { Box3, Group, Mesh, Raycaster, Vector3, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { buildStructureCatalog, meshSourceName, parseMeshMapping } from '../../../anatomy';
-import { attachSourceNames } from '../../../core/three';
+import models from './models.json';
+import { attachSourceNames, parsePackedGltf } from '../../../core/three';
 import { measureLoadedPose } from './pose-metrics';
 import { applySourceAxes, plantFeet } from './source-axes';
 
 describe('locked Body Explorer meshes', () => {
-  it('网格、结构 ID 和正面射线互相吻合', async () => {
+  it.each(['original', 'lite', 'full'] as const)('%s 网格、结构 ID 和正面射线互相吻合', async (quality) => {
     const mapping = parseMeshMapping(
       JSON.parse(readFileSync(new URL('../../../../public/mesh_mapping.json', import.meta.url), 'utf8')),
     );
     const catalog = buildStructureCatalog(mapping);
-    const muscleRoot = await parseGlb(new URL('../../../../public/anatomy.glb', import.meta.url));
-    const boneRoot = await parseGlb(new URL('../../../../public/skeleton.glb', import.meta.url));
+    const load = async (name: 'anatomy' | 'skeleton') => {
+      const base = new URL('../../../../public/', import.meta.url);
+      if (quality === 'original') return parseGlb(new URL(name + '.glb', base));
+      const asset = models[quality][name];
+      const bytes = readFileSync(new URL(asset.file, base));
+      expect(bytes.length).toBe(asset.bytes);
+      return (await parsePackedGltf(Uint8Array.from(bytes).buffer)).scene;
+    };
+    const muscleRoot = await load('anatomy');
+    const boneRoot = await load('skeleton');
     const body = new Group();
     body.add(muscleRoot, boneRoot);
     applySourceAxes(body);

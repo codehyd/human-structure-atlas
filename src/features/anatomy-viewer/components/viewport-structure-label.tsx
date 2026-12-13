@@ -78,7 +78,7 @@ export function ViewportStructureLabel({ viewerRef, hoveredId }: ViewportStructu
         }
       }
 
-      frame = requestAnimationFrame(tick);
+      if (hoveredId) frame = requestAnimationFrame(tick);
     };
 
     frame = requestAnimationFrame(tick);

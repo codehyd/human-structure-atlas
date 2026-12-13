@@ -1,4 +1,5 @@
 import {
+  AmbientLight,
   Box3,
   Color,
   Group,
@@ -20,7 +21,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { boneStructureId, buildStructureCatalog, meshSourceName, parseMeshMapping } from '../../../anatomy';
 import type { StructureId, StructureRecord } from '../../../anatomy';
 import type { PanelRegion } from '../../../anatomy/terminology';
-import { createViewport, disposeObjectTree, loadGltf, pickClosestObject, type Viewport } from '../../../core/three';
+import { createViewport, disposeObjectTree, pickClosestObject, type Viewport } from '../../../core/three';
 import type { ArmpitGap } from './armpit';
 import { frontAxisLabel } from './armpit';
 import { frameStandingPose } from './framing';
@@ -31,7 +32,8 @@ import {
   focusFlightShouldCancel,
   frameFocusedSelection,
 } from './focus-frame';
-import { HighlightController } from './highlight';
+import { downloadBody, withStallTimeout } from './model-download';
+import { HighlightController, scheduleBoundsTrees } from './highlight';
 import { captureIsolateRecord, visibilityWhileIsolated, type IsolateRecord } from './isolate-view';
 import { catalogStructureIdFromHit } from './pick-structure';
 import { occlusionBetween } from './position-hint';
@@ -61,7 +63,7 @@ export interface AnatomyLoadInfo {
   heightMeters: number;
   fovDeg: number;
   heightFill: number;
-  boundsTreeMs: number;
+  bindingMs: number;
   armpit: ArmpitGap[];
   unmappedMeshes: string[];
   missingMeshes: string[];
@@ -71,6 +73,8 @@ export interface AnatomyLoadInfo {
 export interface AnatomyViewerOptions {
   onHover?: (structureId: StructureId | null) => void;
   onSelect?: (structureId: StructureId | null) => void;
+  onProgress?: (percent: number) => void;
+  onDetail?: (state: 'lite' | 'loading' | 'full' | 'failed') => void;
   onReady?: (info: AnatomyLoadInfo) => void;
   onError?: (error: Error) => void;
 }
@@ -79,6 +83,7 @@ export type { StructureScreenPoint } from './screen-point';
 
 export interface AnatomyViewerHandle {
   /** 回到当前视口下的正面站立机位。不改选中。 */
+  loadDetail: () => void;
   resetCamera: () => void;
   /**
    * 按结构 ID 悬停。不在网格表里的 ID 忽略，`null` 清除悬停。
@@ -160,6 +165,7 @@ export function mountAnatomyScene(container: HTMLElement, options: AnatomyViewer
   } catch (error) {
     options.onError?.(error instanceof Error ? error : new Error(String(error)));
     return {
+      loadDetail: () => undefined,
       resetCamera: () => undefined,
       setHoveredStructure: () => undefined,
       setSelectedStructure: () => undefined,
@@ -199,6 +205,12 @@ class AnatomyScene implements AnatomyViewerHandle {
   private ground: Mesh | null = null;
   private envTarget: WebGLRenderTarget | null = null;
   private frameId = 0;
+  private readonly previewLight = new AmbientLight(0xfffafa, 2.4);
+  private readonly abort = new AbortController();
+  private cancelTrees?: () => void;
+  private detailPending = false;
+  private upgradeTimer = 0;
+  private firstFrame?: () => void;
   private resizeObserver: ResizeObserver | null = null;
   private gestureCamera: GestureCameraSnapshot | null = null;
   private userMoved = false;
@@ -251,10 +263,10 @@ class AnatomyScene implements AnatomyViewerHandle {
     this.scene.add(this.body);
 
     this.viewport = createViewport(container);
-    this.installEnvironment();
+    this.scene.add(this.previewLight);
 
     this.materials = createAnatomyMaterials();
-    this.highlight = new HighlightController(this.materials);
+    this.highlight = new HighlightController(this.materials, this.requestFrame);
     this.controls = new OrbitControls(this.camera, this.viewport.renderer.domElement);
     this.controls.enableDamping = false;
     this.controls.enablePan = false;
@@ -262,7 +274,8 @@ class AnatomyScene implements AnatomyViewerHandle {
 
     this.camera.position.set(0, 0.9, -3);
     this.bindInput();
-    this.frameId = requestAnimationFrame(this.renderFrame);
+    this.viewport.renderer.domElement.addEventListener('webglcontextlost', this.onContextLost);
+    this.controls.addEventListener('change', this.requestFrame);
     void this.load();
   }
 
@@ -399,6 +412,7 @@ class AnatomyScene implements AnatomyViewerHandle {
       return;
     }
 
+    this.requestFrame();
     this.focusFlight = {
       fromPosition: this.camera.position.clone(),
       toPosition,
@@ -461,6 +475,11 @@ class AnatomyScene implements AnatomyViewerHandle {
     this.disposed = true;
     this.generation += 1;
     this.focusFlight = null;
+    this.abort.abort();
+    this.cancelTrees?.();
+    window.clearTimeout(this.upgradeTimer);
+    this.viewport.renderer.domElement.removeEventListener('webglcontextlost', this.onContextLost);
+    this.controls.removeEventListener('change', this.requestFrame);
     cancelAnimationFrame(this.frameId);
     this.resizeObserver?.disconnect();
     this.unbindInput();
@@ -475,13 +494,13 @@ class AnatomyScene implements AnatomyViewerHandle {
 
   private async load(): Promise<void> {
     const generation = ++this.generation;
+    const startedAt = performance.now();
     const base = import.meta.env.BASE_URL;
 
     try {
-      const [mappingData, muscles, skeleton] = await Promise.all([
-        readJson(`${base}mesh_mapping.json`),
-        loadGltf(`${base}anatomy.glb`),
-        loadGltf(`${base}skeleton.glb`),
+      const [mappingData, [muscles, skeleton]] = await Promise.all([
+        withStallTimeout(this.abort.signal, signal => readJson(`${base}mesh_mapping.json`, signal)),
+        downloadBody('lite', this.abort.signal, percent => this.options.onProgress?.(percent)),
       ]);
 
       if (this.disposed || generation !== this.generation) {
@@ -516,7 +535,7 @@ class AnatomyScene implements AnatomyViewerHandle {
       const framed = this.applyDefaultPose();
       this.flushPendingStructure();
 
-      this.options.onReady?.({
+      const info: AnatomyLoadInfo = {
         selectableCount: this.meshById.size,
         boneCount: report.boneCount,
         triangleCount: report.triangleCount,
@@ -524,7 +543,7 @@ class AnatomyScene implements AnatomyViewerHandle {
         heightMeters: pose.heightMeters,
         fovDeg: framed?.fovDeg ?? 32,
         heightFill: framed?.heightFill ?? 0,
-        boundsTreeMs: report.boundsTreeMs,
+        bindingMs: report.bindingMs,
         armpit: pose.armpit,
         unmappedMeshes: report.unmappedMeshes,
         missingMeshes: report.missingMeshes,
@@ -532,13 +551,87 @@ class AnatomyScene implements AnatomyViewerHandle {
           ...catalog.issues.map((issue) => `${issue.code}: ${issue.detail}`),
           ...report.boneIssues,
         ],
-      });
+      };
+      this.firstFrame = () => {
+        this.options.onReady?.(info);
+        this.options.onDetail?.('lite');
+        this.cancelTrees = scheduleBoundsTrees(this.occluders);
+        // 网络提示缺失时，也避免在实际加载缓慢的设备上继续抢带宽。
+        if (performance.now() - startedAt < 4000 && this.shouldUpgrade()) {
+          this.upgradeTimer = window.setTimeout(() => this.loadDetail(), 900);
+        }
+      };
+      this.requestFrame();
     } catch (error) {
       if (this.disposed || generation !== this.generation) {
         return;
       }
 
+      this.abort.abort();
       this.options.onError?.(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  private readonly onContextLost = () => {
+    this.options.onError?.(new Error('WebGL 上下文丢失'));
+    this.dispose();
+  };
+
+  private shouldUpgrade(): boolean {
+    const device = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    if (device.connection?.saveData || /2g|3g/.test(device.connection?.effectiveType ?? '') ||
+        (device.deviceMemory ?? 8) <= 4 || device.hardwareConcurrency <= 4) {
+      return false;
+    }
+    const gl = this.viewport.renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    return !/swiftshader|llvmpipe|software|lavapipe/i.test(renderer);
+  }
+
+  /** 先核对整套模型，再替换几何。保留拾取对象、选中状态和相机。 */
+  async loadDetail(): Promise<void> {
+    if (this.detailPending || !this.meshesBound || this.disposed) return;
+    this.detailPending = true;
+    this.options.onDetail?.('loading');
+    try {
+      const [muscles, bones] = await downloadBody('full', this.abort.signal, () => {});
+      const replacements = new Map<Mesh, Mesh>();
+      for (const [targets, root] of [[this.muscleMeshes, muscles.scene], [this.bones, bones.scene]] as const) {
+        const incoming = new Map(collectMeshes(root).map(mesh => [meshSourceName(mesh), mesh]));
+        for (const target of targets) {
+          const next = incoming.get(meshSourceName(target));
+          if (!next) throw new Error('高清网格缺失');
+          replacements.set(target, next);
+        }
+      }
+      if (this.disposed) return;
+      this.installEnvironment();
+      this.scene.remove(this.previewLight);
+      this.cancelTrees?.();
+      disposeStaleMaterials(collectMaterials([...replacements.values()]), this.materials);
+      for (const [target, next] of replacements) {
+        target.geometry.dispose();
+        target.geometry = next.geometry;
+        target.position.copy(next.position);
+        target.quaternion.copy(next.quaternion);
+        target.scale.copy(next.scale);
+        target.updateMatrix();
+      }
+      this.body.updateMatrixWorld(true);
+      this.viewport.setDetail(true);
+      this.syncOcclusion();
+      this.highlight.refreshGeometry();
+      this.cancelTrees = scheduleBoundsTrees(this.occluders);
+      this.options.onDetail?.('full');
+    } catch (error) {
+      if (this.disposed) return;
+      console.warn('高清模型加载失败', error);
+      this.detailPending = false;
+      this.options.onDetail?.('failed');
     }
   }
 
@@ -553,7 +646,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     boneCount: number;
     boneIssues: string[];
     triangleCount: number;
-    boundsTreeMs: number;
+    bindingMs: number;
   } {
     const named: Array<{ name: string; mesh: Mesh }> = [];
     const unmappedMeshes: string[] = [];
@@ -613,7 +706,7 @@ class AnatomyScene implements AnatomyViewerHandle {
       boneCount,
       boneIssues,
       triangleCount,
-      boundsTreeMs: performance.now() - started,
+      bindingMs: performance.now() - started,
     };
   }
 
@@ -675,6 +768,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     canvas.addEventListener('wheel', this.onWheel, { capture: true, passive: true });
     window.addEventListener('keydown', this.onKeyDown);
     this.resizeObserver = new ResizeObserver(() => {
+      this.requestFrame();
       const size = this.viewport.resize();
       this.camera.aspect = size.width / size.height;
       this.camera.updateProjectionMatrix();
@@ -1099,16 +1193,31 @@ class AnatomyScene implements AnatomyViewerHandle {
     this.userMoved = true;
   }
 
+  private readonly requestFrame = (): void => {
+    if (!this.frameId && !this.disposed && this.meshesBound) {
+      this.frameId = requestAnimationFrame(this.renderFrame);
+    }
+  };
+
   private readonly renderFrame = (): void => {
     if (this.disposed) {
       return;
     }
 
-    this.frameId = requestAnimationFrame(this.renderFrame);
+    this.frameId = 0;
     this.stepFocusFlight(performance.now());
     this.controls.update();
     this.refreshOcclusionIfCameraMoved();
-    this.viewport.renderer.render(this.scene, this.camera);
+    try {
+      this.viewport.renderer.render(this.scene, this.camera);
+    } catch (error) {
+      this.options.onError?.(error instanceof Error ? error : new Error(String(error)));
+      this.dispose();
+      return;
+    }
+    this.firstFrame?.();
+    this.firstFrame = undefined;
+    if (this.focusFlight && !this.gestureCamera) this.requestFrame();
   };
 
   private selectedMeshes(): Mesh[] {
@@ -1154,6 +1263,7 @@ class AnatomyScene implements AnatomyViewerHandle {
     }
 
     this.isolateRecord = null;
+    this.viewport.renderer.shadowMap.needsUpdate = true;
     this.isolated = false;
     this.syncOcclusion();
     this.highlight.setIsolated(false);
@@ -1183,6 +1293,7 @@ class AnatomyScene implements AnatomyViewerHandle {
       return;
     }
 
+    this.viewport.renderer.shadowMap.needsUpdate = true;
     const next = visibilityWhileIsolated(record, new Set(this.selectedMeshes()));
 
     for (const [mesh, visible] of next) {
@@ -1305,8 +1416,8 @@ function countTriangles(mesh: Mesh): number {
   return position ? position.count / 3 : 0;
 }
 
-async function readJson(url: string): Promise<unknown> {
-  const response = await fetch(url);
+async function readJson(url: string, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error(`无法读取 ${url}（${response.status}）`);

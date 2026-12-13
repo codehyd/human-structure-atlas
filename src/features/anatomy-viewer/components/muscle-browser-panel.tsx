@@ -21,7 +21,12 @@ import { regionThumbnailSrc } from '../region-thumbnails';
 import { RegionMuscleMenu } from './region-muscle-menu';
 import styles from './muscle-browser-panel.module.css';
 
+const BODY_SEX_OPTIONS = ['男', '女'] as const;
+export type BodySex = (typeof BODY_SEX_OPTIONS)[number];
+
 export interface MuscleBrowserPanelProps {
+  bodySex: BodySex;
+  onBodySexChange: (sex: BodySex) => void;
   selectedIds: ReadonlySet<StructureId>;
   layout?: 'sidebar' | 'sheet';
   panelId?: string;
@@ -34,6 +39,8 @@ export interface MuscleBrowserPanelProps {
 }
 
 export function MuscleBrowserPanel({
+  bodySex,
+  onBodySexChange,
   selectedIds,
   onCommitRegionPreview,
   onToggleMuscle,
@@ -190,6 +197,23 @@ export function MuscleBrowserPanel({
       )}
     >
       <div className={clsx(styles.island, styles.browseIsland)}>
+        <div className={styles.sexSwitch} role="group" aria-label="性别">
+          {BODY_SEX_OPTIONS.map((sex) => (
+            <button
+              key={sex}
+              type="button"
+              aria-pressed={bodySex === sex}
+              onClick={() => {
+                if (openMenuRegion) {
+                  closeMenu();
+                }
+                onBodySexChange(sex);
+              }}
+            >
+              {sex}
+            </button>
+          ))}
+        </div>
         {layout === 'sidebar' ? (
           <h2 className={styles.browseTitle}>身体部位</h2>
         ) : null}

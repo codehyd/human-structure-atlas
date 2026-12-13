@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Object3D } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -32,4 +33,12 @@ export function attachSourceNames(gltf: GLTF): void {
       object.userData.sourceName = name;
     }
   }
+}
+
+/** 解码保留命名节点的 Meshopt 模型。 */
+export async function parsePackedGltf(buffer: ArrayBuffer): Promise<GLTF> {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.parseAsync(buffer, '');
+  attachSourceNames(gltf);
+  return gltf;
 }

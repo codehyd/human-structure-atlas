@@ -1,0 +1,22 @@
+{
+  "lite": {
+    "anatomy": {
+      "file": "models/anatomy-lite-719da7918541.glb",
+      "bytes": 1639556
+    },
+    "skeleton": {
+      "file": "models/skeleton-lite-05e877d5c315.glb",
+      "bytes": 504804
+    }
+  },
+  "full": {
+    "anatomy": {
+      "file": "models/anatomy-full-b8a7a606b88f.glb",
+      "bytes": 5841596
+    },
+    "skeleton": {
+      "file": "models/skeleton-full-7150e211f914.glb",
+      "bytes": 2246272
+    }
+  }
+}

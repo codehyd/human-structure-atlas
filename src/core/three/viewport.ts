@@ -2,6 +2,7 @@ import { ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace, WebGLRenderer } fr
 
 export interface Viewport {
   renderer: WebGLRenderer;
+  setDetail: (high: boolean) => void;
   resize: () => { width: number; height: number };
   dispose: () => void;
 }
@@ -17,9 +18,9 @@ export function createViewport(container: HTMLElement): Viewport {
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
-  renderer.shadowMap.enabled = true;
+  let detail = false;
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = PCFShadowMap;
-  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
 
   const canvas = renderer.domElement;
   canvas.style.display = 'block';
@@ -32,7 +33,7 @@ export function createViewport(container: HTMLElement): Viewport {
   const resize = () => {
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, detail ? 2 : 1));
     renderer.setSize(width, height, false);
     return { width, height };
   };
@@ -41,6 +42,13 @@ export function createViewport(container: HTMLElement): Viewport {
 
   return {
     renderer,
+    setDetail(high) {
+      detail = high;
+      renderer.shadowMap.enabled = high;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = high;
+      resize();
+    },
     resize,
     dispose: () => {
       renderer.dispose();
