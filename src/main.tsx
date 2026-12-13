@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StructureId } from './anatomy';
 import type { PanelRegion } from './anatomy/terminology';
+import { ModelLoading } from './features/anatomy-viewer/components/model-loading';
 import { MuscleBrowserPanel, type BodySex } from './features/anatomy-viewer/components/muscle-browser-panel';
 import { MuscleListSheet } from './features/anatomy-viewer/components/muscle-list-sheet';
 import { TopBar } from './features/anatomy-viewer/components/top-bar';
@@ -23,6 +24,7 @@ export function App() {
   const [muscleMenuOpen, setMuscleMenuOpen] = useState(false);
   const muscleListToggleRef = useRef<HTMLButtonElement>(null);
   const compact = useCompactLayout();
+  const [showPreview, setShowPreview] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -175,25 +177,18 @@ export function App() {
             }
           >
             <div ref={hostRef} className="absolute inset-0 [&_canvas]:block" />
-            {phase !== 'ready' ? (
-              <div className="model-loading" role="status">
-                <img src={import.meta.env.BASE_URL + 'standing-preview.png'} alt="人体正面预览" />
-                {phase === 'error' ? (
-                  <div className="model-status">
-                    3D 加载失败，请检查网络或 WebGL 支持
-                    <button onClick={() => {
-                      setProgress(0);
-                      setPhase('loading');
-                      setAttempt(value => value + 1);
-                    }}>重试</button>
-                  </div>
-                ) : (
-                  <div className="model-status">
-                    {progress === 100 ? '正在绘制模型' : progress ? `正在加载模型 ${progress}%` : '正在准备模型'}
-                    <progress max={100} value={progress || undefined} aria-label="模型下载进度" />
-                  </div>
-                )}
-              </div>
+            {showPreview || phase !== 'ready' ? (
+              <ModelLoading
+                phase={phase}
+                progress={progress}
+                onExit={() => setShowPreview(false)}
+                onRetry={() => {
+                  setShowPreview(true);
+                  setProgress(0);
+                  setPhase('loading');
+                  setAttempt(value => value + 1);
+                }}
+              />
             ) : detail !== 'full' ? (
               <button className="model-quality" disabled={detail === 'loading'}
                 onClick={() => viewerRef.current?.loadDetail()}>

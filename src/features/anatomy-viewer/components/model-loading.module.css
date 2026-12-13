@@ -1,0 +1,175 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  background: radial-gradient(ellipse 42% 64% at 50% 45%, #414044, transparent), var(--color-atlas-canvas);
+  --gold: var(--color-atlas-accent);
+  --sweep: 360ms cubic-bezier(.22, .65, .3, 1);
+}
+
+.figure {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  height: min(78cqh, 158cqw);
+  aspect-ratio: 420 / 960;
+  transform: translate(-50%, -50%);
+}
+
+.body,
+.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 扫描线和已显现的模型共用同一进度，网络停顿时只保留光晕呼吸。 */
+.body {
+  clip-path: inset(0 0 calc(100% - var(--scan)) 0);
+  transition: clip-path var(--sweep);
+}
+
+.dots {
+  mask: url('/standing-preview.png') center / contain no-repeat;
+  background:
+    radial-gradient(circle, #ead9bb 0.75px, transparent 1.2px) center / 3px 3px,
+    linear-gradient(#81796d55, #d7cfbf33);
+}
+
+.ticks {
+  position: absolute;
+  inset: 1% -12%;
+  background:
+    repeating-linear-gradient(#ede1cf55 0 1px, transparent 1px 10%) left center / 10px 100% no-repeat,
+    repeating-linear-gradient(#ede1cf55 0 1px, transparent 1px 10%) right center / 10px 100% no-repeat,
+    repeating-linear-gradient(#ede1cf33 0 1px, transparent 1px 2%) left center / 4px 100% no-repeat,
+    repeating-linear-gradient(#ede1cf33 0 1px, transparent 1px 2%) right center / 4px 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 15% 85%, transparent);
+}
+
+.beam {
+  position: absolute;
+  top: var(--scan);
+  left: -12%;
+  width: 124%;
+  height: 1px;
+  background: linear-gradient(90deg, #e8c98a55, #ffe6a9 25%, #fffae7, #ffe6a9 75%, #e8c98a55);
+  transition: top var(--sweep);
+}
+
+.beam::before,
+.beam::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff3cf;
+  box-shadow: 0 0 8px 2px #ffce7199;
+}
+
+.beam::after { right: 0; }
+
+.beam i {
+  position: absolute;
+  inset: -28px -9%;
+  background: radial-gradient(ellipse closest-side, #ffebbc99, #f3b8552b 40%, transparent);
+  animation: breathe 1.7s ease-in-out infinite alternate;
+}
+
+.base {
+  position: absolute;
+  bottom: -1.2%;
+  width: 78%;
+  left: 11%;
+  height: 5%;
+  border-radius: 50%;
+  border: 1px solid #f6cf813d;
+  background: radial-gradient(ellipse, #ecc47d2b, transparent 68%);
+}
+
+.base::after {
+  content: '';
+  position: absolute;
+  inset: 19% 12%;
+  border-radius: 50%;
+  border: 1px solid #f6cf814d;
+}
+
+.caption,
+.retry {
+  position: absolute;
+  bottom: 4%;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--color-atlas-group-title);
+  font-size: 13px;
+  letter-spacing: .06em;
+}
+
+.caption strong {
+  font: 600 14px/1.3 ui-monospace, monospace;
+  color: var(--gold);
+  letter-spacing: 0;
+}
+
+.caption progress {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.retry {
+  padding: 8px 12px;
+  background: var(--color-atlas-canvas);
+}
+
+.retry button {
+  background: var(--color-atlas-control);
+  color: var(--gold);
+  border: none;
+  padding: 9px 15px;
+  border-radius: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stage[data-phase='error'] .body {
+  clip-path: none;
+  opacity: .65;
+}
+
+.stage[data-phase='ready'] {
+  pointer-events: none;
+  animation: reveal 280ms ease-out forwards;
+}
+
+.stage[data-phase='ready'] .figure {
+  top: 50%;
+  height: min(86cqh, 175cqw);
+  transition: height 280ms ease-out, top 280ms ease-out;
+}
+
+@keyframes breathe {
+  from { opacity: .45; transform: scaleY(.6); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes reveal {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage[data-phase='ready'] .figure {
+    transition: none;
+    animation: none;
+  }
+  .stage[data-phase='ready'] { animation-duration: 1ms; }
+}
