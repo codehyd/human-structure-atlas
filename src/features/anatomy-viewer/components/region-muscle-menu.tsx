@@ -50,9 +50,12 @@ export function RegionMuscleMenu({
     const positionMenu = () => {
       const anchorBounds = anchor.getBoundingClientRect();
       const top = Math.max(12, Math.min(anchorBounds.top, window.innerHeight - panel.offsetHeight - 12));
+      const anchorCenterY = anchorBounds.top + anchorBounds.height / 2;
+      const arrowTop = Math.max(14, Math.min(anchorCenterY - top - 6, panel.offsetHeight - 26));
 
       panel.style.top = `${top}px`;
-      panel.style.left = `${anchorBounds.right + 12}px`;
+      panel.style.left = `${anchorBounds.right + 8}px`;
+      panel.style.setProperty('--menu-arrow-top', `${arrowTop}px`);
     };
 
     // 固定定位让菜单越过工具栏的滚动裁剪，并在视口底部向上收齐。

@@ -184,22 +184,36 @@ export function MuscleBrowserPanel({
     onCommitRegionPreview(region);
   };
 
-  const handleRegionKeyDown = (region: PanelRegion, event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'ArrowRight') {
-      return;
-    }
-
-    event.preventDefault();
-    if (!menuPinned || openMenuRegion !== region) {
-      handleRegionClick(region, event.currentTarget);
-    }
-
+  const focusFirstMuscleInMenu = (region: PanelRegion) => {
     requestAnimationFrame(() => {
       const first = regionItemsFor(region).find((item) => item.kind === 'muscle');
       if (first?.kind === 'muscle') {
         menuItemRefs.current.get(first.entry.structureId)?.focus();
       }
     });
+  };
+
+  const openRegionMenuFromKeyboard = (region: PanelRegion, anchor: HTMLButtonElement) => {
+    if (!menuPinned || openMenuRegion !== region) {
+      handleRegionClick(region, anchor);
+    }
+
+    focusFirstMuscleInMenu(region);
+  };
+
+  const handleRegionKeyDown = (region: PanelRegion, event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openRegionMenuFromKeyboard(region, event.currentTarget);
+      return;
+    }
+
+    if (event.key !== 'ArrowRight') {
+      return;
+    }
+
+    event.preventDefault();
+    openRegionMenuFromKeyboard(region, event.currentTarget);
   };
 
   const renderSearchRow = (entry: MuscleCatalogEntry) => {

@@ -4,8 +4,8 @@ interface ViewportControlsIslandProps {
 
 export function ViewportControlsIsland({ onReset }: ViewportControlsIslandProps) {
   const buttonClass = [
-    'pointer-events-auto inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-0',
-    'bg-atlas-control/90 px-3 text-sm text-inherit backdrop-blur-sm',
+    'atlas-frosted pointer-events-auto inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border-0',
+    'px-3 text-sm text-inherit shadow-sm',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-accent',
   ].join(' ');
 

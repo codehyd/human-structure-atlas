@@ -3,20 +3,103 @@
   z-index: 20;
   box-sizing: border-box;
   display: flex;
-  width: min(312px, 36vw);
-  max-height: min(72dvh, 460px);
+  width: min(328px, 38vw);
+  max-height: min(72dvh, 480px);
   flex-direction: column;
-  border: 1px solid #555158;
-  border-radius: 10px;
-  background: #2b2b30;
-  box-shadow: 0 12px 34px rgb(0 0 0 / 45%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  background: rgb(43 43 48 / 94%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 28%),
+    0 16px 40px rgb(0 0 0 / 42%);
+  backdrop-filter: blur(20px) saturate(1.15);
+  animation: menuEnter 0.2s ease-out;
+  transform-origin: left center;
 }
 
 .menu:not(.menuSheet)::before {
   position: absolute;
   inset: 0 100% 0 auto;
-  width: 13px;
+  width: 10px;
   content: '';
+}
+
+.menu:not(.menuSheet)::after {
+  position: absolute;
+  top: var(--menu-arrow-top, 22px);
+  right: 100%;
+  width: 10px;
+  height: 10px;
+  margin-right: -5px;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  border-left: 1px solid rgb(255 255 255 / 12%);
+  background: rgb(43 43 48 / 94%);
+  content: '';
+  transform: rotate(45deg);
+}
+
+@supports not ((backdrop-filter: blur(1px))) {
+  .menu {
+    background: #2b2b30;
+  }
+
+  .menu:not(.menuSheet)::after {
+    background: #2b2b30;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .menu {
+    backdrop-filter: none;
+    background: #2b2b30;
+  }
+
+  .menu:not(.menuSheet)::after {
+    background: #2b2b30;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .menu {
+    border: 2px solid var(--color-atlas-text);
+    background: #1c1c20;
+    backdrop-filter: none;
+    box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
+  }
+
+  .menu:not(.menuSheet)::after {
+    background: #1c1c20;
+    border-color: var(--color-atlas-text);
+  }
+}
+
+@keyframes menuEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: menuFade 0.14s ease-out;
+    transform: none;
+  }
+
+  @keyframes menuFade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 .menuSheet {
@@ -25,6 +108,9 @@
   max-height: none;
   margin-top: 5px;
   box-shadow: none;
+  animation: none;
+  backdrop-filter: none;
+  background: var(--color-atlas-panel);
 }
 
 .menuHeader {
@@ -32,20 +118,22 @@
   flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--color-atlas-border);
 }
 
 .menuTitle {
   min-width: 0;
   flex: 1;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
 }
 
 .menuCount {
   color: var(--color-atlas-muted);
   font-size: 11px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -112,25 +200,27 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 4px;
+  padding: 6px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 
 .groupHeader {
-  padding: 8px 8px 4px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 10px 8px 5px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: none;
   color: var(--color-atlas-group-title);
 }
 
 .menuRow {
   display: flex;
   width: 100%;
-  min-height: 36px;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
+  min-height: 40px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -159,8 +249,9 @@
 
 .checkbox {
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
   border: 1px solid var(--color-atlas-border);
   border-radius: 4px;
   background: var(--color-atlas-surface);
@@ -173,6 +264,9 @@
 }
 
 .menuLabel {
-  font-size: 13px;
-  line-height: 1.35;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
 }

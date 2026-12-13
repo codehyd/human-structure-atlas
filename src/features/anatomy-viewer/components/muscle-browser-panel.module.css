@@ -11,6 +11,7 @@
   border: 1px solid var(--color-atlas-border);
   border-radius: 12px;
   background: var(--color-atlas-input);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 18%);
 }
 
 .panelSheet {
@@ -48,7 +49,7 @@
 
 .panelTitle {
   margin: 0 3px 10px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   letter-spacing: 0.02em;
 }
@@ -293,9 +294,9 @@
 .compactName {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
 }
 
 .compactCount {
@@ -393,6 +394,21 @@
   padding: 12px 6px;
   color: var(--color-atlas-muted);
   font-size: 14px;
+}
+
+@media (min-width: 560px) and (max-width: 822px) {
+  .panelIslandStack .categoryRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panelIslandStack .categoryTab {
+    min-height: 30px;
+    padding: 4px 3px;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 @media (max-width: 700px) {

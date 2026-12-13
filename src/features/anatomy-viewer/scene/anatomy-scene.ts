@@ -39,7 +39,7 @@ import {
 import { measureLoadedPose } from './pose-metrics';
 import { screenPointFromProjection, type StructureScreenPoint } from './screen-point';
 import { applySourceAxes, plantFeet } from './source-axes';
-import { isNativeDialogOpen } from '../native-dialog';
+import { orbitKeyAllowed } from './orbit-keyboard';
 import { resolveStructureRequest } from './structure-request';
 
 export interface AnatomyLoadInfo {
@@ -659,11 +659,7 @@ class AnatomyScene implements AnatomyViewerHandle {
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (isNativeDialogOpen()) {
-      return;
-    }
-
-    if (isTypingTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) {
+    if (!orbitKeyAllowed(event)) {
       return;
     }
 
@@ -957,10 +953,6 @@ async function readJson(url: string): Promise<unknown> {
   }
 
   return (await response.json()) as unknown;
-}
-
-function isTypingTarget(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]') !== null;
 }
 
 function toGesturePointer(event: PointerEvent): GesturePointer {

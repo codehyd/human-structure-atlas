@@ -34,3 +34,31 @@ body,
 body {
   min-height: 100dvh;
 }
+
+@layer utilities {
+  .atlas-frosted {
+    background: color-mix(in srgb, var(--color-atlas-control) 90%, transparent);
+    backdrop-filter: blur(14px) saturate(1.1);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .atlas-frosted {
+      backdrop-filter: none;
+      background: var(--color-atlas-control);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .atlas-frosted {
+      backdrop-filter: none;
+      background: var(--color-atlas-control);
+      box-shadow: inset 0 0 0 1px var(--color-atlas-text);
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px))) {
+    .atlas-frosted {
+      background: var(--color-atlas-control);
+    }
+  }
+}
